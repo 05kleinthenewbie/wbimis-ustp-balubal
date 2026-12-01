@@ -66,10 +66,17 @@ type PendingActions = {
     requestApprovals: number;
     requestsNeedingInfo?: number;
     jobOrdersInProgress?: number;
+    jobOrdersToVerify?: number;
+    jobOrdersToRate?: number;
     rejectedRequests?: number;
     bookingApprovals?: number;
     overdueJobOrders?: number;
     incidentsUnresolved?: number;
+};
+
+type ActionJobOrders = {
+    verifyHref: string;
+    rateHref: string;
 };
 
 type InventoryAlerts = {
@@ -92,6 +99,7 @@ type Props = {
     period: Period | null;
     overview: Overview | null;
     pendingActions: PendingActions | null;
+    actionJobOrders?: ActionJobOrders | null;
     inventoryAlerts: InventoryAlerts | null;
     activitySeries: ActivitySeries | null;
     recentRequests: RecentRequest[];
@@ -391,6 +399,7 @@ export default function Dashboard({
     period,
     overview,
     pendingActions,
+    actionJobOrders,
     inventoryAlerts,
     activitySeries,
     recentRequests,
@@ -426,7 +435,7 @@ export default function Dashboard({
             return { text: 'text-rose-600', bar: 'bg-rose-500' };
         }
 
-        if (/approval|awaiting|progress|open/i.test(label)) {
+        if (/approval|awaiting|progress|open|verify|rate/i.test(label)) {
             return { text: 'text-amber-600', bar: 'bg-amber-400' };
         }
 
@@ -630,6 +639,25 @@ export default function Dashboard({
                           },
                       ]
                     : []),
+                ...(pendingActions.jobOrdersToVerify !== undefined
+                    ? [
+                          {
+                              label: 'Job orders to verify',
+                              value: pendingActions.jobOrdersToVerify,
+                              href:
+                                  actionJobOrders?.verifyHref ?? '/job-orders',
+                          },
+                      ]
+                    : []),
+                ...(pendingActions.jobOrdersToRate !== undefined
+                    ? [
+                          {
+                              label: 'Job orders to rate',
+                              value: pendingActions.jobOrdersToRate,
+                              href: actionJobOrders?.rateHref ?? '/job-orders',
+                          },
+                      ]
+                    : []),
                 ...(pendingActions.requestsNeedingInfo !== undefined
                     ? [
                           {
@@ -776,6 +804,40 @@ export default function Dashboard({
                                     </Link>
                                 ))}
                             </div>
+                        </div>
+                    )}
+
+                    {!isAdmin && !isStudentUser && (
+                        <div className="flex flex-col gap-3 rounded-2xl border border-ustp-navy/15 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                            <div>
+                                <p className="text-xs font-semibold text-ustp-navy">
+                                    Faculty & Non-Teaching Responsibilities
+                                    (DPM-USTP-ICT-001)
+                                </p>
+                                <p className="mt-1 text-xs leading-5 text-slate-500">
+                                    Submit service requests and advance facility
+                                    bookings, monitor your liabilities, and
+                                    verify completion and submit a post-service
+                                    rating once each ICT job order is marked
+                                    completed.
+                                </p>
+                            </div>
+                            {((pendingActions?.jobOrdersToVerify ?? 0) > 0 ||
+                                (pendingActions?.jobOrdersToRate ?? 0) > 0) && (
+                                <Link
+                                    href={
+                                        (pendingActions?.jobOrdersToVerify ??
+                                            0) > 0
+                                            ? (actionJobOrders?.verifyHref ??
+                                              '/job-orders')
+                                            : (actionJobOrders?.rateHref ??
+                                              '/job-orders')
+                                    }
+                                    className="inline-flex shrink-0 items-center justify-center rounded-xl bg-ustp-gold px-3.5 py-2 text-xs font-semibold text-ustp-navy shadow-sm transition-colors hover:bg-ustp-gold-dark hover:text-white"
+                                >
+                                    Verify / Rate Job Order
+                                </Link>
+                            )}
                         </div>
                     )}
 

@@ -116,6 +116,22 @@ export default function BookingsIndex({
                         showRequester
                     />
 
+                    {/* Booking Policy Summary */}
+                    <div className="rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+                        <p className="text-xs font-semibold text-ustp-navy">
+                            Booking Policy & Cancellation Rules
+                        </p>
+                        <p className="mt-1 text-xs leading-5 text-slate-500">
+                            Check the Availability Calendar before submitting an
+                            advance reservation. Facilities operate Monday to
+                            Saturday (closed on Sundays), conflicting time slots
+                            are blocked automatically, and bookings require ICT
+                            administrator approval. Pending or approved bookings
+                            can be cancelled anytime from their booking detail
+                            page.
+                        </p>
+                    </div>
+
                     {/* Stats Cards */}
                     <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
                         {[

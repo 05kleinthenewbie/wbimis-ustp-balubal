@@ -49,6 +49,10 @@ class DashboardController extends Controller
             'booking_status', ['pending'], $periodRange,
         );
 
+        $recentIncidents = null;
+        $recentBookings = null;
+        $actionJobOrders = null;
+
         if ($isAdmin) {
             $jobOrderCounts = array_map('intval', (array) JobOrder::query()->toBase()
                 ->selectRaw('COALESCE(SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END), 0) as period_total', $periodRange)
@@ -220,7 +224,29 @@ class DashboardController extends Controller
                     'pending' => $pendingBookings,
                 ];
 
+                $jobOrderActionCounts = JobOrder::query()
+                    ->join('service_requests', 'job_orders.request_id', '=', 'service_requests.id')
+                    ->where('service_requests.user_id', $user->id)
+                    ->toBase()
+                    ->selectRaw("COALESCE(SUM(CASE WHEN job_orders.status = 'completed' THEN 1 ELSE 0 END), 0) as to_verify")
+                    ->selectRaw("COALESCE(SUM(CASE WHEN job_orders.status IN ('completed', 'closed') AND job_orders.rating IS NULL THEN 1 ELSE 0 END), 0) as to_rate")
+                    ->selectRaw("MAX(CASE WHEN job_orders.status = 'completed' THEN job_orders.id END) as latest_verify_id")
+                    ->selectRaw("MAX(CASE WHEN job_orders.status IN ('completed', 'closed') AND job_orders.rating IS NULL THEN job_orders.id END) as latest_rate_id")
+                    ->first();
+
+                $toVerifyCount = (int) ($jobOrderActionCounts->to_verify ?? 0);
+                $toRateCount = (int) ($jobOrderActionCounts->to_rate ?? 0);
+                $latestVerifyId = $jobOrderActionCounts?->latest_verify_id ? (int) $jobOrderActionCounts->latest_verify_id : null;
+                $latestRateId = $jobOrderActionCounts?->latest_rate_id ? (int) $jobOrderActionCounts->latest_rate_id : null;
+
                 $pendingActions['bookingApprovals'] = $pendingBookings;
+                $pendingActions['jobOrdersToVerify'] = $toVerifyCount;
+                $pendingActions['jobOrdersToRate'] = $toRateCount;
+
+                $actionJobOrders = [
+                    'verifyHref' => $toVerifyCount === 1 && $latestVerifyId ? "/job-orders/{$latestVerifyId}" : '/job-orders',
+                    'rateHref' => $toRateCount === 1 && $latestRateId ? "/job-orders/{$latestRateId}" : '/job-orders',
+                ];
 
                 $activitySources['bookings'] = Booking::where('user_id', $user->id);
             }
@@ -257,6 +283,7 @@ class DashboardController extends Controller
             'period' => $period,
             'overview' => $overview,
             'pendingActions' => $pendingActions,
+            'actionJobOrders' => $actionJobOrders,
             'inventoryAlerts' => $inventoryAlerts,
             'activitySeries' => $activitySeries,
             'recentRequests' => $recentRequests ?? collect(),

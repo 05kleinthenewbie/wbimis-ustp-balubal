@@ -233,7 +233,7 @@ class BookingController extends Controller
         if ($oldStatus !== $newStatus) {
             $facilityName = $booking->facility?->facility_name ?? 'a facility';
             $bookingSummary = $booking->booking_date->format('M d, Y')
-                .' Â· '.substr($booking->start_time, 0, 5).'-'.substr($booking->end_time, 0, 5);
+                .' | '.substr($booking->start_time, 0, 5).'-'.substr($booking->end_time, 0, 5);
 
             // Notify the booker about approvals, rejections, and admin-initiated cancellations.
             if (in_array($newStatus, ['approved', 'rejected'], true)

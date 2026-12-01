@@ -416,19 +416,39 @@ export default function BookingsCreate({
                                         />
                                     </div>
 
-                                    {/* Notice */}
+                                    {/* Booking Policy & Schedule Guidelines */}
                                     <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50/50 p-4">
                                         <Clock3 className="mt-0.5 size-4 shrink-0 text-amber-600" />
 
-                                        <div>
-                                            <p className="text-xs font-medium text-slate-800">
-                                                Approval required
+                                        <div className="space-y-1.5">
+                                            <p className="text-xs font-semibold text-slate-800">
+                                                Booking policy & schedule
+                                                guidelines
                                             </p>
-                                            <p className="mt-1 text-xs leading-5 text-slate-500">
-                                                Your booking will remain pending
-                                                until it is reviewed by an ICT
-                                                administrator.
-                                            </p>
+                                            <ul className="list-disc space-y-1 pl-4 text-xs leading-5 text-slate-600">
+                                                <li>
+                                                    Schedule Monday to Saturday;
+                                                    USTP Balubal ICT facilities
+                                                    are closed on Sundays and
+                                                    overlapping slots are
+                                                    blocked automatically.
+                                                </li>
+                                                <li>
+                                                    New reservations stay{' '}
+                                                    <span className="font-medium text-slate-700">
+                                                        pending
+                                                    </span>{' '}
+                                                    until reviewed and approved
+                                                    by an ICT administrator.
+                                                </li>
+                                                <li>
+                                                    You may cancel a pending or
+                                                    approved booking at any time
+                                                    from its booking detail
+                                                    page, which automatically
+                                                    notifies ICT administrators.
+                                                </li>
+                                            </ul>
                                         </div>
                                     </div>
                                 </div>

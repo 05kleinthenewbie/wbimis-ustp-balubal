@@ -329,3 +329,61 @@ test('student dashboard shows requests without booking or incident modules', fun
             ->where('overview.serviceRequests.total', 4)
             ->where('activitySeries', null));
 });
+
+test('faculty and non-teaching dashboards highlight job orders needing verification and rating', function (string $roleName) {
+    $role = Role::firstOrCreate(['role_name' => $roleName]);
+    $user = User::factory()->create(['role_id' => $role->id]);
+    $otherUser = User::factory()->create(['role_id' => $role->id]);
+
+    $myRequest = ServiceRequest::create([
+        'user_id' => $user->id,
+        'problem_description' => 'Completed request awaiting verification',
+        'request_status' => 'completed',
+    ]);
+    $otherRequest = ServiceRequest::create([
+        'user_id' => $otherUser->id,
+        'problem_description' => 'Other user request',
+        'request_status' => 'completed',
+    ]);
+
+    $completedUnrated = JobOrder::create([
+        'request_id' => $myRequest->id,
+        'status' => 'completed',
+    ]);
+    $closedUnrated = JobOrder::create([
+        'request_id' => $myRequest->id,
+        'status' => 'closed',
+    ]);
+    JobOrder::create([
+        'request_id' => $myRequest->id,
+        'status' => 'closed',
+        'rating' => 5,
+    ]);
+    JobOrder::create([
+        'request_id' => $otherRequest->id,
+        'status' => 'completed',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard')
+            ->where('pendingActions.jobOrdersToVerify', 1)
+            ->where('pendingActions.jobOrdersToRate', 2)
+            ->where('actionJobOrders.verifyHref', '/job-orders/'.$completedUnrated->id)
+            ->where('actionJobOrders.rateHref', '/job-orders')
+            ->where('overview.pendingActions.total', 3));
+
+    $completedUnrated->update(['status' => 'closed']);
+    $closedUnrated->update(['rating' => 4]);
+
+    $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('pendingActions.jobOrdersToVerify', 0)
+            ->where('pendingActions.jobOrdersToRate', 1)
+            ->where('actionJobOrders.rateHref', '/job-orders/'.$completedUnrated->id)
+            ->where('overview.pendingActions.total', 1));
+})->with(['faculty', 'non_teaching']);

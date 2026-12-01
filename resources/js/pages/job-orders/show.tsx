@@ -1,16 +1,17 @@
 import { Head, router } from '@inertiajs/react';
 import {
+    AlertCircle,
+    Archive,
+    CheckCircle2,
     ClipboardList,
+    Clock,
+    FileText,
+    PlayCircle,
+    Printer,
+    Send,
     Star,
     User,
-    Clock,
-    PlayCircle,
-    CheckCircle2,
-    Archive,
-    Send,
     UserCog,
-    FileText,
-    Printer,
 } from 'lucide-react';
 import { useState } from 'react';
 import { BackButton } from '@/components/back-button';
@@ -301,6 +302,25 @@ export default function JobOrdersShow({
                             </span>
                         </div>
                     </div>
+
+                    {(canVerify || canRate) && (
+                        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 shadow-sm">
+                            <AlertCircle className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                            <div className="space-y-1">
+                                <p className="font-semibold">
+                                    Requester Action Required (DPM-USTP-ICT-001
+                                    Notes 3 to 4)
+                                </p>
+                                <p className="text-xs leading-5 text-amber-800">
+                                    {canVerify && canRate
+                                        ? 'Verify whether your ICT issue has been resolved to close this job order, and submit your post-service rating below.'
+                                        : canVerify
+                                          ? 'Verify whether the technical issue has been resolved so this completed job order can be officially closed.'
+                                          : 'Submit your post-service star rating and feedback below to complete the DPM-USTP-ICT-001 service evaluation.'}
+                                </p>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Timeline Progress */}
                     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
@@ -651,7 +671,7 @@ export default function JobOrdersShow({
                                     <p className="mt-0.5 text-[11px] text-slate-400">
                                         {jobOrder.rating
                                             ? 'Your feedback for this service.'
-                                            : 'Rate the service provided for this job order.'}
+                                            : 'DPM-USTP-ICT-001 Note 3: Rate the ICT support provided for this completed job order.'}
                                     </p>
                                 </div>
                             </div>
@@ -770,8 +790,9 @@ export default function JobOrdersShow({
                                         Verify Completion
                                     </p>
                                     <p className="mt-0.5 text-[11px] text-slate-400">
-                                        Please verify if the issue has been
-                                        resolved.
+                                        DPM-USTP-ICT-001 Note 4: Confirm service
+                                        resolution before closing this job
+                                        order.
                                     </p>
                                 </div>
                             </div>
@@ -779,6 +800,10 @@ export default function JobOrdersShow({
                             <div className="p-5 md:p-6">
                                 <p className="mb-4 text-sm text-slate-600">
                                     Has the technician resolved your issue?
+                                    Choosing &quot;Yes, issue resolved&quot;
+                                    closes this job order; choosing &quot;No,
+                                    issue persists&quot; returns it to the
+                                    technician.
                                 </p>
                                 <div className="flex flex-col gap-3 sm:flex-row">
                                     <Button

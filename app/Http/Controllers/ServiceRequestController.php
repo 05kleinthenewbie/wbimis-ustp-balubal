@@ -77,14 +77,21 @@ class ServiceRequestController extends Controller
             ->oldest('date_requested')
             ->get();
 
+        $summary = ServiceRequestModel::query()->toBase()
+            ->selectRaw('COALESCE(SUM(CASE WHEN DATE(date_requested) = ? THEN 1 ELSE 0 END), 0) as today', [today()->toDateString()])
+            ->selectRaw("COALESCE(SUM(CASE WHEN request_status = 'approved' THEN 1 ELSE 0 END), 0) as approved")
+            ->selectRaw("COALESCE(SUM(CASE WHEN request_status = 'rejected' THEN 1 ELSE 0 END), 0) as rejected")
+            ->selectRaw("COALESCE(SUM(CASE WHEN request_status = 'needs_info' THEN 1 ELSE 0 END), 0) as needs_info")
+            ->first();
+
         return Inertia::render('requests/approvals', [
             'requests' => $requests,
             'stats' => [
                 'pending' => $requests->count(),
-                'today' => ServiceRequestModel::whereDate('date_requested', today())->count(),
-                'approved' => ServiceRequestModel::where('request_status', 'approved')->count(),
-                'rejected' => ServiceRequestModel::where('request_status', 'rejected')->count(),
-                'needs_info' => ServiceRequestModel::where('request_status', 'needs_info')->count(),
+                'today' => (int) ($summary->today ?? 0),
+                'approved' => (int) ($summary->approved ?? 0),
+                'rejected' => (int) ($summary->rejected ?? 0),
+                'needs_info' => (int) ($summary->needs_info ?? 0),
             ],
             'slaReference' => SystemSetting::slaReference(),
         ]);

@@ -102,15 +102,16 @@ class InventoryItemController extends Controller
 
         $items = $query->get();
 
-        $conditionCounts = InventoryItem::query()
-            ->selectRaw('`condition`, count(*) as total')
-            ->groupBy('condition')
-            ->pluck('total', 'condition');
-
-        $statusCounts = InventoryItem::query()
-            ->selectRaw('`status`, count(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
+        $counts = InventoryItem::query()->toBase()
+            ->selectRaw('COUNT(*) as total')
+            ->selectRaw("COALESCE(SUM(CASE WHEN `condition` = 'working' THEN 1 ELSE 0 END), 0) as working")
+            ->selectRaw("COALESCE(SUM(CASE WHEN `condition` = 'defective' THEN 1 ELSE 0 END), 0) as defective")
+            ->selectRaw("COALESCE(SUM(CASE WHEN `condition` = 'under_repair' THEN 1 ELSE 0 END), 0) as under_repair")
+            ->selectRaw("COALESCE(SUM(CASE WHEN `status` = 'active' THEN 1 ELSE 0 END), 0) as active")
+            ->selectRaw("COALESCE(SUM(CASE WHEN `status` = 'for_disposal' THEN 1 ELSE 0 END), 0) as for_disposal")
+            ->selectRaw("COALESCE(SUM(CASE WHEN `status` = 'retired' THEN 1 ELSE 0 END), 0) as retired")
+            ->selectRaw("COALESCE(SUM(CASE WHEN `status` = 'disposed' THEN 1 ELSE 0 END), 0) as disposed")
+            ->first();
 
         $options = [
             'categories' => collect(InventoryItem::CATEGORY_GROUPS)
@@ -144,14 +145,14 @@ class InventoryItemController extends Controller
             'items' => $items,
             'filters' => [...$request->only(['search', 'category', 'condition', 'status', 'campus', 'end_user']), 'document_type' => $documentType],
             'stats' => [
-                'total' => (int) array_sum($conditionCounts->all() ?: [0]),
-                'working' => (int) ($conditionCounts['working'] ?? 0),
-                'defective' => (int) ($conditionCounts['defective'] ?? 0),
-                'under_repair' => (int) ($conditionCounts['under_repair'] ?? 0),
-                'active' => (int) ($statusCounts['active'] ?? 0),
-                'for_disposal' => (int) ($statusCounts['for_disposal'] ?? 0),
-                'retired' => (int) ($statusCounts['retired'] ?? 0),
-                'disposed' => (int) ($statusCounts['disposed'] ?? 0),
+                'total' => (int) ($counts->total ?? 0),
+                'working' => (int) ($counts->working ?? 0),
+                'defective' => (int) ($counts->defective ?? 0),
+                'under_repair' => (int) ($counts->under_repair ?? 0),
+                'active' => (int) ($counts->active ?? 0),
+                'for_disposal' => (int) ($counts->for_disposal ?? 0),
+                'retired' => (int) ($counts->retired ?? 0),
+                'disposed' => (int) ($counts->disposed ?? 0),
             ],
             'options' => $options,
         ]);
