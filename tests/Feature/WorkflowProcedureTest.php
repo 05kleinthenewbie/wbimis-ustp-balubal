@@ -5,7 +5,9 @@ use App\Models\Role;
 use App\Models\ServiceCategory;
 use App\Models\ServiceRequest;
 use App\Models\ServiceType;
+use App\Models\SystemSetting;
 use App\Models\User;
+use App\Services\SlaService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -276,4 +278,80 @@ test('an admin cannot close a job order until the requester verifies completion'
         ->assertSessionHasErrors('status');
 
     expect($jobOrder->fresh()->status)->toBe('completed');
+});
+
+test('routine email, microsoft 365, software installation, and inquiry requests auto-classify as low priority', function () {
+    $admin = wpAdmin();
+    $infoCategory = ServiceCategory::firstOrCreate(['category_name' => 'Information System Services']);
+    $emailType = ServiceType::firstOrCreate(['category_id' => $infoCategory->id, 'service_name' => 'E-mail']);
+    $softwareCategory = ServiceCategory::firstOrCreate(['category_name' => 'Software Services']);
+    $driverType = ServiceType::firstOrCreate(['category_id' => $softwareCategory->id, 'service_name' => 'Device Drivers']);
+
+    $this->actingAs($admin)->post(route('requests.store'), [
+        'problem_description' => 'Need a new USTP email account for semester classes.',
+        'services' => [
+            ['service_type_id' => $emailType->id, 'quantity' => 1, 'action_type' => 'Create New'],
+        ],
+    ])->assertRedirect();
+
+    expect(ServiceRequest::query()->latest('id')->firstOrFail()->priority_level)->toBe('low');
+
+    $this->actingAs($admin)->post(route('requests.store'), [
+        'problem_description' => 'Install printer device drivers on office workstation.',
+        'services' => [
+            ['service_type_id' => $driverType->id, 'quantity' => 1, 'action_type' => 'Installation'],
+        ],
+    ])->assertRedirect();
+
+    expect(ServiceRequest::query()->latest('id')->firstOrFail()->priority_level)->toBe('low');
+
+    $this->actingAs($admin)->post(route('requests.store'), [
+        'problem_description' => 'Cannot sign in to email due to login error, need assistance.',
+        'services' => [
+            ['service_type_id' => $emailType->id, 'quantity' => 1, 'action_type' => 'Troubleshoot'],
+        ],
+    ])->assertRedirect();
+
+    expect(ServiceRequest::query()->latest('id')->firstOrFail()->priority_level)->toBe('medium');
+
+    $this->actingAs($admin)->post(route('requests.store'), [
+        'problem_description' => 'Email password reset is fine, but computer is dead and will not turn on.',
+        'services' => [
+            ['service_type_id' => $emailType->id, 'quantity' => 1, 'action_type' => 'Update'],
+        ],
+    ])->assertRedirect();
+
+    expect(ServiceRequest::query()->latest('id')->firstOrFail()->priority_level)->toBe('high');
+});
+
+test('sla calculations and replacement threshold read updated system settings dynamically', function () {
+    $admin = wpAdmin();
+    $requester = wpRequester();
+
+    SystemSetting::setValue('sla.response_hours', 9);
+    SystemSetting::setValue('sla.resolution_hours_low', 40);
+    SystemSetting::setValue('sla.replacement_threshold_days', 3);
+
+    $serviceRequest = ServiceRequest::create([
+        'user_id' => $requester->id,
+        'problem_description' => 'Routine inquiry',
+        'request_status' => 'pending',
+        'priority_level' => 'low',
+        'date_requested' => Carbon::parse('2026-10-30 08:00:00'),
+    ]);
+
+    $responseDeadline = SlaService::calculateResponseDeadline($serviceRequest);
+    expect($responseDeadline->format('Y-m-d H:i'))->toBe('2026-10-30 17:00');
+
+    $jobOrder = JobOrder::create([
+        'request_id' => $serviceRequest->id,
+        'status' => 'in_progress',
+        'priority_level' => 'low',
+        'assigned_to' => $admin->id,
+        'date_assigned' => now()->subDays(4),
+    ]);
+
+    expect(SlaService::calculateResolutionDeadline($jobOrder)?->toDateTimeString())
+        ->toBe(Carbon::instance($jobOrder->date_assigned)->addHours(40)->toDateTimeString())
+        ->and($jobOrder->replacement_due)->toBeTrue();
 });

@@ -76,6 +76,7 @@ type Props = {
     isRequester: boolean;
     canRate: boolean;
     canVerify: boolean;
+    replacementThresholdDays?: number;
     technicians: Technician[];
 };
 
@@ -132,6 +133,7 @@ export default function JobOrdersShow({
     isAdmin,
     canRate,
     canVerify,
+    replacementThresholdDays = 5,
     technicians,
 }: Props) {
     const [assignedTo, setAssignedTo] = useState(
@@ -359,9 +361,12 @@ export default function JobOrdersShow({
                                 </p>
                                 <p className="mt-0.5 text-xs text-amber-700">
                                     This equipment has been out of commission
-                                    for more than five days. Provide a temporary
-                                    replacement, subject to resource
-                                    availability.
+                                    for more than {replacementThresholdDays}{' '}
+                                    {replacementThresholdDays === 1
+                                        ? 'day'
+                                        : 'days'}
+                                    . Provide a temporary replacement, subject
+                                    to resource availability.
                                 </p>
                             </div>
                         </div>

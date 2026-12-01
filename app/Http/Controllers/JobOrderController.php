@@ -6,9 +6,11 @@ use App\Mail\JobOrderCompleted;
 use App\Mail\TechnicianAssigned;
 use App\Mail\TechnicianResponse;
 use App\Models\AuditLog;
+use App\Models\Campus;
 use App\Models\JobOrder;
 use App\Models\Notification;
 use App\Models\Role;
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\PrioritizationService;
 use App\Services\SlaService;
@@ -212,6 +214,7 @@ class JobOrderController extends Controller
             'isRequester' => $isRequester,
             'canRate' => $canRate,
             'canVerify' => $canVerify,
+            'replacementThresholdDays' => SystemSetting::getInt('sla.replacement_threshold_days', 5),
             'technicians' => User::whereHas('role', fn ($q) => $q->where('role_name', 'ict_admin'))->get(['id', 'name', 'expertise']),
         ]);
     }
@@ -242,6 +245,8 @@ class JobOrderController extends Controller
                     ?? 'ICT Administrator',
             ],
             'checkedAt' => ($jobOrder->date_closed ?? now())->toIso8601String(),
+            'campuses' => Campus::activeNames(),
+            'dpmMetadata' => SystemSetting::dpmFormMetadata(),
         ]);
     }
 

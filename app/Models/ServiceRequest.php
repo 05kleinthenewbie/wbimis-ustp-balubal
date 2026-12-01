@@ -17,6 +17,7 @@ class ServiceRequest extends Model
 
     protected $fillable = [
         'user_id',
+        'campus_id',
         'form_number',
         'approved_by',
         'problem_description',
@@ -39,6 +40,26 @@ class ServiceRequest extends Model
         'info_requested_at' => 'datetime',
         'sla_deadline' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $request): void {
+            if ($request->campus_id === null) {
+                $userCampusId = $request->user_id !== null
+                    ? User::query()->whereKey($request->user_id)->value('campus_id')
+                    : null;
+                $request->campus_id = $userCampusId ?? Campus::defaultId();
+            }
+        });
+    }
+
+    /**
+     * Get the campus associated with this request.
+     */
+    public function campus(): BelongsTo
+    {
+        return $this->belongsTo(Campus::class);
+    }
 
     /**
      * Get the user who submitted this request.

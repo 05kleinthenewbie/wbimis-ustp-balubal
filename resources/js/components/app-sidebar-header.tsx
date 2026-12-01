@@ -47,6 +47,7 @@ export function AppSidebarHeader({
         'notifications/index': 'Notifications',
         'audit-log/index': 'Audit Log',
         'reports/index': 'Summary Reports',
+        'admin/settings/index': 'DPM & Catalog Settings',
         'users/index': 'User Management',
         'settings/profile': 'Profile Settings',
         'settings/security': 'Security Settings',

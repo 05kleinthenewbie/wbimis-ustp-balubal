@@ -42,7 +42,7 @@ class AuditLog extends Model
     public static function record(
         string $action,
         string $module,
-        int $recordId,
+        ?int $recordId = null,
         ?string $details = null,
         ?array $oldValues = null,
         ?array $newValues = null,

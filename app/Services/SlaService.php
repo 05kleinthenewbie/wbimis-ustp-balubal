@@ -4,42 +4,60 @@ namespace App\Services;
 
 use App\Models\JobOrder;
 use App\Models\ServiceRequest;
+use App\Models\SystemSetting;
 use Carbon\Carbon;
 
 class SlaService
 {
     /**
-     * Official ICT working hours (NOTE 1: Monday to Friday).
+     * Default official ICT working hours (NOTE 1: Monday to Friday, 8:00 AM - 5:00 PM).
      */
     public const WORK_START_HOUR = 8;
 
     public const WORK_END_HOUR = 17;
 
     /**
-     * Calculate initial response deadline (24 working hours from request).
+     * Calculate initial response deadline using configurable working hours (default 24h).
      */
     public static function calculateResponseDeadline(ServiceRequest $request): Carbon
     {
-        return self::addWorkingHours(Carbon::instance($request->date_requested), 24);
+        $responseHours = max(1, SystemSetting::getInt('sla.response_hours', 24));
+
+        return self::addWorkingHours(Carbon::instance($request->date_requested), $responseHours);
     }
 
     /**
-     * Add working hours to a date, skipping weekends and non-office hours.
+     * Add working hours to a date, skipping non-working days and off-office hours.
      */
     public static function addWorkingHours(Carbon $start, int $hours): Carbon
     {
+        $startHour = SystemSetting::getInt('sla.work_start_hour', self::WORK_START_HOUR);
+        $endHour = SystemSetting::getInt('sla.work_end_hour', self::WORK_END_HOUR);
+
+        if ($startHour < 0 || $startHour > 23 || $endHour <= $startHour || $endHour > 24) {
+            $startHour = self::WORK_START_HOUR;
+            $endHour = self::WORK_END_HOUR;
+        }
+
+        $workingDays = SystemSetting::getIntList('sla.working_days', [1, 2, 3, 4, 5]);
+        if ($workingDays === []) {
+            $workingDays = [1, 2, 3, 4, 5];
+        }
+
         $cursor = $start->copy();
-        $remaining = $hours * 60;
+        $remaining = max(0, $hours) * 60;
 
         while ($remaining > 0) {
-            if ($cursor->isWeekend()) {
-                $cursor->next(Carbon::MONDAY)->setTime(self::WORK_START_HOUR, 0);
+            if (! in_array($cursor->dayOfWeekIso, $workingDays, true)) {
+                $cursor->addDay()->setTime($startHour, 0);
 
                 continue;
             }
 
-            $dayStart = $cursor->copy()->setTime(self::WORK_START_HOUR, 0);
-            $dayEnd = $cursor->copy()->setTime(self::WORK_END_HOUR, 0);
+            $dayStart = $cursor->copy()->setTime($startHour, 0);
+            $dayEnd = $endHour === 24
+                ? $cursor->copy()->addDay()->setTime(0, 0)
+                : $cursor->copy()->setTime($endHour, 0);
 
             if ($cursor->lt($dayStart)) {
                 $cursor = $dayStart;
@@ -48,7 +66,7 @@ class SlaService
             }
 
             if ($cursor->gte($dayEnd)) {
-                $cursor->addDay()->setTime(self::WORK_START_HOUR, 0);
+                $cursor->addDay()->setTime($startHour, 0);
 
                 continue;
             }
@@ -60,7 +78,7 @@ class SlaService
             $remaining -= $take;
 
             if ($remaining > 0) {
-                $cursor->addDay()->setTime(self::WORK_START_HOUR, 0);
+                $cursor->addDay()->setTime($startHour, 0);
             }
         }
 
@@ -68,7 +86,7 @@ class SlaService
     }
 
     /**
-     * Calculate resolution deadline based on priority.
+     * Calculate resolution deadline based on configurable priority targets.
      */
     public static function calculateResolutionDeadline(JobOrder $jobOrder): ?Carbon
     {
@@ -79,10 +97,11 @@ class SlaService
         $priority = $jobOrder->priority_level ?? $jobOrder->serviceRequest->priority_level ?? 'medium';
 
         $hours = match ($priority) {
-            'urgent' => 24,
-            'high' => 48,
-            'medium' => 72,
-            'low' => 120, // 5 business days
+            'urgent' => max(1, SystemSetting::getInt('sla.resolution_hours_urgent', 24)),
+            'high' => max(1, SystemSetting::getInt('sla.resolution_hours_high', 48)),
+            'medium' => max(1, SystemSetting::getInt('sla.resolution_hours_medium', 72)),
+            'low' => max(1, SystemSetting::getInt('sla.resolution_hours_low', 120)),
+            default => max(1, SystemSetting::getInt('sla.resolution_hours_medium', 72)),
         };
 
         return Carbon::instance($jobOrder->date_assigned)->addHours($hours);

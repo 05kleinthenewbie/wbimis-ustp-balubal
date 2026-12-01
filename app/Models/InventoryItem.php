@@ -216,7 +216,23 @@ class InventoryItem extends Model
         'shelf_life',
         'document_quantity',
         'document_type',
+        'campus_id',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $item): void {
+            if ($item->campus_id === null) {
+                $item->campus_id = Campus::defaultId();
+            }
+        });
+    }
+
+    /** @return BelongsTo<Campus, $this> */
+    public function campusRecord(): BelongsTo
+    {
+        return $this->belongsTo(Campus::class, 'campus_id');
+    }
 
     protected $casts = [
         'purchase_date' => 'date',

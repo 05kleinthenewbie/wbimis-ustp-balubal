@@ -22,6 +22,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { BackButton } from '@/components/back-button';
+import type { SlaReference } from '@/components/priority-sla-reference';
+import { PrioritySlaReference } from '@/components/priority-sla-reference';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -107,6 +109,7 @@ type Props = {
     isRequester?: boolean;
     isStudent?: boolean;
     jobOrder: JobOrderSummary | null;
+    slaReference?: SlaReference;
 };
 
 const statusConfig: Record<
@@ -212,6 +215,7 @@ export default function RequestsShow({
     isRequester = false,
     isStudent = false,
     jobOrder,
+    slaReference,
 }: Props) {
     const [priority, setPriority] = useState(request.priority_level ?? '');
     const [reviewNote, setReviewNote] = useState('');
@@ -390,6 +394,11 @@ export default function RequestsShow({
                             })}
                         </div>
                     </div>
+
+                    <PrioritySlaReference
+                        slaReference={slaReference}
+                        showClassificationRules={isAdmin}
+                    />
 
                     {/* Assigned technician */}
                     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

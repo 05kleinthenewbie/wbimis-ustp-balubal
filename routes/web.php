@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\SystemSettingsController;
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BookingController;
@@ -115,6 +116,26 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::patch('users/{user}/revoke-approval', [UserController::class, 'revokeApproval'])->name('users.revoke-approval');
     Route::resource('users', UserController::class)->only(['index', 'update']);
     Route::post('technicians', [UserController::class, 'storeTechnician'])->name('technicians.store');
+
+    Route::prefix('admin/settings')->name('admin.settings.')->group(function () {
+        Route::get('/', [SystemSettingsController::class, 'index'])->name('index');
+        Route::put('dpm', [SystemSettingsController::class, 'updateDpm'])->name('dpm.update');
+        Route::post('campuses', [SystemSettingsController::class, 'storeCampus'])->name('campuses.store');
+        Route::put('campuses/{campus}', [SystemSettingsController::class, 'updateCampus'])->name('campuses.update');
+        Route::delete('campuses/{campus}', [SystemSettingsController::class, 'destroyCampus'])->name('campuses.destroy');
+        Route::post('service-categories', [SystemSettingsController::class, 'storeServiceCategory'])->name('service-categories.store');
+        Route::put('service-categories/{serviceCategory}', [SystemSettingsController::class, 'updateServiceCategory'])->name('service-categories.update');
+        Route::delete('service-categories/{serviceCategory}', [SystemSettingsController::class, 'destroyServiceCategory'])->name('service-categories.destroy');
+        Route::post('service-types', [SystemSettingsController::class, 'storeServiceType'])->name('service-types.store');
+        Route::put('service-types/{serviceType}', [SystemSettingsController::class, 'updateServiceType'])->name('service-types.update');
+        Route::delete('service-types/{serviceType}', [SystemSettingsController::class, 'destroyServiceType'])->name('service-types.destroy');
+        Route::post('programs', [SystemSettingsController::class, 'storeProgram'])->name('programs.store');
+        Route::put('programs/{program}', [SystemSettingsController::class, 'updateProgram'])->name('programs.update');
+        Route::delete('programs/{program}', [SystemSettingsController::class, 'destroyProgram'])->name('programs.destroy');
+        Route::post('departments', [SystemSettingsController::class, 'storeDepartment'])->name('departments.store');
+        Route::put('departments/{department}', [SystemSettingsController::class, 'updateDepartment'])->name('departments.update');
+        Route::delete('departments/{department}', [SystemSettingsController::class, 'destroyDepartment'])->name('departments.destroy');
+    });
 });
 
 require __DIR__.'/settings.php';

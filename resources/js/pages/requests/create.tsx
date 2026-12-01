@@ -3,6 +3,8 @@ import { AlertCircle, Check, Send, Paperclip, X } from 'lucide-react';
 import { useState } from 'react';
 import { BackButton } from '@/components/back-button';
 import FormErrorSummary from '@/components/form-error-summary';
+import type { SlaReference } from '@/components/priority-sla-reference';
+import { PrioritySlaReference } from '@/components/priority-sla-reference';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -35,6 +37,7 @@ type ServiceCategoryItem = {
 type Props = {
     categories: ServiceCategoryItem[];
     isStudent: boolean;
+    slaReference?: SlaReference;
 };
 
 type ServiceLine = {
@@ -51,10 +54,21 @@ const actionOptionsByCategory: Record<string, string[]> = {
     'Information System Services': ['Create New', 'Troubleshoot', 'Update'],
 };
 
+const defaultActionOptions = [
+    'Installation',
+    'Troubleshoot',
+    'Update',
+    'Create New',
+];
+
 const fieldClass =
     'h-9 border-slate-300 bg-white text-xs text-slate-800 placeholder:text-slate-400 focus-visible:border-ustp-gold/40 focus-visible:ring-1 focus-visible:ring-ustp-gold/20';
 
-export default function RequestsCreate({ categories, isStudent }: Props) {
+export default function RequestsCreate({
+    categories,
+    isStudent,
+    slaReference,
+}: Props) {
     const [selected, setSelected] = useState<Record<number, ServiceLine>>({});
     const [serviceToAdd, setServiceToAdd] = useState('');
 
@@ -150,6 +164,11 @@ export default function RequestsCreate({ categories, isStudent }: Props) {
                             </p>
                         </div>
                     )}
+
+                    <PrioritySlaReference
+                        slaReference={slaReference}
+                        showClassificationRules
+                    />
 
                     <form
                         onSubmit={handleSubmit}
@@ -264,7 +283,7 @@ export default function RequestsCreate({ categories, isStudent }: Props) {
                                         const actionOptions =
                                             actionOptionsByCategory[
                                                 category.category_name
-                                            ] ?? [];
+                                            ] ?? defaultActionOptions;
 
                                         return (
                                             <div key={category.id}>
@@ -286,6 +305,16 @@ export default function RequestsCreate({ categories, isStudent }: Props) {
                                                                         type.id
                                                                     ],
                                                                 );
+                                                            const rowActions =
+                                                                type.default_action &&
+                                                                !actionOptions.includes(
+                                                                    type.default_action,
+                                                                )
+                                                                    ? [
+                                                                          type.default_action,
+                                                                          ...actionOptions,
+                                                                      ]
+                                                                    : actionOptions;
 
                                                             return (
                                                                 <div
@@ -451,7 +480,7 @@ export default function RequestsCreate({ categories, isStudent }: Props) {
                                                                                             <SelectValue placeholder="Select action" />
                                                                                         </SelectTrigger>
                                                                                         <SelectContent className="border-slate-200 bg-white text-slate-800">
-                                                                                            {actionOptions.map(
+                                                                                            {rowActions.map(
                                                                                                 (
                                                                                                     action,
                                                                                                 ) => (

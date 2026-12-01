@@ -8,6 +8,8 @@ import {
     XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
+import type { SlaReference } from '@/components/priority-sla-reference';
+import { PrioritySlaReference } from '@/components/priority-sla-reference';
 import { Button } from '@/components/ui/button';
 import {
     Select,
@@ -46,6 +48,7 @@ type Props = {
         rejected: number;
         needs_info?: number;
     };
+    slaReference?: SlaReference;
 };
 
 const priorityOptions = [
@@ -89,7 +92,11 @@ function PrioritySelect({
     );
 }
 
-export default function RequestApprovals({ requests, stats }: Props) {
+export default function RequestApprovals({
+    requests,
+    stats,
+    slaReference,
+}: Props) {
     const [processingId, setProcessingId] = useState<number | null>(null);
     const [priorities, setPriorities] = useState<Record<number, string>>({});
 
@@ -215,6 +222,11 @@ export default function RequestApprovals({ requests, stats }: Props) {
                             </div>
                         ))}
                     </div>
+
+                    <PrioritySlaReference
+                        slaReference={slaReference}
+                        showClassificationRules
+                    />
 
                     {requests.length === 0 ? (
                         <div className="relative flex min-h-90 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-6 text-center">

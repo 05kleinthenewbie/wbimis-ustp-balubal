@@ -154,6 +154,11 @@ export function AppSidebar() {
         { title: 'Audit Log', href: '/audit-log', icon: History },
         { title: 'Reports', href: '/reports', icon: BarChart3 },
         {
+            title: 'DPM & Catalog Settings',
+            href: '/admin/settings',
+            icon: Settings,
+        },
+        {
             title: 'User Management',
             href: '/users',
             icon: Users,

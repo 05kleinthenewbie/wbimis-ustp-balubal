@@ -46,6 +46,7 @@ test('admin pages render without server errors', function (string $uri) {
     'reports' => '/reports',
     'report export' => '/reports/export',
     'audit log' => '/audit-log',
+    'admin settings' => '/admin/settings',
     'users' => '/users',
     'liabilities' => '/liabilities',
     'notifications' => '/notifications',

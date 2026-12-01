@@ -10,6 +10,7 @@ use App\Models\Notification;
 use App\Models\ServiceCategory;
 use App\Models\ServiceRequest as ServiceRequestModel;
 use App\Models\ServiceType;
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\PrioritizationService;
 use App\Services\SlaService;
@@ -85,6 +86,7 @@ class ServiceRequestController extends Controller
                 'rejected' => ServiceRequestModel::where('request_status', 'rejected')->count(),
                 'needs_info' => ServiceRequestModel::where('request_status', 'needs_info')->count(),
             ],
+            'slaReference' => SystemSetting::slaReference(),
         ]);
     }
 
@@ -108,6 +110,7 @@ class ServiceRequestController extends Controller
         return Inertia::render('requests/create', [
             'categories' => $categories,
             'isStudent' => $isStudent,
+            'slaReference' => SystemSetting::slaReference(),
         ]);
     }
 
@@ -211,6 +214,7 @@ class ServiceRequestController extends Controller
             'isAdmin' => Auth::user()->role->role_name === 'ict_admin',
             'isRequester' => $serviceRequest->user_id === Auth::id(),
             'isStudent' => Auth::user()->role->role_name === 'student',
+            'slaReference' => SystemSetting::slaReference(),
             'jobOrder' => $jobOrder ? [
                 'id' => $jobOrder->id,
                 'job_order_number' => $jobOrder->job_order_number,

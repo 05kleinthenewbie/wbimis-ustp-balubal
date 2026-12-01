@@ -50,7 +50,7 @@ use RuntimeException;
  * @property Carbon|null $updated_at
  * @property bool $is_technician
  */
-#[Fillable(['name', 'email', 'password', 'role_id', 'department', 'employment_type', 'id_number', 'educational_level', 'year_level', 'gender', 'birth_date', 'home_address', 'contact_no', 'status', 'avatar', 'position', 'expertise', 'is_technician', 'is_approved', 'approval_status'])]
+#[Fillable(['name', 'email', 'password', 'role_id', 'campus_id', 'department', 'employment_type', 'id_number', 'educational_level', 'year_level', 'gender', 'birth_date', 'home_address', 'contact_no', 'status', 'avatar', 'position', 'expertise', 'is_technician', 'is_approved', 'approval_status'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'cor_path', 'employment_document_path', 'cor_verification_details'])]
 class User extends Authenticatable implements JWTSubject
 {
@@ -63,6 +63,11 @@ class User extends Authenticatable implements JWTSubject
 
     protected static function booted(): void
     {
+        static::creating(function (self $user): void {
+            if ($user->campus_id === null) {
+                $user->campus_id = Campus::defaultId();
+            }
+        });
         static::saving(function (self $user): void {
             if ($user->isDirty('role_id')) {
                 $user->unsetRelation('role');
@@ -343,6 +348,16 @@ class User extends Authenticatable implements JWTSubject
     public function systemNotifications(): HasMany
     {
         return $this->hasMany(Notification::class);
+    }
+
+    /**
+     * Get the campus associated with this user.
+     *
+     * @return BelongsTo<Campus, $this>
+     */
+    public function campus(): BelongsTo
+    {
+        return $this->belongsTo(Campus::class);
     }
 
     /**

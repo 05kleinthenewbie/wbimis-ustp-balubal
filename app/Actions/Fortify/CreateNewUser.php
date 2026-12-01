@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Models\Program;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\BrevoMailService;
@@ -259,7 +260,7 @@ class CreateNewUser implements CreatesNewUsers
                 'max:100',
                 Rule::when(
                     ($input['role'] ?? null) === 'student',
-                    Rule::in(array_keys(config('student-verification.programs'))),
+                    Rule::in(Program::activeCodes()),
                 ),
             ],
             'password' => $this->passwordRules(),

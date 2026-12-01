@@ -54,9 +54,15 @@ type PrintProps = {
         designation: string;
     };
     checkedAt: string | null;
+    campuses?: string[];
+    dpmMetadata?: {
+        doc_code: string;
+        revision_no: string;
+        effective_date: string;
+    };
 };
 
-const CAMPUSES = [
+const DEFAULT_CAMPUSES = [
     'Alubijid',
     'Balubal',
     'Cagayan de Oro',
@@ -67,9 +73,9 @@ const CAMPUSES = [
     'Villanueva',
 ];
 
-const DOC_CODE = 'FM-USTP-ICT-001';
-const REV_NO = '00';
-const EFFECTIVE_DATE = '03.17.25';
+const DEFAULT_DOC_CODE = 'FM-USTP-ICT-001';
+const DEFAULT_REV_NO = '00';
+const DEFAULT_EFFECTIVE_DATE = '03.17.25';
 
 const CATEGORY_CONFIG: {
     title: string;
@@ -325,7 +331,15 @@ export default function PrintJobRequestForm({
     hasAttachment,
     administrator,
     checkedAt,
+    campuses,
+    dpmMetadata,
 }: PrintProps) {
+    const campusList =
+        campuses && campuses.length > 0 ? campuses : DEFAULT_CAMPUSES;
+    const docCode = dpmMetadata?.doc_code || DEFAULT_DOC_CODE;
+    const revNo = dpmMetadata?.revision_no || DEFAULT_REV_NO;
+    const effectiveDate =
+        dpmMetadata?.effective_date || DEFAULT_EFFECTIVE_DATE;
     const services = jobOrder.service_request?.request_services ?? [];
     const serviceRequest = jobOrder.service_request;
     const user = serviceRequest?.user;
@@ -498,7 +512,7 @@ export default function PrintJobRequestForm({
                                             of Southern Philippines
                                         </h1>
                                         <p className="mt-1 text-[9px] leading-tight font-normal tracking-tight text-black sm:text-[9px]">
-                                            {CAMPUSES.join(' | ')}
+                                            {campusList.join(' | ')}
                                         </p>
                                     </td>
                                     <td
@@ -520,7 +534,7 @@ export default function PrintJobRequestForm({
                                                         colSpan={3}
                                                         className="border-b border-[#002855] bg-white px-1 py-0.5 text-[12px] font-bold tracking-wider text-black"
                                                     >
-                                                        {DOC_CODE}
+                                                        {docCode}
                                                     </td>
                                                 </tr>
                                                 <tr className="bg-[#002855] text-[8px] leading-tight font-semibold text-white">
@@ -545,10 +559,10 @@ export default function PrintJobRequestForm({
                                                 </tr>
                                                 <tr className="border-t border-[#002855] bg-white text-[9px] leading-tight font-normal text-black">
                                                     <td className="border-r border-[#002855] py-0.5">
-                                                        {REV_NO}
+                                                        {revNo}
                                                     </td>
                                                     <td className="border-r border-[#002855] py-0.5">
-                                                        {EFFECTIVE_DATE}
+                                                        {effectiveDate}
                                                     </td>
                                                     <td className="py-0.5">
                                                         1 of 1
