@@ -240,24 +240,24 @@ test('faculty dashboard scopes overview, pending actions, and activity to their 
             ->where('overview.serviceRequests.completed', 0)
             ->where('overview.bookings.total', 1)
             ->where('overview.bookings.pending', 1)
-            ->where('overview.incidents.total', 1)
-            ->where('overview.incidents.unresolved', 1)
+            ->missing('overview.incidents')
             ->missing('overview.jobOrders')
             ->missing('overview.inventory')
-            ->where('overview.pendingActions.total', 4)
+            ->where('overview.pendingActions.total', 3)
             ->where('pendingActions.requestApprovals', 1)
+            ->where('pendingActions.requestsNeedingInfo', 0)
             ->where('pendingActions.rejectedRequests', 1)
             ->where('pendingActions.bookingApprovals', 1)
-            ->where('pendingActions.incidentsUnresolved', 1)
+            ->missing('pendingActions.incidentsUnresolved')
             ->where('inventoryAlerts', null)
             ->has('activitySeries.labels', 6)
             ->has('activitySeries.requests', 6)
             ->has('activitySeries.bookings', 6)
-            ->has('activitySeries.incidents', 6)
+            ->missing('activitySeries.incidents')
             ->missing('activitySeries.jobOrders'));
 });
 
-test('student dashboard shows requests and own laboratory incidents without booking modules', function () {
+test('student dashboard shows requests without booking or incident modules', function () {
     $studentRole = Role::firstOrCreate(['role_name' => 'student']);
     $student = User::factory()->create(['role_id' => $studentRole->id]);
 
@@ -308,17 +308,16 @@ test('student dashboard shows requests and own laboratory incidents without book
             ->where('overview.serviceRequests.approved', 1)
             ->where('overview.serviceRequests.completed', 1)
             ->missing('overview.bookings')
-            ->where('overview.incidents.total', 1)
-            ->where('overview.incidents.unresolved', 1)
-            ->has('recentIncidents', 1)
-            ->where('recentIncidents.0.reporter_name', $student->name)
+            ->missing('overview.incidents')
+            ->has('recentIncidents', 0)
             ->missing('overview.jobOrders')
             ->missing('overview.inventory')
-            ->where('overview.pendingActions.total', 3)
+            ->where('overview.pendingActions.total', 2)
             ->where('pendingActions.requestApprovals', 2)
+            ->where('pendingActions.requestsNeedingInfo', 0)
             ->where('pendingActions.rejectedRequests', 0)
             ->missing('pendingActions.bookingApprovals')
-            ->where('pendingActions.incidentsUnresolved', 1)
+            ->missing('pendingActions.incidentsUnresolved')
             ->where('inventoryAlerts', null)
             ->where('activitySeries', null));
 

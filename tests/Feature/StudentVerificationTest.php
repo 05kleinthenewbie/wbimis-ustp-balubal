@@ -63,10 +63,12 @@ test('pending and rejected student sessions cannot access protected functionalit
     $this->get(route('student.verification.show'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('student/verification'));
 })->with(['pending', 'rejected']);
 
-test('pending students cannot sign in until an administrator approves them', function () {
+test('pending and rejected students sign in to the verification page and cannot reach the dashboard until approved', function () {
     $this->post(route('student.authenticate'), ['email' => $this->student->email, 'password' => 'password'])
-        ->assertSessionHasErrors('email');
-    $this->assertGuest();
+        ->assertRedirect(route('student.verification.show'));
+    $this->assertAuthenticatedAs($this->student->fresh());
+    $this->get(route('dashboard'))->assertRedirect(route('student.verification.show'));
+    $this->post(route('logout'));
 
     $this->student->forceFill(['approval_status' => 'approved'])->save();
 
@@ -75,8 +77,41 @@ test('pending students cannot sign in until an administrator approves them', fun
     $this->assertAuthenticatedAs($this->student->fresh());
 });
 
-test('rejected students cannot sign in', function () {
-    $this->student->forceFill(['approval_status' => 'rejected'])->save();
+test('rejected students sign in to verification to view feedback and resubmit documents', function () {
+    $this->actingAs($this->admin)
+        ->patch(route('students.decision', $this->student), [
+            'decision' => 'rejected',
+            'reason' => 'Uploaded COR is blurry. Please upload a clearer PDF.',
+        ])
+        ->assertSessionHasNoErrors();
+    $this->post(route('logout'));
+
+    $this->post(route('student.authenticate'), ['email' => $this->student->email, 'password' => 'password'])
+        ->assertRedirect(route('student.verification.show'));
+    $this->assertAuthenticatedAs($this->student->fresh());
+
+    $this->get(route('student.verification.show'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('student/verification')
+            ->where('application.approval_status', 'rejected')
+            ->where('application.review_notes', 'Uploaded COR is blurry. Please upload a clearer PDF.'));
+
+    $this->post(route('student.verification.store'), ['cor' => fakeCorUpload()])
+        ->assertSessionHasNoErrors();
+
+    expect($this->student->fresh()->approval_status)->toBe('pending')
+        ->and($this->student->fresh()->studentVerification->review_notes)->toBeNull();
+
+    $this->assertDatabaseHas('notifications', [
+        'user_id' => $this->admin->id,
+        'notification_type' => 'account_verification',
+        'link' => '/students/approvals',
+    ]);
+});
+
+test('inactive students cannot sign in', function () {
+    $this->student->forceFill(['status' => 'inactive'])->save();
 
     $this->post(route('student.authenticate'), ['email' => $this->student->email, 'password' => 'password'])
         ->assertSessionHasErrors('email');

@@ -74,6 +74,7 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::delete('push-subscriptions', [PushSubscriptionController::class, 'destroy'])->middleware('throttle:20,1')->name('push-subscriptions.destroy');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::get('requests/approvals', [ServiceRequestController::class, 'approvals'])->name('requests.approvals');
+    Route::post('requests/{serviceRequest}/resubmit', [ServiceRequestController::class, 'resubmit'])->name('requests.resubmit');
     Route::get('job-orders/assignments', [JobOrderController::class, 'assignments'])->name('job-orders.assignments');
     Route::get('job-orders/progress', [JobOrderController::class, 'progress'])->name('job-orders.progress');
     Route::put('job-orders/{jobOrder}/assign', [JobOrderController::class, 'assign'])->name('job-orders.assign');

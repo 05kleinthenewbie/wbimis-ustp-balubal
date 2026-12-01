@@ -47,6 +47,10 @@ const statusConfig: Record<
         badge: 'border-amber-200 bg-amber-50 text-amber-700',
         icon: Clock3,
     },
+    needs_info: {
+        badge: 'border-orange-200 bg-orange-50 text-orange-700',
+        icon: Clock3,
+    },
     approved: {
         badge: 'border-sky-200 bg-sky-50 text-sky-700',
         icon: CheckCircle2,
@@ -57,6 +61,10 @@ const statusConfig: Record<
         icon: CheckCircle2,
     },
 };
+
+function formatRequestStatus(status: string): string {
+    return status === 'needs_info' ? 'Needs info' : status;
+}
 
 const priorityBadge: Record<string, string> = {
     low: 'border-slate-200 bg-slate-50 text-slate-600',
@@ -76,6 +84,8 @@ export default function RequestsIndex({ requests }: Props) {
     const stats = {
         total: requestList.length,
         pending: requestList.filter((r) => r.request_status === 'pending')
+            .length,
+        needsInfo: requestList.filter((r) => r.request_status === 'needs_info')
             .length,
         approved: requestList.filter((r) => r.request_status === 'approved')
             .length,
@@ -124,7 +134,7 @@ export default function RequestsIndex({ requests }: Props) {
                     <div
                         role="group"
                         aria-label="Request status filters"
-                        className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5"
+                        className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6"
                     >
                         {[
                             {
@@ -142,6 +152,14 @@ export default function RequestsIndex({ requests }: Props) {
                                 icon: Clock3,
                                 color: 'text-amber-600',
                                 bg: 'bg-amber-50',
+                            },
+                            {
+                                key: 'needs_info',
+                                label: 'Needs Info',
+                                value: stats.needsInfo,
+                                icon: Clock3,
+                                color: 'text-orange-600',
+                                bg: 'bg-orange-50',
                             },
                             {
                                 key: 'approved',
@@ -379,7 +397,9 @@ export default function RequestsIndex({ requests }: Props) {
                                                     <span
                                                         className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium capitalize ${statusConfig[request.request_status]?.badge ?? 'border-slate-200 bg-slate-50 text-slate-500'}`}
                                                     >
-                                                        {request.request_status}
+                                                        {formatRequestStatus(
+                                                            request.request_status,
+                                                        )}
                                                     </span>
                                                 </td>
 
@@ -431,7 +451,9 @@ export default function RequestsIndex({ requests }: Props) {
                                                 <span
                                                     className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-medium capitalize ${statusConfig[request.request_status]?.badge ?? 'border-slate-200 bg-slate-50 text-slate-500'}`}
                                                 >
-                                                    {request.request_status}
+                                                    {formatRequestStatus(
+                                                        request.request_status,
+                                                    )}
                                                 </span>
                                             </div>
 

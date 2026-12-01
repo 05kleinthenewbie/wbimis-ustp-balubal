@@ -37,7 +37,9 @@ export function UserInfo({
                 {showRole && role ? (
                     <span className="mt-0.5 truncate text-[10px] font-medium tracking-wider text-ustp-gold uppercase">
                         {role === 'faculty'
-                            ? 'Faculty'
+                            ? user.employment_type === 'non_teaching'
+                                ? 'Non-Teaching'
+                                : 'Faculty'
                             : role.replace(/_/g, ' ')}
                     </span>
                 ) : showEmail ? (

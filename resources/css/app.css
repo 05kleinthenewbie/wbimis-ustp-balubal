@@ -227,34 +227,16 @@
     background-color: #ffffff;
 }
 
-/* Hide the sidebar scrollbar while keeping the area scrollable */
-.sidebar-scroll {
+/* Hide only the sidebar scrollbar while keeping it scrollable */
+.sidebar-scroll,
+[data-slot='sidebar-content'] {
     scrollbar-width: none;
     -ms-overflow-style: none;
 }
 
-.sidebar-scroll::-webkit-scrollbar {
+.sidebar-scroll::-webkit-scrollbar,
+[data-slot='sidebar-content']::-webkit-scrollbar {
     display: none;
 }
 
-[data-slot='sidebar-content'],
-[data-slot='sidebar-content'] * {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
 
-[data-slot='sidebar-content']::-webkit-scrollbar,
-[data-slot='sidebar-content'] *::-webkit-scrollbar {
-    display: none;
-}
-
-html:has([data-slot='sidebar']),
-body:has([data-slot='sidebar']) {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-
-html:has([data-slot='sidebar'])::-webkit-scrollbar,
-body:has([data-slot='sidebar'])::-webkit-scrollbar {
-    display: none;
-}

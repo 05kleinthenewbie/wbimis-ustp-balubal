@@ -14,10 +14,10 @@ export default function PrivacyPolicy() {
                         department.
                     </li>
                     <li>
-                        Submitted content: service requests, facility booking
-                        requests, and incident reports you create, plus job
-                        orders, inventory records, and reports recorded by ICT
-                        staff.
+                        Submitted content: service requests and facility booking
+                        requests you create, plus job orders, laboratory
+                        incident reports, inventory records, and reports
+                        recorded by ICT staff and administrators.
                     </li>
                     <li>
                         Operational data: timestamps, approval actions, and

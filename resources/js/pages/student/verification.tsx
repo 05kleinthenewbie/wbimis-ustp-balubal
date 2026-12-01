@@ -5,6 +5,7 @@ import {
     store,
 } from '@/actions/App/Http/Controllers/StudentVerificationController';
 import InputError from '@/components/input-error';
+import StatusAlert from '@/components/status-alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,13 +25,15 @@ type Application = {
 
 export default function Verification({
     application,
+    status,
 }: {
     application: Application;
+    status?: string;
 }) {
     const statusLabels: Record<string, string> = {
         pending: 'Awaiting administrator review',
         approved: 'Your account has been approved',
-        rejected: 'Your application was rejected',
+        rejected: 'Action required: application rejected',
     };
 
     return (
@@ -47,10 +50,32 @@ export default function Verification({
                             {statusLabels[application.approval_status]}
                         </p>
                     </div>
-                    <Link href={logout()} as="button">
+                    <Link href={logout()} method="post" as="button">
                         Sign out
                     </Link>
                 </header>
+
+                {status && <StatusAlert message={status} />}
+
+                {application.review_notes && (
+                    <section
+                        aria-label="Administrator feedback"
+                        className="rounded-xl border border-red-300 bg-red-50 p-5 text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200"
+                    >
+                        <h2 className="mb-1.5 text-sm font-semibold">
+                            Missing requirements or administrator feedback
+                        </h2>
+                        <p className="text-sm whitespace-pre-wrap">
+                            {application.review_notes}
+                        </p>
+                        {application.approval_status === 'rejected' && (
+                            <p className="mt-2 text-xs text-red-700 dark:text-red-300">
+                                Upload the corrected document(s) below to return
+                                your application to the review queue.
+                            </p>
+                        )}
+                    </section>
+                )}
                 {!application.email_verified && (
                     <section className="rounded-xl border p-6">
                         <h2 className="mb-2 text-lg font-semibold">
@@ -170,17 +195,6 @@ export default function Verification({
                                 </>
                             )}
                         </Form>
-                    </section>
-                )}
-
-                {application.review_notes && (
-                    <section className="rounded-xl border p-6">
-                        <h2 className="mb-2 font-medium">
-                            Administrator feedback
-                        </h2>
-                        <p className="text-sm whitespace-pre-wrap">
-                            {application.review_notes}
-                        </p>
                     </section>
                 )}
             </div>

@@ -39,7 +39,6 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { edit as appearanceEdit } from '@/routes/appearance';
-import { index as incidentsIndex } from '@/routes/incidents';
 import { index as liabilitiesIndex } from '@/routes/liabilities';
 import { index as notificationsIndex } from '@/routes/notifications';
 import { edit as profileEdit } from '@/routes/profile';
@@ -199,21 +198,9 @@ export function AppSidebar() {
             ],
         },
         {
-            title: 'Laboratory Incident Reports',
-            href: '/incidents',
-            icon: AlertTriangle,
-            children: [
-                {
-                    title: 'Incident Reports',
-                    href: '/incidents',
-                    icon: AlertTriangle,
-                },
-                {
-                    title: 'My Liabilities',
-                    href: liabilitiesIndex().url,
-                    icon: ReceiptText,
-                },
-            ],
+            title: 'My Liabilities',
+            href: liabilitiesIndex().url,
+            icon: ReceiptText,
         },
     ];
 
@@ -233,21 +220,9 @@ export function AppSidebar() {
             ],
         },
         {
-            title: 'Laboratory Incident Reports',
-            href: incidentsIndex().url,
-            icon: AlertTriangle,
-            children: [
-                {
-                    title: 'Incident Reports',
-                    href: incidentsIndex().url,
-                    icon: AlertTriangle,
-                },
-                {
-                    title: 'My Liabilities',
-                    href: liabilitiesIndex().url,
-                    icon: ReceiptText,
-                },
-            ],
+            title: 'My Liabilities',
+            href: liabilitiesIndex().url,
+            icon: ReceiptText,
         },
     ];
 

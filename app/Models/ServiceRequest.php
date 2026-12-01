@@ -25,6 +25,8 @@ class ServiceRequest extends Model
         'date_requested',
         'date_approved',
         'rejection_reason',
+        'info_requested_note',
+        'info_requested_at',
         'location',
         'contact_details',
         'sla_deadline',
@@ -34,6 +36,7 @@ class ServiceRequest extends Model
     protected $casts = [
         'date_requested' => 'datetime',
         'date_approved' => 'datetime',
+        'info_requested_at' => 'datetime',
         'sla_deadline' => 'datetime',
     ];
 

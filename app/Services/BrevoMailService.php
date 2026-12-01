@@ -163,19 +163,20 @@ class BrevoMailService
     {
         $appName = (string) config('app.name');
         $approved = $decision === 'approved';
+        $studentLoginUrl = (string) config('app.url').'/student/login';
         $subject = $approved
             ? "Your {$appName} student registration has been approved"
             : "Your {$appName} student registration needs attention";
         $message = $approved
             ? 'Your student account is approved. You can now sign in.'
-            : 'Your registration needs attention. '.($reason ?: 'Please contact the ICT office for next steps.');
+            : 'Your registration needs attention. '.($reason ? $reason.' ' : '')."Please sign in at {$studentLoginUrl} to view the feedback and upload updated documents.";
 
         $html = view('emails.auth.student-decision', [
             'name' => $name,
             'appName' => $appName,
             'approved' => $approved,
             'reason' => $reason,
-            'loginUrl' => (string) config('app.url').'/login',
+            'loginUrl' => $studentLoginUrl,
         ])->render();
 
         return $this->send(

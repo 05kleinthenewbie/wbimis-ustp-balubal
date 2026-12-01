@@ -29,7 +29,7 @@ const modules = [
         icon: FileText,
         title: 'Service Requests',
         description:
-            'Submit and track ICT service requests for equipment, software, and network support across campus.',
+            'Submit and track ICT service requests across network, hardware, software, and information system services (including E-mail and Microsoft 365).',
     },
     {
         icon: ClipboardList,
@@ -53,7 +53,7 @@ const modules = [
         icon: Shield,
         title: 'Laboratory Incident Reports',
         description:
-            'Document laboratory incidents and monitor user responsibilities and liabilities.',
+            'Admin-managed module for documenting laboratory incidents and assigning user equipment liabilities.',
     },
     {
         icon: Mail,
@@ -66,30 +66,29 @@ const modules = [
 const roles = [
     {
         icon: Users,
-        role: 'Faculty',
+        role: 'Faculty & Non-Teaching',
         description:
-            'Submit service requests, book facilities, report laboratory incidents, and keep track of any liabilities assigned to you.',
+            'Submit service requests, book facilities, verify completed job orders, and keep track of any liabilities assigned to you.',
         features: [
             'Submit Requests',
             'Book Facilities',
-            'Report Laboratory Incidents',
+            'Verify & Rate Job Orders',
             'Track Status',
             'View My Liabilities',
         ],
         href: facultyLogin().url,
         registerHref: register().url,
         registrationNote:
-            'Select your employment type, department, and position to create your account.',
+            'Select your employment type (teaching or non-teaching), department, and position to create your account.',
     },
     {
         icon: Wifi,
         role: 'Students',
         description:
-            'Register with your program and year level, upload your Certificate of Registration, and wait for ICT Admin approval. Then submit limited service requests, report laboratory incidents, and review any assigned liabilities.',
+            'Register with your program and year level, upload your Certificate of Registration, and wait for ICT Admin approval. Then submit E-mail and Microsoft 365 requests and review any assigned liabilities.',
         features: [
-            'Limited Service Requests',
+            'E-mail & Microsoft 365 Requests',
             'Track Requests',
-            'Report Laboratory Incidents',
             'View My Liabilities',
         ],
         href: studentLogin().url,
@@ -101,13 +100,11 @@ const roles = [
         icon: Shield,
         role: 'ICT Administrators',
         description:
-            'Oversee all ICT operations while still using faculty services such as submitting requests, booking facilities, reporting incidents, and tracking liabilities.',
+            'Oversee all ICT operations including reviewing requests, dispatching job orders, managing inventory, and recording laboratory incidents and liabilities.',
         features: [
             'Submit Requests',
             'Book Facilities',
-            'Report Laboratory Incidents',
             'Track Status',
-            'View My Liabilities',
             'Manage Requests',
             'Process Job Orders',
             'Monitor Inventory',
@@ -125,7 +122,7 @@ const workflowSteps = [
         step: '1',
         title: 'Create Your Account',
         description:
-            'Register with your name, email address, and password. Students upload their Certificate of Registration and enter their student ID; faculty choose their department, position, and employment type.',
+            'Register with your name, email address, and password. Students upload their Certificate of Registration and enter their student ID; faculty and non-teaching personnel choose their department, position, and employment type.',
     },
     {
         step: '2',
@@ -137,7 +134,7 @@ const workflowSteps = [
         step: '3',
         title: 'Get Approved (Students)',
         description:
-            'Faculty can sign in right after verifying their email. Students wait for the ICT office to review their uploaded COR.',
+            'Faculty and non-teaching personnel can sign in right after verifying their email. Students wait for the ICT office to review their uploaded COR.',
     },
     {
         step: '4',
@@ -435,7 +432,8 @@ export default function Welcome() {
                                                 className="w-full border-white/20 px-7 text-white/80 hover:border-ustp-gold/50 hover:bg-white/5 hover:text-white sm:w-auto"
                                             >
                                                 <Link href={register()}>
-                                                    Faculty Registration
+                                                    Faculty & Non-Teaching
+                                                    Registration
                                                 </Link>
                                             </Button>
                                             <Button
@@ -532,7 +530,7 @@ export default function Welcome() {
                             <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-ustp-navy/60">
                                 WBIMIS is the centralized ICT management
                                 platform of the University of Science and
-                                Technology of Southern Philippines — Balubal
+                                Technology of Southern Philippines, Balubal
                                 Campus.
                             </p>
                         </div>
@@ -586,7 +584,7 @@ export default function Welcome() {
                                             {
                                                 icon: Users,
                                                 title: 'Role-based access',
-                                                text: 'Faculty, students, and administrators see only the tools they need.',
+                                                text: 'Faculty, non-teaching personnel, students, and administrators see only the tools they need.',
                                             },
                                         ].map((pillar) => {
                                             return (
@@ -616,16 +614,16 @@ export default function Welcome() {
                                     <div className="mt-6 grid gap-4 sm:grid-cols-3">
                                         {[
                                             {
-                                                role: 'Faculty',
-                                                text: 'Submit service requests, book facilities, report incidents, and track liabilities.',
+                                                role: 'Faculty & Non-Teaching',
+                                                text: 'Submit service requests, book facilities, verify completed job orders, and track liabilities.',
                                             },
                                             {
                                                 role: 'Students',
-                                                text: 'File limited service requests, report incidents, and monitor assigned liabilities.',
+                                                text: 'File E-mail and Microsoft 365 requests and monitor assigned liabilities.',
                                             },
                                             {
                                                 role: 'ICT Administrators',
-                                                text: 'Approve requests, dispatch job orders, manage inventory, and resolve incidents.',
+                                                text: 'Approve requests, dispatch job orders, manage inventory, and record laboratory incidents.',
                                             },
                                         ].map((item) => (
                                             <div
@@ -701,7 +699,8 @@ export default function Welcome() {
                                         <Shield className="mt-0.5 size-4 shrink-0 text-ustp-gold-dark" />
                                         <span>
                                             Available only to verified USTP
-                                            Balubal faculty and students.
+                                            Balubal faculty, non-teaching
+                                            personnel, and students.
                                         </span>
                                     </div>
                                 </div>
@@ -833,8 +832,8 @@ export default function Welcome() {
                             <div className="mx-auto mt-3 h-1 w-16 rounded-full bg-ustp-gold" />
                             <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-ustp-navy/60">
                                 Create your account and verify your email.
-                                Faculty can sign in immediately; students wait
-                                for COR approval.
+                                Faculty and non-teaching personnel can sign in
+                                immediately; students wait for COR approval.
                             </p>
                         </div>
 
@@ -972,7 +971,8 @@ export default function Welcome() {
                                                 className="border-white/20 px-7 text-white/80 hover:border-ustp-gold/50 hover:bg-white/5 hover:text-white"
                                             >
                                                 <Link href={register()}>
-                                                    Faculty Registration
+                                                    Faculty & Non-Teaching
+                                                    Registration
                                                 </Link>
                                             </Button>
                                             <Button
@@ -1154,7 +1154,7 @@ export default function Welcome() {
                                             href={facultyLogin().url}
                                             className="transition-colors hover:text-ustp-gold"
                                         >
-                                            Faculty
+                                            Faculty & Non-Teaching
                                         </Link>
                                     </li>
                                     <li>
@@ -1178,7 +1178,7 @@ export default function Welcome() {
                                             href={register()}
                                             className="transition-colors hover:text-ustp-gold"
                                         >
-                                            Faculty Registration
+                                            Faculty & Non-Teaching Registration
                                         </Link>
                                     </li>
                                     <li>

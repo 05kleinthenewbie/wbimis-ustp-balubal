@@ -28,11 +28,11 @@ export default function Terms() {
                 <p>
                     You must provide accurate and complete information when
                     registering. Registration requires verifying your email
-                    address with a one-time code and approval by the ICT
-                    Administrator before you can sign in. You are responsible
-                    for safeguarding your credentials and for all activity that
-                    occurs under your account. Notify the ICT Office immediately
-                    if you suspect unauthorized use.
+                    address with a one-time code, and student accounts require
+                    approval by the ICT Administrator before signing in. You are
+                    responsible for safeguarding your credentials and for all
+                    activity that occurs under your account. Notify the ICT
+                    Office immediately if you suspect unauthorized use.
                 </p>
             </LegalSection>
 

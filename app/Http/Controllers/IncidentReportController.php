@@ -24,23 +24,29 @@ class IncidentReportController extends Controller
         'closed' => [],
     ];
 
+    private function ensureAdmin(): void
+    {
+        abort_unless(
+            Auth::user()->isAdministrator(),
+            403,
+            'Only ICT Administrators can access laboratory incident reports.',
+        );
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $user = Auth::user();
+        $this->ensureAdmin();
 
-        $query = IncidentReport::with(['reporter', 'inventoryItem', 'userLiabilities'])->latest();
-
-        // Non-admins only see incidents they personally reported.
-        if ($user->role->role_name !== 'ict_admin') {
-            $query->where('reported_by', $user->id);
-        }
+        $incidents = IncidentReport::with(['reporter', 'inventoryItem', 'userLiabilities'])
+            ->latest()
+            ->get();
 
         return Inertia::render('incidents/index', [
-            'incidents' => $query->get(),
-            'isAdmin' => $user->role->role_name === 'ict_admin',
+            'incidents' => $incidents,
+            'isAdmin' => true,
         ]);
     }
 
@@ -49,6 +55,8 @@ class IncidentReportController extends Controller
      */
     public function create()
     {
+        $this->ensureAdmin();
+
         return Inertia::render('incidents/create', [
             'inventoryItems' => InventoryItem::select('id', 'item_name', 'property_no')->orderBy('item_name')->get(),
         ]);
@@ -59,6 +67,8 @@ class IncidentReportController extends Controller
      */
     public function store(Request $request)
     {
+        $this->ensureAdmin();
+
         $validated = $request->validate([
             'item_id' => ['nullable', 'exists:inventory_items,id'],
             'incident_type' => ['required', 'string', 'max:100'],
@@ -95,20 +105,16 @@ class IncidentReportController extends Controller
      */
     public function show(string $id)
     {
+        $this->ensureAdmin();
+
         $incident = IncidentReport::with([
             'reporter', 'inventoryItem', 'userLiabilities.user', 'attachments',
         ])->findOrFail($id);
 
-        $isAdmin = Auth::user()->role->role_name === 'ict_admin';
-
-        abort_unless($isAdmin || $incident->reported_by === Auth::id(), 403, 'You can only view incidents you reported.');
-
         return Inertia::render('incidents/show', [
             'incident' => $incident,
-            'isAdmin' => $isAdmin,
-            'users' => $isAdmin
-                ? User::query()->orderBy('name')->get(['id', 'name'])
-                : [],
+            'isAdmin' => true,
+            'users' => User::query()->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -149,11 +155,7 @@ class IncidentReportController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $user = Auth::user();
-
-        if ($user->role->role_name !== 'ict_admin') {
-            abort(403, 'Only ICT Admins can review incident reports.');
-        }
+        $this->ensureAdmin();
 
         $validated = $request->validate([
             'status' => ['required', 'in:open,under_review,resolved,closed'],
@@ -199,7 +201,7 @@ class IncidentReportController extends Controller
 
         }
 
-        if ($newStatus !== $oldStatus && $incident->reported_by !== $user->id) {
+        if ($newStatus !== $oldStatus && $incident->reported_by !== Auth::id() && $incident->reporter?->isAdministrator()) {
             Notification::create([
                 'user_id' => $incident->reported_by,
                 'message' => 'Your laboratory incident #'.$incident->id.' is now '
@@ -218,9 +220,7 @@ class IncidentReportController extends Controller
      */
     public function resolveLiability(Request $request, string $incident, string $liability)
     {
-        if (Auth::user()->role->role_name !== 'ict_admin') {
-            abort(403, 'Only ICT Admins can resolve liabilities.');
-        }
+        $this->ensureAdmin();
 
         $validated = $request->validate([
             'liability_status' => ['required', 'in:settled,waived'],

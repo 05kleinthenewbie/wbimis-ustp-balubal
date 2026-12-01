@@ -44,7 +44,7 @@ class StudentLoginController extends Controller
 
         if ($user->role?->role_name !== 'student') {
             throw ValidationException::withMessages([
-                'email' => 'This sign-in form is for students only. Faculty should use the main login page.',
+                'email' => 'This sign-in form is for students only. Faculty & Non-Teaching should use the Faculty & Non-Teaching sign-in page.',
             ]);
         }
 
@@ -54,26 +54,20 @@ class StudentLoginController extends Controller
             ]);
         }
 
-        if ($user->approval_status === 'rejected') {
-            throw ValidationException::withMessages([
-                'email' => 'Your registration was rejected. Please contact the ICT office for assistance.',
-            ]);
-        }
-
-        if ($user->approval_status !== 'approved') {
-            throw ValidationException::withMessages([
-                'email' => 'Your account is awaiting ICT Admin approval. You can sign in once your registration has been reviewed.',
-            ]);
-        }
-
-        if ($user->email_verified_at === null) {
-            throw ValidationException::withMessages([
-                'email' => 'Please verify your email address before signing in.',
-            ]);
-        }
-
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
+
+        if ($user->approval_status !== 'approved' || $user->email_verified_at === null) {
+            $statusMessage = match (true) {
+                $user->approval_status === 'rejected' => 'Your registration requires updated documents or information. Review the administrator feedback below and resubmit.',
+                $user->email_verified_at === null => 'Please verify your email address and review your verification documents below.',
+                default => 'Your account is awaiting ICT Admin approval. You can check your verification status or update your documents below.',
+            };
+
+            return redirect()
+                ->route('student.verification.show')
+                ->with('status', $statusMessage);
+        }
 
         return redirect()
             ->intended(route('dashboard'))

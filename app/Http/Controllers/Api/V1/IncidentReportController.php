@@ -14,11 +14,9 @@ class IncidentReportController extends ApiController
      */
     public function index(): JsonResponse
     {
-        $query = IncidentReport::with(['reporter', 'inventoryItem', 'userLiabilities'])->latest();
+        $this->ensureAdmin();
 
-        if (! $this->isAdmin()) {
-            $query->where('reported_by', $this->user()->id);
-        }
+        $query = IncidentReport::with(['reporter', 'inventoryItem', 'userLiabilities'])->latest();
 
         return response()->json([
             'data' => $query->get(),
@@ -31,6 +29,8 @@ class IncidentReportController extends ApiController
      */
     public function store(Request $request): JsonResponse
     {
+        $this->ensureAdmin();
+
         $validated = $request->validate([
             'item_id' => ['nullable', 'exists:inventory_items,id'],
             'incident_type' => ['required', 'string', 'max:100'],
@@ -55,13 +55,11 @@ class IncidentReportController extends ApiController
      */
     public function show(string $id): JsonResponse
     {
+        $this->ensureAdmin();
+
         $incident = IncidentReport::with([
             'reporter', 'inventoryItem', 'userLiabilities.user',
         ])->findOrFail($id);
-
-        if (! $this->isAdmin() && $incident->reported_by !== $this->user()->id) {
-            abort(403, 'You can only view your own incident reports.');
-        }
 
         return response()->json(['incident' => $incident]);
     }

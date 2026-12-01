@@ -102,7 +102,7 @@ class FortifyServiceProvider extends ServiceProvider
 
             if ($portal === 'faculty' && $role !== 'faculty') {
                 throw ValidationException::withMessages([
-                    Fortify::username() => 'This sign-in form is for faculty only. '.$this->matchingSignInPage($role),
+                    Fortify::username() => 'This sign-in form is for faculty and non-teaching personnel only. '.$this->matchingSignInPage($role),
                 ]);
             }
 
@@ -117,7 +117,7 @@ class FortifyServiceProvider extends ServiceProvider
     {
         return match ($role) {
             'ict_admin' => 'Administrators should use the Administrator sign-in page.',
-            'faculty' => 'Faculty should use the Faculty sign-in page.',
+            'faculty' => 'Faculty & Non-Teaching should use the Faculty & Non-Teaching sign-in page.',
             'student' => 'Students should use the Student sign-in page.',
             default => 'Use the sign-in page that matches your account role.',
         };

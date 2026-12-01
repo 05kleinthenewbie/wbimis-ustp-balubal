@@ -230,9 +230,18 @@ class JobOrderController extends Controller
             'technician',
         ])->findOrFail($id);
 
+        $administrator = Auth::user();
+
         return Inertia::render('job-orders/print', [
             'jobOrder' => $jobOrder,
             'hasAttachment' => (bool) ($jobOrder->service_request?->attachments?->isNotEmpty() ?? false),
+            'administrator' => [
+                'name' => $administrator->name,
+                'designation' => $administrator->position
+                    ?? $administrator->department
+                    ?? 'ICT Administrator',
+            ],
+            'checkedAt' => ($jobOrder->date_closed ?? now())->toIso8601String(),
         ]);
     }
 

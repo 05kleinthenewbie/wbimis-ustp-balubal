@@ -21,7 +21,7 @@
 
         <ol style="margin: 0 0 24px; padding-left: 20px; color: #4b5563;">
             <li style="margin-bottom: 6px;">Sign in to your account.</li>
-            <li>Submit service requests, facility bookings, and incident reports.</li>
+            <li>Submit service requests, manage bookings, and check your account notifications.</li>
         </ol>
     @else
         <p style="margin: 0 0 20px;">
@@ -34,7 +34,7 @@
 
         <ol style="margin: 0 0 24px; padding-left: 20px; color: #4b5563;">
             <li style="margin-bottom: 6px;">Wait for the ICT Office to approve your account.</li>
-            <li>Once approved, sign in and submit service requests, bookings, and incident reports.</li>
+            <li>Once approved, sign in to submit service requests and track status updates.</li>
         </ol>
     @endif
 

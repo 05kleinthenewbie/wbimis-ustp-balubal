@@ -10,7 +10,9 @@ import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectContent,
+    SelectGroup,
     SelectItem,
+    SelectLabel,
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
@@ -54,6 +56,7 @@ const fieldClass =
 
 export default function RequestsCreate({ categories, isStudent }: Props) {
     const [selected, setSelected] = useState<Record<number, ServiceLine>>({});
+    const [serviceToAdd, setServiceToAdd] = useState('');
 
     const { data, setData, post, transform, processing, errors } = useForm({
         problem_description: '',
@@ -80,6 +83,18 @@ export default function RequestsCreate({ categories, isStudent }: Props) {
 
             return next;
         });
+    }
+
+    function addService(typeId: string) {
+        const type = categories
+            .flatMap((category) => category.service_types)
+            .find((serviceType) => serviceType.id === Number(typeId));
+
+        if (type && !selected[type.id]) {
+            toggleService(type.id, type.default_action);
+        }
+
+        setServiceToAdd('');
     }
 
     function updateLine(
@@ -120,6 +135,22 @@ export default function RequestsCreate({ categories, isStudent }: Props) {
                         <BackButton href="/requests" />
                     </div>
 
+                    {isStudent && (
+                        <div className="rounded-2xl border border-ustp-navy/15 bg-white p-4 shadow-sm md:px-6">
+                            <p className="text-xs font-semibold text-ustp-navy">
+                                Student ICT Service Requests
+                            </p>
+                            <p className="mt-1 text-xs leading-5 text-slate-500">
+                                Students may submit requests or report issues
+                                strictly for E-mail and Microsoft 365 services.
+                                If the ICT Office requires missing details or
+                                supporting documents, you will receive an email
+                                and in-app notification to update and resubmit
+                                this request.
+                            </p>
+                        </div>
+                    )}
+
                     <form
                         onSubmit={handleSubmit}
                         className="flex flex-col gap-6"
@@ -143,8 +174,8 @@ export default function RequestsCreate({ categories, isStudent }: Props) {
                                             Select services
                                         </p>
                                         <p className="mt-0.5 text-[11px] text-slate-400">
-                                            Check a service to provide its
-                                            specification, quantity, and action.
+                                            Choose a service from the dropdown.
+                                            Add multiple services if needed.
                                         </p>
                                     </div>
                                 </div>
@@ -157,8 +188,79 @@ export default function RequestsCreate({ categories, isStudent }: Props) {
                             </div>
 
                             <div className="p-4 md:p-6">
+                                <div className="mb-6 grid gap-2">
+                                    <Label
+                                        htmlFor="service_type"
+                                        className="text-xs font-medium text-slate-700"
+                                    >
+                                        Service type
+                                    </Label>
+
+                                    <Select
+                                        value={serviceToAdd}
+                                        onValueChange={addService}
+                                    >
+                                        <SelectTrigger
+                                            id="service_type"
+                                            className="h-11 w-full border-slate-300 bg-white text-sm text-slate-800 focus:ring-1 focus:ring-ustp-gold/20"
+                                        >
+                                            <SelectValue placeholder="Select a service to add" />
+                                        </SelectTrigger>
+                                        <SelectContent className="max-h-80 border-slate-200 bg-white text-slate-800">
+                                            {categories.map((category) => (
+                                                <SelectGroup key={category.id}>
+                                                    <SelectLabel className="text-[10px] font-semibold tracking-[0.14em] text-slate-400 uppercase">
+                                                        {category.category_name}
+                                                    </SelectLabel>
+
+                                                    {category.service_types.map(
+                                                        (type) => (
+                                                            <SelectItem
+                                                                key={type.id}
+                                                                value={String(
+                                                                    type.id,
+                                                                )}
+                                                                disabled={Boolean(
+                                                                    selected[
+                                                                        type.id
+                                                                    ],
+                                                                )}
+                                                            >
+                                                                {
+                                                                    type.service_name
+                                                                }
+                                                                {selected[
+                                                                    type.id
+                                                                ]
+                                                                    ? ' (added)'
+                                                                    : ''}
+                                                            </SelectItem>
+                                                        ),
+                                                    )}
+                                                </SelectGroup>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+
+                                    {selectionCount === 0 && (
+                                        <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-500">
+                                            No services selected yet.
+                                        </p>
+                                    )}
+                                </div>
+
                                 <div className="flex flex-col gap-7">
                                     {categories.map((category) => {
+                                        const selectedServices =
+                                            category.service_types.filter(
+                                                (type) =>
+                                                    Boolean(selected[type.id]),
+                                            );
+
+                                        if (selectedServices.length === 0) {
+                                            return null;
+                                        }
+
                                         const actionOptions =
                                             actionOptionsByCategory[
                                                 category.category_name
@@ -176,7 +278,7 @@ export default function RequestsCreate({ categories, isStudent }: Props) {
 
                                                 {/* Services */}
                                                 <div className="flex flex-col gap-2">
-                                                    {category.service_types.map(
+                                                    {selectedServices.map(
                                                         (type) => {
                                                             const isChecked =
                                                                 Boolean(

@@ -49,6 +49,11 @@ type PrintProps = {
         } | null;
     };
     hasAttachment: boolean;
+    administrator: {
+        name: string;
+        designation: string;
+    };
+    checkedAt: string | null;
 };
 
 const CAMPUSES = [
@@ -318,6 +323,8 @@ function ServiceCategory({
 export default function PrintJobRequestForm({
     jobOrder,
     hasAttachment,
+    administrator,
+    checkedAt,
 }: PrintProps) {
     const services = jobOrder.service_request?.request_services ?? [];
     const serviceRequest = jobOrder.service_request;
@@ -795,14 +802,14 @@ export default function PrintJobRequestForm({
                                     >
                                         <Field
                                             label="Checked by (Name and Signature):"
-                                            value=""
+                                            value={administrator.name}
                                         />
                                     </td>
                                     <td
                                         className="border-r border-b border-black align-top"
                                         style={{ width: '33.33%' }}
                                     >
-                                        <Field label="Designation:" value="" />
+                                    <Field label="Designation:" value="" />
                                     </td>
                                     <td
                                         className="border-b border-black align-top"
@@ -810,7 +817,7 @@ export default function PrintJobRequestForm({
                                     >
                                         <Field
                                             label="Date and Time:"
-                                            value=""
+                                            value={formatDateTime(checkedAt)}
                                         />
                                     </td>
                                 </tr>

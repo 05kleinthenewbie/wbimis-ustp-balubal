@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Mail\ServiceRequestApproved;
+use App\Mail\ServiceRequestNeedsInfo;
 use App\Mail\ServiceRequestRejected;
 use App\Models\AuditLog;
 use App\Models\Notification;
@@ -43,7 +44,7 @@ class ServiceRequestController extends ApiController
         } elseif ($sort === 'newest') {
             $query->latest();
         } else {
-            $query->orderByRaw("CASE WHEN request_status = 'pending' THEN 1 WHEN request_status = 'approved' THEN 2 WHEN request_status = 'rejected' THEN 3 WHEN request_status = 'completed' THEN 4 ELSE 5 END ASC")->latest();
+            $query->orderByRaw("CASE WHEN request_status = 'needs_info' THEN 1 WHEN request_status = 'pending' THEN 2 WHEN request_status = 'approved' THEN 3 WHEN request_status = 'rejected' THEN 4 WHEN request_status = 'completed' THEN 5 ELSE 6 END ASC")->latest();
         }
 
         $requests = $query->paginate((int) $request->input('per_page', 25))->withQueryString();
@@ -114,7 +115,7 @@ class ServiceRequestController extends ApiController
     private function studentAllowedServiceTypeIds()
     {
         return ServiceType::query()
-            ->whereIn('service_name', ['E-mail', 'Office 365'])
+            ->whereIn('service_name', ['E-mail', 'Microsoft 365'])
             ->whereHas('category', fn ($query) => $query->where('category_name', 'Information System Services'))
             ->pluck('id');
     }
@@ -143,30 +144,39 @@ class ServiceRequestController extends ApiController
         $this->ensureAdmin();
 
         $validated = $request->validate([
-            'request_status' => ['required', 'in:pending,approved,rejected,completed'],
+            'request_status' => ['required', 'in:pending,needs_info,approved,rejected,completed'],
             'priority_level' => ['nullable', 'in:low,medium,high,urgent'],
             'rejection_reason' => ['nullable', 'string'],
+            'info_requested_note' => ['nullable', 'required_if:request_status,needs_info', 'string', 'max:2000'],
         ]);
 
         $serviceRequest = ServiceRequestModel::findOrFail($id);
-        $wasPending = $serviceRequest->request_status === 'pending';
+        $wasReviewable = in_array($serviceRequest->request_status, ['pending', 'needs_info'], true);
         $updateData = $validated;
 
-        if ($wasPending && $validated['request_status'] === 'approved') {
+        if ($wasReviewable && $validated['request_status'] === 'approved') {
             $updateData['approved_by'] = $this->user()->id;
             $updateData['date_approved'] = now();
             $updateData['sla_deadline'] = SlaService::calculateResponseDeadline($serviceRequest);
             $updateData['sla_status'] = 'on_track';
+            $updateData['info_requested_note'] = null;
+            $updateData['info_requested_at'] = null;
         }
 
-        if ($wasPending && $validated['request_status'] === 'rejected') {
+        if ($wasReviewable && $validated['request_status'] === 'rejected') {
             $updateData['approved_by'] = $this->user()->id;
             $updateData['date_approved'] = now();
+            $updateData['info_requested_note'] = null;
+            $updateData['info_requested_at'] = null;
+        }
+
+        if ($wasReviewable && $validated['request_status'] === 'needs_info') {
+            $updateData['info_requested_at'] = now();
         }
 
         $serviceRequest->update($updateData);
 
-        if ($wasPending && $validated['request_status'] === 'approved') {
+        if ($wasReviewable && $validated['request_status'] === 'approved') {
             $serviceRequest->jobOrders()->create([
                 'status' => 'open',
                 'date_assigned' => null,
@@ -174,10 +184,15 @@ class ServiceRequestController extends ApiController
             ]);
         }
 
-        if ($wasPending && in_array($validated['request_status'], ['approved', 'rejected'])) {
+        if ($wasReviewable && in_array($validated['request_status'], ['approved', 'rejected', 'needs_info'], true)) {
+            $note = $validated['info_requested_note'] ?? '';
+            $message = $validated['request_status'] === 'needs_info'
+                ? "Your service request #{$serviceRequest->form_number} needs additional information: {$note}"
+                : "Your service request #{$serviceRequest->form_number} has been {$validated['request_status']}.";
+
             Notification::create([
                 'user_id' => $serviceRequest->user_id,
-                'message' => "Your service request #{$serviceRequest->form_number} has been {$validated['request_status']}.",
+                'message' => $message,
                 'notification_type' => 'service_request',
                 'link' => '/requests/'.$serviceRequest->id,
                 'notification_status' => 'unread',
@@ -186,6 +201,10 @@ class ServiceRequestController extends ApiController
             if ($validated['request_status'] === 'approved') {
                 Mail::to($serviceRequest->user->email)->queue(
                     new ServiceRequestApproved($serviceRequest->user->name, $serviceRequest->id)
+                );
+            } elseif ($validated['request_status'] === 'needs_info') {
+                Mail::to($serviceRequest->user->email)->queue(
+                    new ServiceRequestNeedsInfo($serviceRequest->user->name, $serviceRequest->id, $note)
                 );
             } else {
                 Mail::to($serviceRequest->user->email)->queue(

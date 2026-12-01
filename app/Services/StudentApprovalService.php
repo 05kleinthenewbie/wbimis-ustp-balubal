@@ -45,9 +45,9 @@ class StudentApprovalService
                 'user_id' => $locked->id,
                 'message' => $approved
                     ? 'Your student registration has been approved. You can now sign in.'
-                    : 'Your student registration was rejected.'.(filled($reason) ? ' Reason: '.$reason : ''),
+                    : 'Your student registration was rejected. Sign in to view the feedback and resubmit your documents.'.(filled($reason) ? ' Reason: '.$reason : ''),
                 'notification_type' => $approved ? 'account_approval' : 'account_rejection',
-                'link' => '/dashboard',
+                'link' => $approved ? '/dashboard' : '/student/verification',
                 'notification_status' => 'unread',
             ]);
         });

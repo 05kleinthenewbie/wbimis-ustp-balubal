@@ -112,14 +112,16 @@ export default function AcceptableUse() {
                     <li>
                         Any physical damage, equipment defect, software
                         malfunction, theft, or safety hazard observed in
-                        computer laboratories must be promptly reported through
-                        the Laboratory Incident Reports module.
+                        computer laboratories must be promptly reported to the
+                        campus ICT Office so an ICT Administrator can document
+                        it in the Laboratory Incident Reports module.
                     </li>
                     <li>
                         Where negligence, deliberate misuse, or unauthorized
                         handling causes equipment damage, assessed liabilities
-                        will be recorded in WBIMIS and evaluated by the ICT
-                        Administration and University Disciplinary Committee.
+                        will be recorded in WBIMIS under My Liabilities and
+                        evaluated by the ICT Administration and University
+                        Disciplinary Committee.
                     </li>
                 </ul>
             </LegalSection>

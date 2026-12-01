@@ -121,7 +121,7 @@ test('a student registers with their COR and awaits administrator approval', fun
         ->and($user->approval_status)->toBe('pending');
 });
 
-test('a student must wait for administrator approval before signing in', function () {
+test('a pending student signs in strictly to verification until an administrator approves them', function () {
     Role::firstOrCreate(['role_name' => 'student'], ['description' => 'Students']);
     fakeBrevoMail();
 
@@ -131,10 +131,13 @@ test('a student must wait for administrator approval before signing in', functio
     $this->post(route('student.authenticate'), [
         'email' => 'student@8.ustp.edu.ph',
         'password' => 'password',
-    ])->assertSessionHasErrors('email');
-    $this->assertGuest();
+    ])->assertRedirect(route('student.verification.show'));
 
     $student = User::where('email', 'student@8.ustp.edu.ph')->firstOrFail();
+    $this->assertAuthenticatedAs($student);
+    $this->get(route('dashboard'))->assertRedirect(route('student.verification.show'));
+    $this->post(route('logout'));
+
     $student->forceFill(['approval_status' => 'approved'])->save();
 
     $this->post(route('student.authenticate'), [

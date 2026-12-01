@@ -13,14 +13,14 @@ export default function FacultyLogin({ status, canResetPassword }: Props) {
             canResetPassword={canResetPassword}
             showRegister
             portal="faculty"
-            title="Faculty Sign In"
+            title="Faculty & Non-Teaching Sign In"
         />
     );
 }
 
 FacultyLogin.layout = {
     wide: false,
-    title: 'Faculty Sign In',
+    title: 'Faculty & Non-Teaching Sign In',
     icon: Users,
     iconClassName:
         'bg-blue-100 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400',

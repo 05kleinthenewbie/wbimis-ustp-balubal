@@ -46,6 +46,10 @@ const statusConfig: Record<
         badge: 'border-amber-200 bg-amber-50 text-amber-700',
         icon: Clock3,
     },
+    needs_info: {
+        badge: 'border-orange-200 bg-orange-50 text-orange-700',
+        icon: Clock3,
+    },
     approved: {
         badge: 'border-sky-200 bg-sky-50 text-sky-700',
         icon: CheckCircle2,
@@ -70,10 +74,15 @@ const priorityBadge: Record<string, string> = {
 const statusTabs = [
     { key: 'all', label: 'All' },
     { key: 'pending', label: 'Pending' },
+    { key: 'needs_info', label: 'Needs Info' },
     { key: 'approved', label: 'Approved' },
     { key: 'completed', label: 'Completed' },
     { key: 'rejected', label: 'Rejected' },
 ];
+
+function formatRequestStatus(status: string): string {
+    return status === 'needs_info' ? 'Needs info' : status;
+}
 
 export default function MyRequestsIndex({ requests }: Props) {
     const [search, setSearch] = useState('');
@@ -289,9 +298,9 @@ export default function MyRequestsIndex({ requests }: Props) {
                                                         <span
                                                             className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium capitalize ${statusConfig[request.request_status]?.badge ?? 'border-slate-200 bg-slate-50 text-slate-500'}`}
                                                         >
-                                                            {
-                                                                request.request_status
-                                                            }
+                                                            {formatRequestStatus(
+                                                                request.request_status,
+                                                            )}
                                                         </span>
                                                     </td>
 
@@ -349,7 +358,9 @@ export default function MyRequestsIndex({ requests }: Props) {
                                                     <span
                                                         className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-medium capitalize ${statusConfig[request.request_status]?.badge ?? 'border-slate-200 bg-slate-50 text-slate-500'}`}
                                                     >
-                                                        {request.request_status}
+                                                        {formatRequestStatus(
+                                                            request.request_status,
+                                                        )}
                                                     </span>
                                                 </div>
 

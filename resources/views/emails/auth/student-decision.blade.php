@@ -38,9 +38,19 @@
             </table>
         @endif
 
-        <p style="margin: 0;">
-            Please contact the ICT Office at USTP Balubal Campus for next steps.
+        <p style="margin: 0 0 18px;">
+            Please sign in to the student portal to review the administrator feedback and upload your updated verification documents (Certificate of Registration or Student ID).
         </p>
+
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+                <td align="center" bgcolor="#fcb315" style="border-radius: 8px;">
+                    <a href="{{ $loginUrl }}" style="display: inline-block; padding: 13px 24px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; font-weight: 700; color: #1a1851; text-decoration: none; border-radius: 8px;">
+                        Sign in &amp; Resubmit Documents
+                    </a>
+                </td>
+            </tr>
+        </table>
     @endif
 
     <p style="margin: 22px 0 0; padding-top: 20px; border-top: 1px solid #ece7dc; font-size: 13px; color: #6b7280;">

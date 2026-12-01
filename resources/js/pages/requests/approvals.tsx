@@ -4,6 +4,7 @@ import {
     CheckCircle2,
     Clock3,
     FileText,
+    MessageSquarePlus,
     XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -43,6 +44,7 @@ type Props = {
         today: number;
         approved: number;
         rejected: number;
+        needs_info?: number;
     };
 };
 
@@ -96,9 +98,10 @@ export default function RequestApprovals({ requests, stats }: Props) {
 
     const decide = (
         request: PendingRequest,
-        status: 'approved' | 'rejected',
+        status: 'approved' | 'rejected' | 'needs_info',
     ) => {
         let rejectionReason: string | null = null;
+        let infoNote: string | null = null;
 
         if (status === 'rejected') {
             rejectionReason = window.prompt(
@@ -106,6 +109,16 @@ export default function RequestApprovals({ requests, stats }: Props) {
             );
 
             if (rejectionReason === null) {
+                return;
+            }
+        }
+
+        if (status === 'needs_info') {
+            infoNote = window.prompt(
+                `Specify the missing information or document needed from ${request.user.name}:`,
+            );
+
+            if (infoNote === null || infoNote.trim() === '') {
                 return;
             }
         }
@@ -124,6 +137,7 @@ export default function RequestApprovals({ requests, stats }: Props) {
                 ...(rejectionReason
                     ? { rejection_reason: rejectionReason }
                     : {}),
+                ...(infoNote ? { info_requested_note: infoNote.trim() } : {}),
             },
             {
                 preserveScroll: true,
@@ -139,7 +153,7 @@ export default function RequestApprovals({ requests, stats }: Props) {
 
             <div className="min-h-full flex-1 bg-slate-50 text-slate-800">
                 <div className="relative flex flex-1 flex-col gap-6 overflow-hidden p-4 md:p-6 lg:p-8">
-                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
                         {[
                             {
                                 label: 'Pending',
@@ -147,6 +161,13 @@ export default function RequestApprovals({ requests, stats }: Props) {
                                 icon: Clock3,
                                 color: 'text-amber-600',
                                 bg: 'bg-amber-50',
+                            },
+                            {
+                                label: 'Needs Info',
+                                value: stats.needs_info ?? 0,
+                                icon: MessageSquarePlus,
+                                color: 'text-orange-600',
+                                bg: 'bg-orange-50',
                             },
                             {
                                 label: 'Submitted Today',
@@ -348,6 +369,25 @@ export default function RequestApprovals({ requests, stats }: Props) {
                                                             onClick={() =>
                                                                 decide(
                                                                     request,
+                                                                    'needs_info',
+                                                                )
+                                                            }
+                                                            className="h-8 border-amber-200 px-3 text-xs font-semibold text-amber-700 hover:bg-amber-50"
+                                                        >
+                                                            <MessageSquarePlus className="mr-1.5 size-3.5" />
+                                                            Request Info
+                                                        </Button>
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            variant="outline"
+                                                            disabled={
+                                                                processingId ===
+                                                                request.id
+                                                            }
+                                                            onClick={() =>
+                                                                decide(
+                                                                    request,
                                                                     'rejected',
                                                                 )
                                                             }
@@ -455,6 +495,24 @@ export default function RequestApprovals({ requests, stats }: Props) {
                                             >
                                                 <CheckCircle2 className="mr-1.5 size-3.5" />
                                                 Approve
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="outline"
+                                                disabled={
+                                                    processingId === request.id
+                                                }
+                                                onClick={() =>
+                                                    decide(
+                                                        request,
+                                                        'needs_info',
+                                                    )
+                                                }
+                                                className="h-8 flex-1 border-amber-200 text-xs font-semibold text-amber-700 hover:bg-amber-50"
+                                            >
+                                                <MessageSquarePlus className="mr-1.5 size-3.5" />
+                                                Request Info
                                             </Button>
                                             <Button
                                                 type="button"

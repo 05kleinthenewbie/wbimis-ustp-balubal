@@ -23,7 +23,9 @@ export function NavUser() {
         roleName === 'ict_admin'
             ? 'Administrator'
             : roleName === 'faculty'
-              ? 'Faculty'
+              ? user.employment_type === 'non_teaching'
+                  ? 'Non-Teaching'
+                  : 'Faculty'
               : roleName === 'student'
                 ? 'Student'
                 : (roleName?.replace(/_/g, ' ') ?? 'Member');

@@ -55,29 +55,31 @@ test('admin sees all incidents on the index', function () {
     );
 });
 
-test('faculty only sees their own incidents on the index', function () {
+test('non admins are forbidden from viewing or creating laboratory incidents', function () {
     $faculty = incidentFaculty();
-    $other = incidentFaculty();
+    $studentRole = Role::firstOrCreate(['role_name' => 'student']);
+    $student = User::factory()->create(['role_id' => $studentRole->id]);
+    $incident = makeIncident(incidentAdmin());
 
-    makeIncident($faculty, ['incident_description' => 'Mine']);
-    makeIncident($other, ['incident_description' => 'Not mine']);
+    foreach ([$faculty, $student] as $user) {
+        $this->actingAs($user)->get(route('incidents.index'))->assertForbidden();
+        $this->actingAs($user)->get(route('incidents.create'))->assertForbidden();
+        $this->actingAs($user)->post(route('incidents.store'), [
+            'incident_type' => 'Equipment damage',
+            'incident_description' => 'Should be blocked.',
+            'incident_date' => '2026-09-15',
+        ])->assertForbidden();
+        $this->actingAs($user)->get(route('incidents.show', $incident))->assertForbidden();
+    }
 
-    $response = $this->actingAs($faculty)->get(route('incidents.index'));
-
-    $response->assertOk();
-    $response->assertInertia(fn (Assert $page) => $page
-        ->component('incidents/index')
-        ->has('incidents', 1)
-        ->where('incidents.0.incident_description', 'Mine')
-        ->where('isAdmin', false),
-    );
+    $this->assertDatabaseCount('incident_reports', 1);
 });
 
-test('users can store an incident report with an incident date', function () {
-    $faculty = incidentFaculty();
+test('admin can store an incident report with an incident date', function () {
+    $admin = incidentAdmin();
     $item = InventoryItem::factory()->create();
 
-    $response = $this->actingAs($faculty)->post(route('incidents.store'), [
+    $response = $this->actingAs($admin)->post(route('incidents.store'), [
         'item_id' => $item->id,
         'incident_type' => 'Unauthorized use',
         'incident_description' => 'Lab PC used after hours without approval.',
@@ -88,7 +90,7 @@ test('users can store an incident report with an incident date', function () {
     $response->assertSessionHas('status');
 
     $this->assertDatabaseHas('incident_reports', [
-        'reported_by' => $faculty->id,
+        'reported_by' => $admin->id,
         'item_id' => $item->id,
         'incident_type' => 'Unauthorized use',
         'status' => 'open',
@@ -100,9 +102,9 @@ test('users can store an incident report with an incident date', function () {
 });
 
 test('incident store validates required fields', function () {
-    $faculty = incidentFaculty();
+    $admin = incidentAdmin();
 
-    $response = $this->actingAs($faculty)->post(route('incidents.store'), [
+    $response = $this->actingAs($admin)->post(route('incidents.store'), [
         'incident_type' => '',
         'incident_description' => '',
     ]);
@@ -115,16 +117,16 @@ test('incident store validates required fields', function () {
     $this->assertDatabaseCount('incident_reports', 0);
 });
 
-test('incidents without related equipment can still be reported', function () {
-    $faculty = incidentFaculty();
+test('incidents without related equipment can still be reported by admin', function () {
+    $admin = incidentAdmin();
 
-    $this->actingAs($faculty)->post(route('incidents.store'), [
+    $this->actingAs($admin)->post(route('incidents.store'), [
         'incident_type' => 'Safety concern',
         'incident_description' => 'Exposed cable near the laboratory entrance.',
         'incident_date' => '2026-09-15',
     ])->assertRedirect(route('incidents.index'))->assertSessionHasNoErrors();
 
-    $incident = IncidentReport::where('reported_by', $faculty->id)->sole();
+    $incident = IncidentReport::where('reported_by', $admin->id)->sole();
 
     expect($incident->item_id)->toBeNull();
 });
@@ -259,25 +261,11 @@ test('admin show page includes selectable users', function () {
     );
 });
 
-test('non admin show page has an empty users list', function () {
-    $faculty = incidentFaculty();
-    $incident = makeIncident($faculty);
-
-    $response = $this->actingAs($faculty)->get(route('incidents.show', $incident));
-
-    $response->assertOk();
-    $response->assertInertia(fn (Assert $page) => $page
-        ->component('incidents/show')
-        ->where('isAdmin', false)
-        ->has('users', 0),
-    );
-});
-
-test('create page lists inventory items', function () {
-    $faculty = incidentFaculty();
+test('admin create page lists inventory items', function () {
+    $admin = incidentAdmin();
     InventoryItem::factory()->create(['item_name' => 'DESKTOP COMPUTER']);
 
-    $response = $this->actingAs($faculty)->get(route('incidents.create'));
+    $response = $this->actingAs($admin)->get(route('incidents.create'));
 
     $response->assertOk();
     $response->assertInertia(fn (Assert $page) => $page
@@ -341,16 +329,29 @@ test('an incident with pending liabilities cannot be closed', function () {
         ->assertSessionHasErrors('status');
 });
 
-test('the reporter is notified when the incident status changes', function () {
-    $admin = incidentAdmin();
+test('another admin reporter is notified when the incident status changes and non-admin legacy reporters are skipped', function () {
+    $reviewingAdmin = incidentAdmin();
+    $reportingAdmin = incidentAdmin();
     $faculty = incidentFaculty();
-    $incident = makeIncident($faculty);
 
-    $this->actingAs($admin)->put(route('incidents.update', $incident), [
+    $adminIncident = makeIncident($reportingAdmin);
+    $legacyFacultyIncident = makeIncident($faculty);
+
+    $this->actingAs($reviewingAdmin)->put(route('incidents.update', $adminIncident), [
+        'status' => 'under_review',
+    ])->assertSessionHasNoErrors();
+
+    $this->actingAs($reviewingAdmin)->put(route('incidents.update', $legacyFacultyIncident), [
         'status' => 'under_review',
     ])->assertSessionHasNoErrors();
 
     $this->assertDatabaseHas('notifications', [
+        'user_id' => $reportingAdmin->id,
+        'notification_type' => 'incident',
+        'link' => '/incidents/'.$adminIncident->id,
+    ]);
+
+    $this->assertDatabaseMissing('notifications', [
         'user_id' => $faculty->id,
         'notification_type' => 'incident',
     ]);
@@ -374,16 +375,16 @@ test('assigning a liability notifies the liable user', function () {
     ]);
 });
 
-test('incident evidence files can be uploaded and downloaded privately', function () {
+test('incident evidence files can be uploaded by admin and downloaded by admin or liable user', function () {
     Storage::fake('local');
 
     $admin = incidentAdmin();
-    $faculty = incidentFaculty();
+    $liable = incidentFaculty();
     $other = incidentFaculty();
 
     $item = InventoryItem::factory()->create();
 
-    $this->actingAs($faculty)->post(route('incidents.store'), [
+    $this->actingAs($admin)->post(route('incidents.store'), [
         'item_id' => $item->id,
         'incident_type' => 'Equipment damage',
         'incident_description' => 'Cracked monitor with photo evidence.',
@@ -393,12 +394,18 @@ test('incident evidence files can be uploaded and downloaded privately', functio
         ],
     ])->assertRedirect(route('incidents.index'));
 
-    $incident = IncidentReport::where('reported_by', $faculty->id)->sole();
+    $incident = IncidentReport::where('reported_by', $admin->id)->sole();
+    $incident->userLiabilities()->create([
+        'user_id' => $liable->id,
+        'liability_description' => 'Monitor replacement',
+        'liability_status' => 'pending',
+        'date_assigned' => now(),
+    ]);
     $attachment = $incident->attachments()->sole();
 
     Storage::disk('local')->assertExists($attachment->file_path);
 
-    $this->actingAs($faculty)
+    $this->actingAs($liable)
         ->get(route('incidents.attachments.download', [$incident, $attachment]))
         ->assertOk();
 

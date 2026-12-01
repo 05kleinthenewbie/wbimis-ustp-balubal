@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     AlertTriangle,
     ArrowUpRight,
@@ -12,7 +12,10 @@ import {
     FileText,
     Mail,
     MessageSquare,
+    MessageSquarePlus,
+    Paperclip,
     Phone,
+    Send,
     UserRound,
     Wrench,
     X,
@@ -21,6 +24,8 @@ import { useState } from 'react';
 import { BackButton } from '@/components/back-button';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectContent,
@@ -28,6 +33,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 
 type RequestService = {
     id: number;
@@ -56,6 +62,8 @@ type ServiceRequestDetail = {
     location: string | null;
     contact_details: string | null;
     rejection_reason: string | null;
+    info_requested_note: string | null;
+    info_requested_at: string | null;
     sla_deadline: string | null;
     sla_status: string | null;
     user: { name: string; department: string | null };
@@ -96,6 +104,8 @@ type JobOrderSummary = {
 type Props = {
     request: ServiceRequestDetail;
     isAdmin: boolean;
+    isRequester?: boolean;
+    isStudent?: boolean;
     jobOrder: JobOrderSummary | null;
 };
 
@@ -115,6 +125,13 @@ const statusConfig: Record<
         bg: 'bg-amber-50',
         border: 'border-amber-200',
         icon: <Clock3 className="size-5" />,
+    },
+    needs_info: {
+        label: 'Needs Info',
+        color: 'text-orange-700',
+        bg: 'bg-orange-50',
+        border: 'border-orange-200',
+        icon: <AlertTriangle className="size-5" />,
     },
     approved: {
         label: 'Approved',
@@ -189,17 +206,54 @@ const responseTypeConfig: Record<string, { label: string; className: string }> =
 
 const statusSteps = ['pending', 'approved', 'completed'];
 
-export default function RequestsShow({ request, isAdmin, jobOrder }: Props) {
+export default function RequestsShow({
+    request,
+    isAdmin,
+    isRequester = false,
+    isStudent = false,
+    jobOrder,
+}: Props) {
     const [priority, setPriority] = useState(request.priority_level ?? '');
+    const [reviewNote, setReviewNote] = useState('');
+    const [noteError, setNoteError] = useState<string | null>(null);
     const [processing, setProcessing] = useState(false);
 
-    function updateStatus(status: string) {
+    const resubmitForm = useForm({
+        problem_description: request.problem_description,
+        location: request.location ?? '',
+        contact_details: request.contact_details ?? '',
+        attachments: [] as File[],
+    });
+
+    const remainingAttachmentSlots = Math.max(
+        0,
+        5 - request.attachments.length,
+    );
+
+    function updateStatus(status: 'approved' | 'rejected' | 'needs_info') {
+        const trimmedNote = reviewNote.trim();
+
+        if (status === 'needs_info' && trimmedNote === '') {
+            setNoteError(
+                'Please specify what missing details or documents the requester must provide.',
+            );
+
+            return;
+        }
+
+        setNoteError(null);
         setProcessing(true);
         router.put(
             `/requests/${request.id}`,
             {
                 request_status: status,
                 priority_level: priority || null,
+                ...(status === 'rejected' && trimmedNote !== ''
+                    ? { rejection_reason: trimmedNote }
+                    : {}),
+                ...(status === 'needs_info'
+                    ? { info_requested_note: trimmedNote }
+                    : {}),
             },
             {
                 onFinish: () => setProcessing(false),
@@ -207,12 +261,23 @@ export default function RequestsShow({ request, isAdmin, jobOrder }: Props) {
         );
     }
 
+    function handleResubmit(e: React.FormEvent) {
+        e.preventDefault();
+        resubmitForm.post(`/requests/${request.id}/resubmit`, {
+            forceFormData: true,
+            onSuccess: () => resubmitForm.setData('attachments', []),
+        });
+    }
+
+    const isNeedsInfo = request.request_status === 'needs_info';
     const statusConfig_ =
         statusConfig[request.request_status] || statusConfig.pending;
     const priorityConfig_ = request.priority_level
         ? priorityConfig[request.priority_level]
         : null;
-    const currentStepIndex = statusSteps.indexOf(request.request_status);
+    const currentStepIndex = isNeedsInfo
+        ? 0
+        : statusSteps.indexOf(request.request_status);
 
     return (
         <>
@@ -281,7 +346,10 @@ export default function RequestsShow({ request, isAdmin, jobOrder }: Props) {
 
                         <div className="flex items-center justify-between">
                             {statusSteps.map((step, index) => {
-                                const stepConfig = statusConfig[step];
+                                const stepConfig =
+                                    index === 0 && isNeedsInfo
+                                        ? statusConfig.needs_info
+                                        : statusConfig[step];
                                 const isCompleted = index <= currentStepIndex;
                                 const isCurrent = index === currentStepIndex;
 
@@ -754,7 +822,7 @@ export default function RequestsShow({ request, isAdmin, jobOrder }: Props) {
                     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
                         <div className="flex items-center gap-3">
                             <p className="text-sm font-semibold text-slate-800">
-                                Problem description
+                                {isStudent ? 'Purpose' : 'Problem description'}
                             </p>
                         </div>
 
@@ -809,6 +877,187 @@ export default function RequestsShow({ request, isAdmin, jobOrder }: Props) {
                         </section>
                     )}
 
+                    {/* Additional info requested */}
+                    {request.request_status === 'needs_info' &&
+                        request.info_requested_note && (
+                            <section className="rounded-2xl border border-orange-200 bg-orange-50 p-5 md:p-6">
+                                <div className="flex items-center gap-2">
+                                    <AlertTriangle className="size-4 text-orange-700" />
+                                    <p className="text-sm font-semibold text-orange-800">
+                                        Additional Information Requested
+                                    </p>
+                                </div>
+
+                                <div className="mt-3 rounded-xl border border-orange-200 bg-white/80 p-4">
+                                    <p className="text-sm leading-6 whitespace-pre-wrap text-orange-900">
+                                        {request.info_requested_note}
+                                    </p>
+                                    {request.info_requested_at && (
+                                        <p className="mt-2 text-xs text-orange-700/80">
+                                            Requested{' '}
+                                            {new Date(
+                                                request.info_requested_at,
+                                            ).toLocaleString()}
+                                        </p>
+                                    )}
+                                </div>
+                            </section>
+                        )}
+
+                    {/* Requester resubmission form */}
+                    {isRequester && request.request_status === 'needs_info' && (
+                        <section className="overflow-hidden rounded-2xl border border-ustp-gold/40 bg-white shadow-sm">
+                            <div className="border-b border-slate-200 bg-ustp-gold/5 px-5 py-4 md:px-6">
+                                <p className="text-sm font-semibold text-slate-800">
+                                    Update & Resubmit Request
+                                </p>
+                                <p className="mt-0.5 text-xs text-slate-500">
+                                    Provide the missing details or supporting
+                                    attachments below to return this request to
+                                    the ICT review queue.
+                                </p>
+                            </div>
+
+                            <form
+                                onSubmit={handleResubmit}
+                                className="space-y-4 p-5 md:p-6"
+                            >
+                                <div className="grid gap-1.5">
+                                    <Label
+                                        htmlFor="resubmit_description"
+                                        className="text-xs font-medium text-slate-700"
+                                    >
+                                        {isStudent
+                                            ? 'Purpose'
+                                            : 'Problem description'}
+                                    </Label>
+                                    <Textarea
+                                        id="resubmit_description"
+                                        rows={4}
+                                        value={
+                                            resubmitForm.data
+                                                .problem_description
+                                        }
+                                        onChange={(e) =>
+                                            resubmitForm.setData(
+                                                'problem_description',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="border-slate-300 bg-white text-sm text-slate-800"
+                                    />
+                                    {resubmitForm.errors
+                                        .problem_description && (
+                                        <p className="text-xs text-red-600">
+                                            {
+                                                resubmitForm.errors
+                                                    .problem_description
+                                            }
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div className="grid gap-4 md:grid-cols-2">
+                                    <div className="grid gap-1.5">
+                                        <Label
+                                            htmlFor="resubmit_location"
+                                            className="text-xs font-medium text-slate-700"
+                                        >
+                                            Location (Optional)
+                                        </Label>
+                                        <Input
+                                            id="resubmit_location"
+                                            value={resubmitForm.data.location}
+                                            onChange={(e) =>
+                                                resubmitForm.setData(
+                                                    'location',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="h-9 border-slate-300 bg-white text-xs text-slate-800"
+                                        />
+                                    </div>
+
+                                    <div className="grid gap-1.5">
+                                        <Label
+                                            htmlFor="resubmit_contact"
+                                            className="text-xs font-medium text-slate-700"
+                                        >
+                                            Contact Details (Optional)
+                                        </Label>
+                                        <Input
+                                            id="resubmit_contact"
+                                            value={
+                                                resubmitForm.data
+                                                    .contact_details
+                                            }
+                                            onChange={(e) =>
+                                                resubmitForm.setData(
+                                                    'contact_details',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="h-9 border-slate-300 bg-white text-xs text-slate-800"
+                                        />
+                                    </div>
+                                </div>
+
+                                {remainingAttachmentSlots > 0 && (
+                                    <div className="grid gap-1.5">
+                                        <Label
+                                            htmlFor="resubmit_attachments"
+                                            className="flex items-center gap-1.5 text-xs font-medium text-slate-700"
+                                        >
+                                            <Paperclip className="size-3.5 text-ustp-gold" />
+                                            Add supporting files (up to{' '}
+                                            {remainingAttachmentSlots} more)
+                                        </Label>
+                                        <Input
+                                            id="resubmit_attachments"
+                                            type="file"
+                                            multiple
+                                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx"
+                                            onChange={(event) => {
+                                                const files = Array.from(
+                                                    event.target.files ?? [],
+                                                );
+                                                resubmitForm.setData(
+                                                    'attachments',
+                                                    files.slice(
+                                                        0,
+                                                        remainingAttachmentSlots,
+                                                    ),
+                                                );
+                                            }}
+                                            className="border-slate-300 bg-white text-xs text-slate-800"
+                                        />
+                                        {resubmitForm.errors.attachments && (
+                                            <p className="text-xs text-red-600">
+                                                {
+                                                    resubmitForm.errors
+                                                        .attachments
+                                                }
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
+
+                                <div className="flex justify-end pt-2">
+                                    <Button
+                                        type="submit"
+                                        disabled={resubmitForm.processing}
+                                        className="bg-ustp-gold text-ustp-navy hover:bg-ustp-gold-dark hover:text-white"
+                                    >
+                                        <Send className="size-4" />
+                                        {resubmitForm.processing
+                                            ? 'Resubmitting...'
+                                            : 'Update & Resubmit'}
+                                    </Button>
+                                </div>
+                            </form>
+                        </section>
+                    )}
+
                     {/* Rejection reason */}
                     {request.request_status === 'rejected' &&
                         request.rejection_reason && (
@@ -829,78 +1078,130 @@ export default function RequestsShow({ request, isAdmin, jobOrder }: Props) {
                         )}
 
                     {/* Admin review */}
-                    {isAdmin && request.request_status === 'pending' && (
-                        <section className="overflow-hidden rounded-2xl border border-ustp-gold/30 bg-white shadow-sm">
-                            <div className="flex items-center gap-3 border-b border-slate-200 bg-ustp-gold/4 px-5 py-4 md:px-6">
-                                <div>
-                                    <p className="text-sm font-semibold text-slate-800">
-                                        Review request
-                                    </p>
-                                    <p className="mt-0.5 text-[11px] text-slate-400">
-                                        Set the request priority before
-                                        approving or rejecting it.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="p-5 md:p-6">
-                                <div className="max-w-sm">
-                                    <label className="mb-2 block text-xs font-medium text-slate-600">
-                                        Priority
-                                    </label>
-
-                                    <Select
-                                        value={priority}
-                                        onValueChange={setPriority}
-                                    >
-                                        <SelectTrigger className="h-10 w-full border-slate-300 bg-white text-slate-800 focus:ring-1 focus:ring-ustp-gold/30">
-                                            <SelectValue placeholder="Select priority" />
-                                        </SelectTrigger>
-                                        <SelectContent className="border-slate-200 bg-white text-slate-800">
-                                            <SelectItem value="low">
-                                                Low
-                                            </SelectItem>
-                                            <SelectItem value="medium">
-                                                Medium
-                                            </SelectItem>
-                                            <SelectItem value="high">
-                                                High
-                                            </SelectItem>
-                                            <SelectItem value="urgent">
-                                                Urgent
-                                            </SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                    {isAdmin &&
+                        (request.request_status === 'pending' ||
+                            request.request_status === 'needs_info') && (
+                            <section className="overflow-hidden rounded-2xl border border-ustp-gold/30 bg-white shadow-sm">
+                                <div className="flex items-center gap-3 border-b border-slate-200 bg-ustp-gold/4 px-5 py-4 md:px-6">
+                                    <div>
+                                        <p className="text-sm font-semibold text-slate-800">
+                                            Review request
+                                        </p>
+                                        <p className="mt-0.5 text-[11px] text-slate-400">
+                                            Set the request priority before
+                                            approving, or enter notes to request
+                                            missing information or reject.
+                                        </p>
+                                    </div>
                                 </div>
 
-                                <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                                    <Button
-                                        variant="outline"
-                                        disabled={processing}
-                                        onClick={() => updateStatus('rejected')}
-                                        className="border-red-200 bg-transparent text-red-600 hover:bg-red-50 hover:text-red-700"
-                                    >
-                                        <X className="size-4" />
-                                        Reject
-                                    </Button>
+                                <div className="space-y-4 p-5 md:p-6">
+                                    <div className="max-w-sm">
+                                        <label className="mb-2 block text-xs font-medium text-slate-600">
+                                            Priority
+                                        </label>
 
-                                    <Button
-                                        disabled={processing || priority === ''}
-                                        title={
-                                            priority === ''
-                                                ? 'Select a priority level first'
-                                                : undefined
-                                        }
-                                        onClick={() => updateStatus('approved')}
-                                        className="bg-ustp-gold text-ustp-navy hover:bg-ustp-gold-dark hover:text-white"
-                                    >
-                                        <Check className="size-4" />
-                                        Approve Request
-                                    </Button>
+                                        <Select
+                                            value={priority}
+                                            onValueChange={setPriority}
+                                        >
+                                            <SelectTrigger className="h-10 w-full border-slate-300 bg-white text-slate-800 focus:ring-1 focus:ring-ustp-gold/30">
+                                                <SelectValue placeholder="Select priority" />
+                                            </SelectTrigger>
+                                            <SelectContent className="border-slate-200 bg-white text-slate-800">
+                                                <SelectItem value="low">
+                                                    Low
+                                                </SelectItem>
+                                                <SelectItem value="medium">
+                                                    Medium
+                                                </SelectItem>
+                                                <SelectItem value="high">
+                                                    High
+                                                </SelectItem>
+                                                <SelectItem value="urgent">
+                                                    Urgent
+                                                </SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+
+                                    <div>
+                                        <label
+                                            htmlFor="admin_review_note"
+                                            className="mb-2 block text-xs font-medium text-slate-600"
+                                        >
+                                            Missing information / rejection note
+                                        </label>
+                                        <Textarea
+                                            id="admin_review_note"
+                                            rows={3}
+                                            placeholder="Specify missing details or attachments when requesting info, or state a rejection reason..."
+                                            value={reviewNote}
+                                            onChange={(e) => {
+                                                setReviewNote(e.target.value);
+
+                                                if (noteError) {
+                                                    setNoteError(null);
+                                                }
+                                            }}
+                                            className="border-slate-300 bg-white text-sm text-slate-800"
+                                        />
+                                        {noteError && (
+                                            <p className="mt-1.5 text-xs text-red-600">
+                                                {noteError}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                                        {request.request_status ===
+                                            'pending' && (
+                                            <Button
+                                                variant="outline"
+                                                disabled={processing}
+                                                onClick={() =>
+                                                    updateStatus('needs_info')
+                                                }
+                                                className="border-amber-200 bg-transparent text-amber-700 hover:bg-amber-50 hover:text-amber-800"
+                                            >
+                                                <MessageSquarePlus className="size-4" />
+                                                Request Info
+                                            </Button>
+                                        )}
+
+                                        <Button
+                                            variant="outline"
+                                            disabled={processing}
+                                            onClick={() =>
+                                                updateStatus('rejected')
+                                            }
+                                            className="border-red-200 bg-transparent text-red-600 hover:bg-red-50 hover:text-red-700"
+                                        >
+                                            <X className="size-4" />
+                                            Reject
+                                        </Button>
+
+                                        <Button
+                                            disabled={
+                                                processing || priority === ''
+                                            }
+                                            title={
+                                                priority === ''
+                                                    ? 'Select a priority level first'
+                                                    : undefined
+                                            }
+                                            onClick={() =>
+                                                updateStatus('approved')
+                                            }
+                                            className="bg-ustp-gold text-ustp-navy hover:bg-ustp-gold-dark hover:text-white"
+                                        >
+                                            <Check className="size-4" />
+                                            Approve Request
+                                        </Button>
+                                    </div>
                                 </div>
-                            </div>
-                        </section>
-                    )}
+                            </section>
+                        )}
                 </div>
             </div>
         </>

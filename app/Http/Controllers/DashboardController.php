@@ -38,12 +38,12 @@ class DashboardController extends Controller
 
         $requestCounts = $this->summarizeStatuses(
             ServiceRequest::query()->when(! $isAdmin, fn ($query) => $query->where('user_id', $user->id)),
-            'request_status', ['pending', 'approved', 'completed', 'rejected'], $periodRange,
+            'request_status', ['pending', 'needs_info', 'approved', 'completed', 'rejected'], $periodRange,
         );
-        $incidentCounts = $this->summarizeStatuses(
-            IncidentReport::query()->when(! $isAdmin, fn ($query) => $query->where('reported_by', $user->id)),
+        $incidentCounts = $isAdmin ? $this->summarizeStatuses(
+            IncidentReport::query(),
             'status', ['open', 'under_review'], $periodRange,
-        );
+        ) : [];
         $bookingCounts = $isStudent ? [] : $this->summarizeStatuses(
             Booking::query()->when(! $isAdmin, fn ($query) => $query->where('user_id', $user->id)),
             'booking_status', ['pending'], $periodRange,
@@ -190,11 +190,13 @@ class DashboardController extends Controller
             $approvedRequests = $requestCounts['approved'];
             $completedRequests = $requestCounts['completed'];
             $rejectedRequests = $requestCounts['rejected'];
+            $needsInfoRequests = $requestCounts['needs_info'];
 
             $overview = [
                 'serviceRequests' => [
                     'total' => $requestCounts['period_total'],
                     'pending' => $stats['pendingRequests'],
+                    'needsInfo' => $needsInfoRequests,
                     'approved' => $approvedRequests,
                     'completed' => $completedRequests,
                 ],
@@ -202,20 +204,13 @@ class DashboardController extends Controller
 
             $pendingActions = [
                 'requestApprovals' => $stats['pendingRequests'],
+                'requestsNeedingInfo' => $needsInfoRequests,
                 'rejectedRequests' => $rejectedRequests,
             ];
 
             $activitySources = [
                 'requests' => ServiceRequest::where('user_id', $user->id),
             ];
-
-            $unresolvedIncidents = $incidentCounts['open'] + $incidentCounts['under_review'];
-            $overview['incidents'] = [
-                'total' => $incidentCounts['period_total'],
-                'unresolved' => $unresolvedIncidents,
-            ];
-            $pendingActions['incidentsUnresolved'] = $unresolvedIncidents;
-            $activitySources['incidents'] = IncidentReport::where('reported_by', $user->id);
 
             if (! $isStudent) {
                 $pendingBookings = $bookingCounts['pending'];
@@ -252,16 +247,7 @@ class DashboardController extends Controller
                 ]);
 
             $recentJobOrders = [];
-            $recentIncidents = IncidentReport::where('reported_by', $user->id)
-                ->select(['id', 'incident_type', 'status', 'incident_date'])
-                ->latest()->take(5)->get()
-                ->map(fn (IncidentReport $incident) => [
-                    'id' => $incident->id,
-                    'reporter_name' => $user->name,
-                    'type' => $incident->incident_type,
-                    'status' => $incident->status,
-                    'date' => $incident->incident_date?->toIso8601String(),
-                ]);
+            $recentIncidents = [];
             $recentBookings = [];
         }
 

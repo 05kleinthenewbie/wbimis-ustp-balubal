@@ -363,7 +363,9 @@ export default function Register({ passwordRules, programs }: Props) {
         <>
             <Head
                 title={
-                    isStudent ? 'Student Registration' : 'Faculty Registration'
+                    isStudent
+                        ? 'Student Registration'
+                        : 'Faculty & Non-Teaching Registration'
                 }
             />
             <Form
@@ -928,7 +930,7 @@ export default function Register({ passwordRules, programs }: Props) {
                                                 name: 'position',
                                                 label: 'Position',
                                                 placeholder:
-                                                    'e.g. Instructor I',
+                                                    'e.g. Instructor I / Administrative Aide',
                                             },
                                             {
                                                 name: 'contact_no',

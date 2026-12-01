@@ -1,6 +1,7 @@
 <?php
 
 use App\Mail\ServiceRequestApproved;
+use App\Mail\ServiceRequestNeedsInfo;
 use App\Mail\ServiceRequestRejected;
 use App\Models\Attachment;
 use App\Models\Role;
@@ -573,4 +574,96 @@ test('status messages are shared for the global toast notification', function ()
         ->assertInertia(fn (Assert $page) => $page
             ->where('flash.status', 'Service request submitted successfully.'),
         );
+});
+
+test('admin can request missing information and requester can resubmit', function () {
+    Mail::fake();
+    Storage::fake('public');
+
+    $admin = srAdmin();
+    $student = srStudent();
+    srInformationServices();
+    $emailType = ServiceType::where('service_name', 'E-mail')->firstOrFail();
+
+    $serviceRequest = ServiceRequest::create([
+        'user_id' => $student->id,
+        'problem_description' => 'Need USTP email access.',
+        'request_status' => 'pending',
+    ]);
+    $serviceRequest->requestServices()->create([
+        'service_type_id' => $emailType->id,
+        'quantity' => 1,
+    ]);
+
+    $this->actingAs($admin)
+        ->put(route('requests.update', $serviceRequest), [
+            'request_status' => 'needs_info',
+        ])
+        ->assertSessionHasErrors('info_requested_note');
+
+    $this->actingAs($admin)
+        ->put(route('requests.update', $serviceRequest), [
+            'request_status' => 'needs_info',
+            'info_requested_note' => 'Please indicate your student ID and attach your enrollment proof.',
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    expect($serviceRequest->fresh()->request_status)->toBe('needs_info')
+        ->and($serviceRequest->fresh()->info_requested_note)->toBe('Please indicate your student ID and attach your enrollment proof.');
+
+    Mail::assertQueued(ServiceRequestNeedsInfo::class, function (ServiceRequestNeedsInfo $mail) use ($serviceRequest) {
+        return $mail->serviceRequestId === $serviceRequest->id
+            && str_contains($mail->infoRequestedNote, 'enrollment proof');
+    });
+
+    $otherStudent = srStudent();
+    $this->actingAs($otherStudent)
+        ->post(route('requests.resubmit', $serviceRequest), [
+            'problem_description' => 'Hijack attempt',
+        ])
+        ->assertForbidden();
+
+    $this->actingAs($student)
+        ->post(route('requests.resubmit', $serviceRequest), [
+            'problem_description' => 'Need USTP email access for BSIT 3A, Student ID 2023300123.',
+            'location' => 'IT Building',
+            'contact_details' => '09171234567',
+            'attachments' => [
+                UploadedFile::fake()->create('cor.pdf', 80, 'application/pdf'),
+            ],
+        ])
+        ->assertRedirect()
+        ->assertSessionHasNoErrors();
+
+    $updated = $serviceRequest->fresh();
+
+    expect($updated->request_status)->toBe('pending')
+        ->and($updated->info_requested_note)->toBeNull()
+        ->and($updated->problem_description)->toContain('2023300123')
+        ->and($updated->attachments()->count())->toBe(1);
+
+    $this->assertDatabaseHas('notifications', [
+        'user_id' => $admin->id,
+        'notification_type' => 'service_request',
+        'link' => '/requests/'.$serviceRequest->id,
+    ]);
+
+    $this->actingAs($admin)
+        ->put(route('requests.update', $serviceRequest), [
+            'request_status' => 'needs_info',
+            'info_requested_note' => 'Clarify enrollment term.',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($admin)
+        ->put(route('requests.update', $serviceRequest), [
+            'request_status' => 'rejected',
+            'rejection_reason' => 'Duplicate request.',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($serviceRequest->fresh()->request_status)->toBe('rejected')
+        ->and($serviceRequest->fresh()->info_requested_note)->toBeNull()
+        ->and($serviceRequest->fresh()->info_requested_at)->toBeNull();
 });

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreStudentVerificationRequest;
 use App\Models\AuditLog;
+use App\Models\Notification;
 use App\Models\User;
 use App\Services\BrevoMailService;
 use App\Services\StudentVerification\StudentVerificationService;
@@ -54,6 +55,18 @@ class StudentVerificationController extends Controller
 
             $service->replaceDocuments($user, $request->storedDocuments());
             AuditLog::record('Submitted student verification documents', 'users', $user->id);
+
+            User::whereHas('role', fn ($query) => $query->where('role_name', 'ict_admin'))
+                ->where('is_technician', false)
+                ->each(function (User $admin) use ($user): void {
+                    Notification::create([
+                        'user_id' => $admin->id,
+                        'message' => $user->name.' submitted student verification documents for review.',
+                        'notification_type' => 'account_verification',
+                        'link' => route('students.approvals', [], false),
+                        'notification_status' => 'unread',
+                    ]);
+                });
         });
 
         return back()->with('status', 'Documents stored. Your application is awaiting administrator review.');

@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Mail\ServiceRequestApproved;
+use App\Mail\ServiceRequestNeedsInfo;
 use App\Mail\ServiceRequestRejected;
 use App\Models\AuditLog;
 use App\Models\Notification;
 use App\Models\ServiceCategory;
 use App\Models\ServiceRequest as ServiceRequestModel;
 use App\Models\ServiceType;
+use App\Models\User;
 use App\Services\PrioritizationService;
 use App\Services\SlaService;
 use Illuminate\Http\Request;
@@ -49,7 +51,7 @@ class ServiceRequestController extends Controller
         } elseif ($sort === 'newest') {
             $query->latest();
         } else {
-            $query->orderByRaw("CASE WHEN request_status = 'pending' THEN 1 WHEN request_status = 'approved' THEN 2 WHEN request_status = 'rejected' THEN 3 WHEN request_status = 'completed' THEN 4 ELSE 5 END ASC")
+            $query->orderByRaw("CASE WHEN request_status = 'needs_info' THEN 1 WHEN request_status = 'pending' THEN 2 WHEN request_status = 'approved' THEN 3 WHEN request_status = 'rejected' THEN 4 WHEN request_status = 'completed' THEN 5 ELSE 6 END ASC")
                 ->orderByRaw(PrioritizationService::priorityRankExpression())
                 ->oldest('date_requested');
         }
@@ -81,6 +83,7 @@ class ServiceRequestController extends Controller
                 'today' => ServiceRequestModel::whereDate('date_requested', today())->count(),
                 'approved' => ServiceRequestModel::where('request_status', 'approved')->count(),
                 'rejected' => ServiceRequestModel::where('request_status', 'rejected')->count(),
+                'needs_info' => ServiceRequestModel::where('request_status', 'needs_info')->count(),
             ],
         ]);
     }
@@ -206,6 +209,8 @@ class ServiceRequestController extends Controller
         return Inertia::render('requests/show', [
             'request' => $serviceRequest,
             'isAdmin' => Auth::user()->role->role_name === 'ict_admin',
+            'isRequester' => $serviceRequest->user_id === Auth::id(),
+            'isStudent' => Auth::user()->role->role_name === 'student',
             'jobOrder' => $jobOrder ? [
                 'id' => $jobOrder->id,
                 'job_order_number' => $jobOrder->job_order_number,
@@ -261,33 +266,43 @@ class ServiceRequestController extends Controller
         }
 
         $validated = $request->validate([
-            'request_status' => ['required', 'in:pending,approved,rejected,completed'],
+            'request_status' => ['required', 'in:pending,needs_info,approved,rejected,completed'],
             'priority_level' => ['nullable', 'required_if:request_status,approved', 'in:low,medium,high,urgent'],
             'rejection_reason' => ['nullable', 'string'],
+            'info_requested_note' => ['nullable', 'required_if:request_status,needs_info', 'string', 'max:2000'],
         ]);
 
         $serviceRequest = ServiceRequestModel::findOrFail($id);
+        $wasReviewable = in_array($serviceRequest->request_status, ['pending', 'needs_info'], true);
         $wasPending = $serviceRequest->request_status === 'pending';
 
         $updateData = $validated;
 
-        if ($wasPending && $validated['request_status'] === 'approved') {
+        if ($wasReviewable && $validated['request_status'] === 'approved') {
             $updateData['approved_by'] = $user->id;
             $updateData['date_approved'] = now();
             $updateData['sla_deadline'] = SlaService::calculateResponseDeadline($serviceRequest);
             $updateData['sla_status'] = 'on_track';
+            $updateData['info_requested_note'] = null;
+            $updateData['info_requested_at'] = null;
         }
 
-        if ($wasPending && $validated['request_status'] === 'rejected') {
+        if ($wasReviewable && $validated['request_status'] === 'rejected') {
             $updateData['approved_by'] = $user->id;
             $updateData['date_approved'] = now();
+            $updateData['info_requested_note'] = null;
+            $updateData['info_requested_at'] = null;
+        }
+
+        if ($wasReviewable && $validated['request_status'] === 'needs_info') {
+            $updateData['info_requested_at'] = now();
         }
 
         $original = $serviceRequest->only(['request_status', 'priority_level']);
 
         $serviceRequest->update($updateData);
 
-        if ($wasPending && $validated['request_status'] === 'approved') {
+        if ($wasReviewable && $validated['request_status'] === 'approved') {
             $serviceRequest->jobOrders()->create([
                 'status' => 'open',
                 'date_assigned' => null,
@@ -295,10 +310,15 @@ class ServiceRequestController extends Controller
             ]);
         }
 
-        if ($wasPending && in_array($validated['request_status'], ['approved', 'rejected'])) {
+        if ($wasReviewable && in_array($validated['request_status'], ['approved', 'rejected', 'needs_info'], true)) {
+            $note = $validated['info_requested_note'] ?? '';
+            $message = $validated['request_status'] === 'needs_info'
+                ? "Your service request #{$serviceRequest->form_number} needs additional information: {$note}"
+                : "Your service request #{$serviceRequest->form_number} has been {$validated['request_status']}.";
+
             Notification::create([
                 'user_id' => $serviceRequest->user_id,
-                'message' => "Your service request #{$serviceRequest->form_number} has been {$validated['request_status']}.",
+                'message' => $message,
                 'notification_type' => 'service_request',
                 'link' => '/requests/'.$serviceRequest->id,
                 'notification_status' => 'unread',
@@ -307,6 +327,10 @@ class ServiceRequestController extends Controller
             if ($validated['request_status'] === 'approved') {
                 Mail::to($serviceRequest->user->email)->queue(
                     new ServiceRequestApproved($serviceRequest->user->name, $serviceRequest->id)
+                );
+            } elseif ($validated['request_status'] === 'needs_info') {
+                Mail::to($serviceRequest->user->email)->queue(
+                    new ServiceRequestNeedsInfo($serviceRequest->user->name, $serviceRequest->id, $note)
                 );
             } else {
                 Mail::to($serviceRequest->user->email)->queue(
@@ -325,6 +349,87 @@ class ServiceRequestController extends Controller
         );
 
         return redirect()->back()->with('status', 'Request updated successfully.');
+    }
+
+    /**
+     * Allow the original requester to supply missing details and resubmit.
+     */
+    public function resubmit(Request $request, ServiceRequestModel $serviceRequest)
+    {
+        abort_unless(
+            $serviceRequest->user_id === Auth::id(),
+            403,
+            'You can only resubmit your own service requests.',
+        );
+
+        abort_unless(
+            $serviceRequest->request_status === 'needs_info',
+            422,
+            'Only service requests awaiting additional information can be resubmitted.',
+        );
+
+        $existingAttachmentCount = $serviceRequest->attachments()->count();
+        $remainingAttachmentSlots = max(0, 5 - $existingAttachmentCount);
+
+        $messages = [];
+        if (Auth::user()->role->role_name === 'student') {
+            $messages['problem_description.required'] = 'The purpose field is required.';
+        }
+
+        $validated = $request->validate([
+            'problem_description' => ['required', 'string'],
+            'location' => ['nullable', 'string', 'max:255'],
+            'contact_details' => ['nullable', 'string', 'max:255'],
+            'attachments' => ['nullable', 'array', 'max:'.$remainingAttachmentSlots],
+            'attachments.*' => ['file', 'mimes:pdf,jpg,jpeg,png,doc,docx,xls,xlsx', 'max:5120'],
+        ], $messages);
+
+        $original = $serviceRequest->only(['request_status', 'problem_description', 'info_requested_note']);
+
+        $serviceRequest->load('requestServices.serviceType');
+        $serviceRequest->update([
+            'problem_description' => $validated['problem_description'],
+            'location' => $validated['location'] ?? null,
+            'contact_details' => $validated['contact_details'] ?? null,
+            'request_status' => 'pending',
+            'info_requested_note' => null,
+            'info_requested_at' => null,
+        ]);
+
+        $serviceRequest->update([
+            'priority_level' => PrioritizationService::determinePriority($serviceRequest),
+        ]);
+
+        foreach ($request->file('attachments', []) as $file) {
+            $serviceRequest->attachments()->create([
+                'file_name' => $file->getClientOriginalName(),
+                'file_path' => $file->store('attachments/'.$serviceRequest->id, 'public'),
+                'uploaded_at' => now(),
+            ]);
+        }
+
+        User::whereHas('role', fn ($query) => $query->where('role_name', 'ict_admin'))
+            ->where('is_technician', false)
+            ->each(function (User $admin) use ($serviceRequest): void {
+                Notification::create([
+                    'user_id' => $admin->id,
+                    'message' => Auth::user()->name." updated and resubmitted service request #{$serviceRequest->form_number}.",
+                    'notification_type' => 'service_request',
+                    'link' => '/requests/'.$serviceRequest->id,
+                    'notification_status' => 'unread',
+                ]);
+            });
+
+        AuditLog::record(
+            'Resubmitted service request with updated information',
+            'service_requests',
+            $serviceRequest->id,
+            null,
+            $original,
+            $serviceRequest->only(['request_status', 'problem_description', 'info_requested_note']),
+        );
+
+        return redirect()->back()->with('status', 'Service request updated and resubmitted for review.');
     }
 
     /**

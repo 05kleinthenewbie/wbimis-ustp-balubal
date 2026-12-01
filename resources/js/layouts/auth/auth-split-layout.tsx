@@ -47,7 +47,7 @@ export default function AuthSplitLayout({
                     </h1>
                     <p className="text-sm leading-relaxed text-blue-200">
                         Submit requests, track job orders, book facilities, and
-                        report incidents — all in one place.
+                        monitor liabilities in one place.
                     </p>
                 </div>
 

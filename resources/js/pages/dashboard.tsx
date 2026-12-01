@@ -8,6 +8,7 @@ import {
     FileText,
     Layers,
     Package,
+    ReceiptText,
     TrendingUp,
     Wrench,
 } from 'lucide-react';
@@ -50,6 +51,7 @@ type Overview = {
     serviceRequests: {
         total: number;
         pending: number;
+        needsInfo?: number;
         approved?: number;
         completed?: number;
     };
@@ -62,6 +64,7 @@ type Overview = {
 
 type PendingActions = {
     requestApprovals: number;
+    requestsNeedingInfo?: number;
     jobOrdersInProgress?: number;
     rejectedRequests?: number;
     bookingApprovals?: number;
@@ -419,7 +422,7 @@ export default function Dashboard({
     const activePeriod: Period = period ?? 'month';
 
     const actionTone = (label: string) => {
-        if (/overdue|unresolved|rejected/i.test(label)) {
+        if (/overdue|unresolved|rejected|needing info/i.test(label)) {
             return { text: 'text-rose-600', bar: 'bg-rose-500' };
         }
 
@@ -432,7 +435,7 @@ export default function Dashboard({
     const isStudentUser: boolean =
         (user?.role?.role_name as string | undefined) === 'student';
 
-    // ── Quick actions (Faculty only) ──
+    // ── Quick actions (Faculty & Non-Teaching / Students) ──
     const quickActions = !isAdmin
         ? [
               {
@@ -448,9 +451,9 @@ export default function Dashboard({
                   color: 'bg-ustp-gold text-ustp-navy hover:bg-ustp-gold/90',
               },
               {
-                  label: 'Report an Incident',
-                  href: '/incidents/create',
-                  icon: AlertTriangle,
+                  label: 'My Liabilities',
+                  href: '/liabilities',
+                  icon: ReceiptText,
                   color: 'bg-white border border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50',
               },
               {
@@ -627,12 +630,12 @@ export default function Dashboard({
                           },
                       ]
                     : []),
-                ...(pendingActions.incidentsUnresolved !== undefined
+                ...(pendingActions.requestsNeedingInfo !== undefined
                     ? [
                           {
-                              label: 'Open incidents',
-                              value: pendingActions.incidentsUnresolved,
-                              href: '/incidents',
+                              label: 'Requests needing info',
+                              value: pendingActions.requestsNeedingInfo,
+                              href: '/requests',
                           },
                       ]
                     : []),
@@ -751,13 +754,15 @@ export default function Dashboard({
                             </div>
                         </div>
                     </div>
-                    {/* ── Quick Actions (Faculty only) ── */}
+                    {/* ── Quick Actions ── */}
                     {quickActions.length > 0 && (
                         <div>
                             <h2 className="mb-3 text-xs font-semibold tracking-wider text-slate-400 uppercase">
                                 Quick Actions
                             </h2>
-                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                            <div
+                                className={`grid grid-cols-2 gap-3 ${quickActions.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-4'}`}
+                            >
                                 {quickActions.map((action) => (
                                     <Link
                                         key={action.label}
@@ -771,6 +776,21 @@ export default function Dashboard({
                                     </Link>
                                 ))}
                             </div>
+                        </div>
+                    )}
+
+                    {isStudentUser && (
+                        <div className="rounded-2xl border border-ustp-navy/15 bg-white p-4 shadow-sm sm:px-5">
+                            <p className="text-xs font-semibold text-ustp-navy">
+                                Student ICT Service Scope
+                            </p>
+                            <p className="mt-1 text-xs leading-5 text-slate-500">
+                                Use Service Requests to report E-mail and
+                                Microsoft 365 concerns or request account
+                                assistance. Check Notifications or My
+                                Liabilities if the ICT office requests missing
+                                details or assigns an equipment liability.
+                            </p>
                         </div>
                     )}
 

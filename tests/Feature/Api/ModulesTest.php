@@ -148,6 +148,37 @@ it('restricts service request review to admins', function () {
         ->assertForbidden();
 });
 
+it('allows admins to request info and approve via the api', function () {
+    $student = apiUser(roleFor('student'));
+    $admin = apiUser($this->adminRole);
+    $adminToken = auth('api')->login($admin);
+
+    $serviceRequest = ServiceRequest::create([
+        'user_id' => $student->id,
+        'problem_description' => 'Need USTP email access.',
+        'request_status' => 'pending',
+    ]);
+
+    $this->withHeader('Authorization', "Bearer {$adminToken}")
+        ->putJson("/api/v1/requests/{$serviceRequest->id}", [
+            'request_status' => 'needs_info',
+            'info_requested_note' => 'Include your student ID.',
+        ])
+        ->assertOk()
+        ->assertJsonPath('request.request_status', 'needs_info');
+
+    $this->withHeader('Authorization', "Bearer {$adminToken}")
+        ->putJson("/api/v1/requests/{$serviceRequest->id}", [
+            'request_status' => 'approved',
+            'priority_level' => 'low',
+        ])
+        ->assertOk()
+        ->assertJsonPath('request.request_status', 'approved');
+
+    expect($serviceRequest->fresh()->info_requested_note)->toBeNull()
+        ->and($serviceRequest->jobOrders()->count())->toBe(1);
+});
+
 it('lists job orders and shows detail', function () {
     $user = apiUser($this->adminRole);
     $token = auth('api')->login($user);
@@ -307,11 +338,22 @@ it('prevents booking owners from approving their own bookings via the api', func
     ]);
 });
 
-it('creates incident reports for any authenticated user', function () {
-    $user = apiUser($this->facultyRole);
-    $token = auth('api')->login($user);
+it('restricts incident report creation to ict admins', function () {
+    $faculty = apiUser($this->facultyRole);
+    $facultyToken = auth('api')->login($faculty);
 
-    $this->withHeader('Authorization', "Bearer {$token}")
+    $this->withHeader('Authorization', "Bearer {$facultyToken}")
+        ->postJson('/api/v1/incidents', [
+            'incident_type' => 'Hardware Damage',
+            'incident_description' => 'Broken monitor screen',
+            'incident_date' => '2026-09-01',
+        ])
+        ->assertForbidden();
+
+    $admin = apiUser($this->adminRole);
+    $adminToken = auth('api')->login($admin);
+
+    $this->withHeader('Authorization', "Bearer {$adminToken}")
         ->postJson('/api/v1/incidents', [
             'incident_type' => 'Hardware Damage',
             'incident_description' => 'Broken monitor screen',

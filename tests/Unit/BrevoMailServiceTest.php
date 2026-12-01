@@ -124,6 +124,7 @@ test('student decision email uses the branded template and shows the reason', fu
 
         return str_contains($html, 'Action needed on your registration')
             && str_contains($html, 'Upload a clearer copy of your Certificate of Registration.')
+            && str_contains($html, '/student/login')
             && str_contains($html, '#1a1851')
             && str_contains($html, 'ustp-logo-email.png');
     });

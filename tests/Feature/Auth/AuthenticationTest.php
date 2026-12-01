@@ -95,7 +95,7 @@ test('the administrator login form rejects faculty credentials', function () {
 
     $this->assertGuest();
     $response->assertSessionHasErrors([
-        'email' => 'This sign-in form is for ICT administrators only. Faculty should use the Faculty sign-in page.',
+        'email' => 'This sign-in form is for ICT administrators only. Faculty & Non-Teaching should use the Faculty & Non-Teaching sign-in page.',
     ]);
 });
 
@@ -110,7 +110,7 @@ test('the faculty login form rejects administrator credentials', function () {
 
     $this->assertGuest();
     $response->assertSessionHasErrors([
-        'email' => 'This sign-in form is for faculty only. Administrators should use the Administrator sign-in page.',
+        'email' => 'This sign-in form is for faculty and non-teaching personnel only. Administrators should use the Administrator sign-in page.',
     ]);
 });
 
@@ -125,7 +125,7 @@ test('the faculty login form points student credentials to the student sign-in p
 
     $this->assertGuest();
     $response->assertSessionHasErrors([
-        'email' => 'This sign-in form is for faculty only. Students should use the Student sign-in page.',
+        'email' => 'This sign-in form is for faculty and non-teaching personnel only. Students should use the Student sign-in page.',
     ]);
 });
 

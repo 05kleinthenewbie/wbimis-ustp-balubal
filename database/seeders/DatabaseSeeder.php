@@ -49,6 +49,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        $this->call(DemoNonTeachingFacultySeeder::class);
         $this->call(ServiceCategorySeeder::class);
         $this->call(ServiceTypeSeeder::class);
         $this->call(FacilitySeeder::class);
