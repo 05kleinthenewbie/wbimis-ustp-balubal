@@ -9,7 +9,6 @@ use App\Models\AuditLog;
 use App\Models\Campus;
 use App\Models\JobOrder;
 use App\Models\Notification;
-use App\Models\Role;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Services\PrioritizationService;
@@ -112,10 +111,9 @@ class JobOrderController extends Controller
             ->oldest('created_at')
             ->get();
 
-        $technicians = User::query()
-            ->whereHas('role', fn ($query) => $query->where('role_name', 'ict_admin'))
+        $technicians = User::assignableTechnicians()
             ->orderBy('name')
-            ->get(['id', 'name', 'expertise', 'contact_no']);
+            ->get(['id', 'role_id', 'name', 'expertise', 'contact_no']);
 
         $assigned = $jobOrders->whereNotNull('assigned_to')->groupBy('assigned_to');
 
@@ -125,14 +123,38 @@ class JobOrderController extends Controller
                 'name' => $technician->name,
                 'department' => $technician->department,
                 'expertise' => $technician->expertise,
+                'contact_no' => $technician->contact_no,
+                'is_non_teaching' => $technician->employment_type === 'non_teaching',
             ],
             'job_orders' => $assigned->get($technician->id, collect())->values(),
         ]);
 
+        $nonTeachingPersonnel = User::availableNonTeachingTechnicians()
+            ->orderBy('name')
+            ->get(['id', 'role_id', 'name', 'email', 'expertise', 'contact_no'])
+            ->map(fn (User $person) => [
+                'id' => $person->id,
+                'name' => $person->name,
+                'email' => $person->email,
+                'department' => $person->department,
+                'position' => $person->position,
+                'expertise' => $person->expertise,
+                'contact_no' => $person->contact_no,
+            ])
+            ->values();
+
         return Inertia::render('job-orders/assignments', [
             'groups' => $groups,
             'unassigned' => $jobOrders->whereNull('assigned_to')->values(),
-            'technicians' => $technicians->values(),
+            'technicians' => $technicians->map(fn (User $technician) => [
+                'id' => $technician->id,
+                'name' => $technician->name,
+                'department' => $technician->department,
+                'expertise' => $technician->expertise,
+                'contact_no' => $technician->contact_no,
+                'is_non_teaching' => $technician->employment_type === 'non_teaching',
+            ])->values(),
+            'nonTeachingPersonnel' => $nonTeachingPersonnel,
             'stats' => [
                 'technicians' => $technicians->count(),
                 'assigned' => $jobOrders->whereNotNull('assigned_to')->count(),
@@ -205,8 +227,10 @@ class JobOrderController extends Controller
 
         $isAdmin = $user->role->role_name === 'ict_admin';
         $isRequester = $jobOrder->serviceRequest->user_id === $user->id;
+        $isAssigned = $jobOrder->assigned_to === $user->id;
+        $canUpdateJobOrder = $isAdmin || ($user->isDesignatedTechnician() && $isAssigned);
 
-        abort_unless($isAdmin || $isRequester, 403, 'You can only view job orders for your own requests.');
+        abort_unless($isAdmin || $isRequester || $isAssigned, 403, 'You can only view job orders for your own requests or assignments.');
         $canRate = $isRequester
             && in_array($jobOrder->status, ['completed', 'closed'])
             && is_null($jobOrder->rating);
@@ -215,11 +239,12 @@ class JobOrderController extends Controller
         return Inertia::render('job-orders/show', [
             'jobOrder' => $jobOrder,
             'isAdmin' => $isAdmin,
+            'canUpdateJobOrder' => $canUpdateJobOrder,
             'isRequester' => $isRequester,
             'canRate' => $canRate,
             'canVerify' => $canVerify,
             'replacementThresholdDays' => SystemSetting::getInt('sla.replacement_threshold_days', 5),
-            'technicians' => User::whereHas('role', fn ($q) => $q->where('role_name', 'ict_admin'))->get(['id', 'name', 'expertise']),
+            'technicians' => User::assignableTechnicians()->orderBy('name')->get(['id', 'role_id', 'name', 'expertise']),
         ]);
     }
 
@@ -268,13 +293,16 @@ class JobOrderController extends Controller
     public function update(Request $request, string $id)
     {
         $user = Auth::user();
+        $jobOrder = JobOrder::findOrFail($id);
+        $isAdmin = $user->role->role_name === 'ict_admin';
+        $isAssignedTechnician = $user->isDesignatedTechnician() && $jobOrder->assigned_to === $user->id;
 
-        if ($user->role->role_name !== 'ict_admin') {
-            abort(403, 'Only the ICT Administrator can manage job orders.');
+        if (! $isAdmin && ! $isAssignedTechnician) {
+            abort(403, 'Only the ICT Administrator or assigned technician can manage job orders.');
         }
 
         $validated = $request->validate([
-            'assigned_to' => ['nullable', 'exists:users,id'],
+            ...($isAdmin ? ['assigned_to' => ['nullable', 'exists:users,id']] : []),
             'status' => ['required', 'in:open,in_progress,completed,closed'],
             'final_remarks' => ['nullable', 'in:outsource_repair,replacement,disposal,task_completed'],
             'support_type' => ['nullable', 'in:on_site,remote'],
@@ -287,7 +315,6 @@ class JobOrderController extends Controller
             'action_taken' => ['nullable', 'string', 'max:150'],
         ]);
 
-        $jobOrder = JobOrder::findOrFail($id);
         $oldStatus = $jobOrder->status;
 
         $supportType = $validated['support_type'] ?? $jobOrder->support_type;
@@ -379,11 +406,15 @@ class JobOrderController extends Controller
     {
         abort_unless(Auth::user()->role->role_name === 'ict_admin', 403);
 
-        $technicianRoleIds = Role::where('role_name', 'ict_admin')->pluck('id');
-
         $validated = $request->validate([
-            'assigned_to' => ['nullable', Rule::exists('users', 'id')->whereIn('role_id', $technicianRoleIds)],
+            'assigned_to' => ['nullable', 'integer', Rule::exists('users', 'id')],
         ]);
+
+        if ($validated['assigned_to'] && ! User::assignableTechnicians()->whereKey($validated['assigned_to'])->exists()) {
+            throw ValidationException::withMessages([
+                'assigned_to' => 'The selected technician must be an active ICT Administrator or designated non-teaching personnel.',
+            ]);
+        }
 
         $assignedTo = $validated['assigned_to'] ? (int) $validated['assigned_to'] : null;
         $previous = $jobOrder->assigned_to ? (int) $jobOrder->assigned_to : null;
@@ -482,9 +513,12 @@ class JobOrderController extends Controller
     public function addResponse(Request $request, string $id)
     {
         $user = Auth::user();
+        $jobOrder = JobOrder::findOrFail($id);
+        $isAdmin = $user->role->role_name === 'ict_admin';
+        $isAssignedTechnician = $user->isDesignatedTechnician() && $jobOrder->assigned_to === $user->id;
 
-        if ($user->role->role_name !== 'ict_admin') {
-            abort(403, 'Only the ICT Administrator can add technician responses.');
+        if (! $isAdmin && ! $isAssignedTechnician) {
+            abort(403, 'Only the ICT Administrator or assigned technician can add technician responses.');
         }
 
         $validated = $request->validate([
@@ -492,8 +526,6 @@ class JobOrderController extends Controller
             'response_type' => ['nullable', 'in:progress,finding,resolution'],
             'time_spent_minutes' => ['nullable', 'integer', 'min:0'],
         ]);
-
-        $jobOrder = JobOrder::findOrFail($id);
 
         $jobOrder->technicianResponses()->create([
             'technician_id' => $user->id,

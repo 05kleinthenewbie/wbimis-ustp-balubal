@@ -387,3 +387,70 @@ test('faculty and non-teaching dashboards highlight job orders needing verificat
             ->where('actionJobOrders.rateHref', '/job-orders/'.$completedUnrated->id)
             ->where('overview.pendingActions.total', 1));
 })->with(['faculty', 'non_teaching']);
+
+test('designated non-teaching personnel automatically see the technician dashboard', function () {
+    $adminRole = Role::firstOrCreate(['role_name' => 'ict_admin']);
+    $facultyRole = Role::firstOrCreate(['role_name' => 'faculty']);
+    $admin = User::factory()->create(['role_id' => $adminRole->id]);
+    $staff = User::factory()->create([
+        'role_id' => $facultyRole->id,
+        'employment_type' => 'non_teaching',
+        'department' => 'ICT Office',
+    ]);
+    $requester = User::factory()->create(['role_id' => $facultyRole->id]);
+
+    $this->actingAs($staff)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard')
+            ->where('isTechnician', false)
+            ->missing('overview.jobOrders')
+            ->where('assignedJobOrdersCount', 0));
+
+    $this->actingAs($admin)
+        ->post(route('technicians.store'), ['user_id' => $staff->id])
+        ->assertRedirect();
+
+    $request = ServiceRequest::create([
+        'user_id' => $requester->id,
+        'problem_description' => 'Projector troubleshooting',
+        'request_status' => 'approved',
+    ]);
+
+    $openAssigned = JobOrder::create([
+        'request_id' => $request->id,
+        'assigned_to' => $staff->id,
+        'status' => 'open',
+        'priority_level' => 'high',
+        'date_assigned' => now()->subDays(2),
+        'sla_deadline' => now()->subHour(),
+    ]);
+    JobOrder::create([
+        'request_id' => $request->id,
+        'assigned_to' => $staff->id,
+        'status' => 'in_progress',
+        'date_assigned' => now(),
+    ]);
+    JobOrder::create([
+        'request_id' => $request->id,
+        'assigned_to' => $admin->id,
+        'status' => 'open',
+    ]);
+
+    $this->actingAs($staff->fresh())
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard')
+            ->where('isAdmin', false)
+            ->where('isTechnician', true)
+            ->where('assignedJobOrdersCount', 2)
+            ->where('overview.jobOrders.total', 2)
+            ->where('overview.jobOrders.open', 1)
+            ->where('overview.jobOrders.inProgress', 1)
+            ->where('overview.jobOrders.overdue', 1)
+            ->has('assignedJobOrders', 2)
+            ->where('assignedJobOrders.0.id', $openAssigned->id)
+            ->has('activitySeries.jobOrders', 6));
+});

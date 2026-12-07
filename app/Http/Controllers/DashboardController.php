@@ -24,6 +24,7 @@ class DashboardController extends Controller
 
         $isAdmin = $user->role->role_name === 'ict_admin';
         $isStudent = $user->role->role_name === 'student';
+        $isTechnician = ! $isAdmin && $user->isDesignatedTechnician();
 
         $period = $request->query('period');
 
@@ -52,6 +53,7 @@ class DashboardController extends Controller
         $recentIncidents = null;
         $recentBookings = null;
         $actionJobOrders = null;
+        $assignedJobOrders = [];
 
         if ($isAdmin) {
             $jobOrderCounts = array_map('intval', (array) JobOrder::query()->toBase()
@@ -75,7 +77,7 @@ class DashboardController extends Controller
                 'openJobOrders' => $jobOrderCounts['active'],
                 'pendingBookings' => $bookingCounts['pending'],
                 'openIncidents' => $incidentCounts['open'] + $incidentCounts['under_review'],
-                'technicians' => User::whereHas('role', fn ($query) => $query->where('role_name', 'ict_admin'))->count(),
+                'technicians' => User::assignableTechnicians()->count(),
                 'unassignedJobOrders' => $jobOrderCounts['unassigned'],
                 'overdueJobOrders' => $jobOrderCounts['overdue'],
                 'inventoryExpiryAlerts' => $inventoryCounts['expired'] + $inventoryCounts['expiring'],
@@ -275,15 +277,96 @@ class DashboardController extends Controller
             $recentJobOrders = [];
             $recentIncidents = [];
             $recentBookings = [];
+
+            if ($isTechnician) {
+                $assignedCounts = JobOrder::query()
+                    ->where('assigned_to', $user->id)
+                    ->toBase()
+                    ->selectRaw('COUNT(*) as total_all')
+                    ->selectRaw('COALESCE(SUM(CASE WHEN created_at BETWEEN ? AND ? THEN 1 ELSE 0 END), 0) as period_total', $periodRange)
+                    ->selectRaw("COALESCE(SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END), 0) as open_count")
+                    ->selectRaw("COALESCE(SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END), 0) as in_progress")
+                    ->selectRaw("COALESCE(SUM(CASE WHEN status IN ('open', 'in_progress') AND sla_deadline < ? THEN 1 ELSE 0 END), 0) as overdue", [now()])
+                    ->selectRaw("COALESCE(SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), 0) as completed")
+                    ->selectRaw("COALESCE(SUM(CASE WHEN status = 'closed' THEN 1 ELSE 0 END), 0) as closed")
+                    ->first();
+
+                $openAssigned = (int) ($assignedCounts->open_count ?? 0);
+                $inProgressAssigned = (int) ($assignedCounts->in_progress ?? 0);
+                $overdueAssigned = (int) ($assignedCounts->overdue ?? 0);
+                $completedAssigned = (int) ($assignedCounts->completed ?? 0);
+
+                $stats['assignedTotal'] = (int) ($assignedCounts->total_all ?? 0);
+                $stats['assignedOpen'] = $openAssigned;
+                $stats['assignedInProgress'] = $inProgressAssigned;
+                $stats['assignedOverdue'] = $overdueAssigned;
+                $stats['assignedCompleted'] = $completedAssigned;
+
+                $overview['jobOrders'] = [
+                    'total' => (int) ($assignedCounts->period_total ?? 0),
+                    'open' => $openAssigned,
+                    'inProgress' => $inProgressAssigned,
+                    'overdue' => $overdueAssigned,
+                    'completed' => $completedAssigned,
+                ];
+
+                $pendingActions = [
+                    'assignedOpenJobOrders' => $openAssigned,
+                    'assignedInProgressJobOrders' => $inProgressAssigned,
+                    'assignedOverdueJobOrders' => $overdueAssigned,
+                    ...$pendingActions,
+                ];
+
+                $overview['pendingActions'] = ['total' => array_sum($pendingActions)];
+
+                $activitySources['jobOrders'] = JobOrder::where('assigned_to', $user->id);
+                $activitySeries = $this->buildActivitySeries($period, $activitySources);
+
+                $assignedJobOrders = JobOrder::with([
+                    'serviceRequest:id,user_id',
+                    'serviceRequest.user:id,name',
+                    'serviceRequest.requestServices:id,request_id,service_type_id',
+                    'serviceRequest.requestServices.serviceType:id,service_name',
+                ])
+                    ->where('assigned_to', $user->id)
+                    ->orderByRaw("CASE WHEN status = 'open' THEN 1 WHEN status = 'in_progress' THEN 2 WHEN status = 'completed' THEN 3 WHEN status = 'closed' THEN 4 ELSE 5 END ASC")
+                    ->oldest('sla_deadline')
+                    ->latest()
+                    ->take(6)
+                    ->get()
+                    ->map(fn (JobOrder $jo) => [
+                        'id' => $jo->id,
+                        'job_order_number' => $jo->job_order_number ?? 'JO-'.str_pad((string) $jo->id, 4, '0', STR_PAD_LEFT),
+                        'status' => $jo->status,
+                        'priority_level' => $jo->priority_level,
+                        'sla_deadline' => $jo->sla_deadline?->toIso8601String(),
+                        'date_assigned' => $jo->date_assigned?->toIso8601String(),
+                        'requester_name' => $jo->serviceRequest?->user?->name ?? 'Deleted User',
+                        'services' => $jo->serviceRequest?->requestServices
+                            ->map(fn ($item) => $item->serviceType?->service_name)
+                            ->filter()
+                            ->values()
+                            ->all() ?? [],
+                    ]);
+
+                $recentJobOrders = $assignedJobOrders->take(5)->map(fn (array $jo) => [
+                    'id' => $jo['id'],
+                    'technician_name' => $user->name,
+                    'status' => $jo['status'],
+                    'date_assigned' => $jo['date_assigned'],
+                ]);
+            }
         }
 
         return Inertia::render('dashboard', [
             'stats' => $stats,
             'isAdmin' => $isAdmin,
+            'isTechnician' => $isTechnician,
             'period' => $period,
             'overview' => $overview,
             'pendingActions' => $pendingActions,
             'actionJobOrders' => $actionJobOrders,
+            'assignedJobOrders' => $assignedJobOrders,
             'inventoryAlerts' => $inventoryAlerts,
             'activitySeries' => $activitySeries,
             'recentRequests' => $recentRequests ?? collect(),

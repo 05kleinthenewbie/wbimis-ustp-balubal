@@ -55,15 +55,36 @@ type Overview = {
         approved?: number;
         completed?: number;
     };
-    jobOrders?: { total: number; inProgress: number; unassigned?: number };
+    jobOrders?: {
+        total: number;
+        open?: number;
+        inProgress: number;
+        unassigned?: number;
+        overdue?: number;
+        completed?: number;
+    };
     inventory?: { total: number; defective: number };
     bookings?: { total: number; pending: number };
     incidents?: { total: number; unresolved: number };
     pendingActions: { total: number };
 };
 
+type AssignedJobOrder = {
+    id: number;
+    job_order_number: string;
+    status: string;
+    priority_level: string | null;
+    sla_deadline: string | null;
+    date_assigned: string | null;
+    requester_name: string;
+    services: string[];
+};
+
 type PendingActions = {
     requestApprovals: number;
+    assignedOpenJobOrders?: number;
+    assignedInProgressJobOrders?: number;
+    assignedOverdueJobOrders?: number;
     requestsNeedingInfo?: number;
     jobOrdersInProgress?: number;
     jobOrdersToVerify?: number;
@@ -96,10 +117,12 @@ type ActivitySeries = {
 
 type Props = {
     isAdmin: boolean;
+    isTechnician?: boolean;
     period: Period | null;
     overview: Overview | null;
     pendingActions: PendingActions | null;
     actionJobOrders?: ActionJobOrders | null;
+    assignedJobOrders?: AssignedJobOrder[];
     inventoryAlerts: InventoryAlerts | null;
     activitySeries: ActivitySeries | null;
     recentRequests: RecentRequest[];
@@ -396,10 +419,12 @@ function formatRelativeTime(dateStr: string): string {
 
 export default function Dashboard({
     isAdmin,
+    isTechnician = false,
     period,
     overview,
     pendingActions,
     actionJobOrders,
+    assignedJobOrders = [],
     inventoryAlerts,
     activitySeries,
     recentRequests,
@@ -444,14 +469,26 @@ export default function Dashboard({
     const isStudentUser: boolean =
         (user?.role?.role_name as string | undefined) === 'student';
 
-    // ── Quick actions (Faculty & Non-Teaching / Students) ──
+    // ── Quick actions (Faculty & Non-Teaching / Technicians / Students) ──
     const quickActions = !isAdmin
         ? [
+              ...(isTechnician
+                  ? [
+                        {
+                            label: 'Assigned Job Orders',
+                            href: '/job-orders',
+                            icon: Wrench,
+                            color: 'bg-ustp-navy text-white hover:bg-ustp-navy/90',
+                        },
+                    ]
+                  : []),
               {
                   label: 'New Service Request',
                   href: '/requests/create',
                   icon: FileText,
-                  color: 'bg-ustp-navy text-white hover:bg-ustp-navy/90',
+                  color: isTechnician
+                      ? 'bg-white border border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+                      : 'bg-ustp-navy text-white hover:bg-ustp-navy/90',
               },
               {
                   label: 'Book a Facility',
@@ -625,6 +662,33 @@ export default function Dashboard({
                 },
             ]
           : [
+                ...(pendingActions.assignedOverdueJobOrders !== undefined
+                    ? [
+                          {
+                              label: 'Overdue assigned job orders',
+                              value: pendingActions.assignedOverdueJobOrders,
+                              href: '/job-orders',
+                          },
+                      ]
+                    : []),
+                ...(pendingActions.assignedOpenJobOrders !== undefined
+                    ? [
+                          {
+                              label: 'Assigned job orders awaiting start',
+                              value: pendingActions.assignedOpenJobOrders,
+                              href: '/job-orders?status=open',
+                          },
+                      ]
+                    : []),
+                ...(pendingActions.assignedInProgressJobOrders !== undefined
+                    ? [
+                          {
+                              label: 'Assigned job orders in progress',
+                              value: pendingActions.assignedInProgressJobOrders,
+                              href: '/job-orders?status=in_progress',
+                          },
+                      ]
+                    : []),
                 {
                     label: 'Requests awaiting approval',
                     value: pendingActions.requestApprovals,
@@ -723,8 +787,13 @@ export default function Dashboard({
 
                         <div className="relative flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                             <div>
-                                {(position || department) && (
-                                    <p className="mb-1 flex flex-wrap items-center gap-x-2 text-xs text-white/50">
+                                {(position || department || isTechnician) && (
+                                    <p className="mb-1 flex flex-wrap items-center gap-x-2 text-xs text-white/60">
+                                        {isTechnician && (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-ustp-gold/20 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-ustp-gold uppercase">
+                                                Technician Dashboard
+                                            </span>
+                                        )}
                                         {position && <span>{position}</span>}
                                         {department && (
                                             <span>{department}</span>
@@ -803,6 +872,189 @@ export default function Dashboard({
                                         </span>
                                     </Link>
                                 ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {isTechnician && overview?.jobOrders && (
+                        <div className="space-y-4">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <h2 className="text-xs font-semibold tracking-wider text-slate-400 uppercase">
+                                        Technician Dashboard
+                                    </h2>
+                                    <p className="mt-0.5 text-sm font-semibold text-ustp-navy">
+                                        Assigned ICT Job Orders &amp; Active
+                                        Workload
+                                    </p>
+                                </div>
+                                <Link
+                                    href="/job-orders"
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-ustp-navy shadow-sm transition hover:border-ustp-gold/50 hover:bg-ustp-gold/10"
+                                >
+                                    <Wrench className="size-3.5" />
+                                    Open Job Order Queue
+                                </Link>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                                {[
+                                    {
+                                        label: 'Open Assignments',
+                                        value: overview.jobOrders.open ?? 0,
+                                        sub: 'awaiting work start',
+                                        href: '/job-orders?status=open',
+                                        icon: ClipboardList,
+                                    },
+                                    {
+                                        label: 'In Progress',
+                                        value: overview.jobOrders.inProgress,
+                                        sub: 'currently active',
+                                        href: '/job-orders?status=in_progress',
+                                        icon: Wrench,
+                                    },
+                                    {
+                                        label: 'Overdue SLA',
+                                        value: overview.jobOrders.overdue ?? 0,
+                                        sub: 'requires urgent attention',
+                                        href: '/job-orders',
+                                        icon: AlertTriangle,
+                                    },
+                                    {
+                                        label: 'Awaiting Verification',
+                                        value:
+                                            overview.jobOrders.completed ?? 0,
+                                        sub: 'completed by technician',
+                                        href: '/job-orders?status=completed',
+                                        icon: Clock,
+                                    },
+                                ].map((card) => (
+                                    <Link
+                                        key={card.label}
+                                        href={card.href}
+                                        className={`group relative overflow-hidden rounded-2xl border bg-white p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md ${
+                                            card.label === 'Overdue SLA' &&
+                                            card.value > 0
+                                                ? 'border-rose-300 ring-1 ring-rose-200'
+                                                : 'border-slate-200'
+                                        }`}
+                                    >
+                                        <div className="absolute inset-x-0 top-0 h-0.5 bg-ustp-navy" />
+                                        <div className="flex items-start justify-between gap-3">
+                                            <p className="text-sm font-medium text-slate-500">
+                                                {card.label}
+                                            </p>
+                                            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-ustp-navy/5">
+                                                <card.icon className="size-4 text-ustp-navy" />
+                                            </div>
+                                        </div>
+                                        <p
+                                            className={`mt-4 text-4xl font-bold tracking-tight ${
+                                                card.label === 'Overdue SLA' &&
+                                                card.value > 0
+                                                    ? 'text-rose-600'
+                                                    : 'text-slate-800'
+                                            }`}
+                                        >
+                                            {card.value}
+                                        </p>
+                                        <p className="mt-2 text-xs text-slate-400 group-hover:text-slate-500">
+                                            {card.sub}
+                                        </p>
+                                    </Link>
+                                ))}
+                            </div>
+
+                            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                                <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                                    <div className="flex items-center gap-3">
+                                        <div className="flex size-9 items-center justify-center rounded-lg bg-ustp-gold/15">
+                                            <ClipboardList className="size-4 text-ustp-navy" />
+                                        </div>
+                                        <div>
+                                            <h3 className="text-sm font-semibold text-slate-800">
+                                                My Assigned Job Orders
+                                            </h3>
+                                            <p className="text-[11px] text-slate-400">
+                                                Prioritized by active status and
+                                                SLA target
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <Link
+                                        href="/job-orders"
+                                        className="text-xs font-medium text-ustp-light-blue/80 transition-colors hover:text-ustp-light-blue"
+                                    >
+                                        View all
+                                    </Link>
+                                </div>
+
+                                {assignedJobOrders.length === 0 ? (
+                                    <div className="px-5 py-8 text-center text-xs text-slate-500">
+                                        No job orders are currently assigned to
+                                        you.
+                                    </div>
+                                ) : (
+                                    <div className="divide-y divide-slate-100">
+                                        {assignedJobOrders.map((jobOrder) => (
+                                            <Link
+                                                key={jobOrder.id}
+                                                href={`/job-orders/${jobOrder.id}`}
+                                                className="flex flex-col gap-2 px-5 py-3.5 transition-colors hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
+                                            >
+                                                <div className="min-w-0">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span className="font-mono text-xs font-semibold text-ustp-navy">
+                                                            {
+                                                                jobOrder.job_order_number
+                                                            }
+                                                        </span>
+                                                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-600 capitalize">
+                                                            {jobOrder.status.replace(
+                                                                '_',
+                                                                ' ',
+                                                            )}
+                                                        </span>
+                                                        {jobOrder.priority_level && (
+                                                            <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700 capitalize">
+                                                                {
+                                                                    jobOrder.priority_level
+                                                                }
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <p className="mt-1 truncate text-sm font-medium text-slate-800">
+                                                        {jobOrder.services
+                                                            .length > 0
+                                                            ? jobOrder.services.join(
+                                                                  ', ',
+                                                              )
+                                                            : 'ICT Support Request'}
+                                                    </p>
+                                                    <p className="mt-0.5 text-xs text-slate-400">
+                                                        Requested by{' '}
+                                                        {
+                                                            jobOrder.requester_name
+                                                        }
+                                                    </p>
+                                                </div>
+                                                <div className="flex shrink-0 items-center gap-3 text-xs text-slate-500">
+                                                    {jobOrder.sla_deadline && (
+                                                        <span>
+                                                            SLA:{' '}
+                                                            {new Date(
+                                                                jobOrder.sla_deadline,
+                                                            ).toLocaleDateString()}
+                                                        </span>
+                                                    )}
+                                                    <span className="font-semibold text-ustp-navy">
+                                                        Open
+                                                    </span>
+                                                </div>
+                                            </Link>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         </div>
                     )}

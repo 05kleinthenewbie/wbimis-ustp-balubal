@@ -24,7 +24,9 @@ export function NavUser() {
             ? 'ICT Administrator'
             : roleName === 'faculty'
               ? user.employment_type === 'non_teaching'
-                  ? 'Non-Teaching'
+                  ? user.is_designated_technician
+                      ? 'Technician (Non-Teaching)'
+                      : 'Non-Teaching'
                   : 'Faculty'
               : roleName === 'student'
                 ? 'Student'

@@ -74,6 +74,7 @@ type JobOrderDetail = {
 type Props = {
     jobOrder: JobOrderDetail;
     isAdmin: boolean;
+    canUpdateJobOrder?: boolean;
     isRequester: boolean;
     canRate: boolean;
     canVerify: boolean;
@@ -132,11 +133,13 @@ const selectClass =
 export default function JobOrdersShow({
     jobOrder,
     isAdmin,
+    canUpdateJobOrder,
     canRate,
     canVerify,
     replacementThresholdDays = 5,
     technicians,
 }: Props) {
+    const canManageOrder = canUpdateJobOrder ?? isAdmin;
     const [assignedTo, setAssignedTo] = useState(
         jobOrder.technician ? String(jobOrder.technician.id) : '',
     );
@@ -170,7 +173,7 @@ export default function JobOrdersShow({
         router.put(
             `/job-orders/${jobOrder.id}`,
             {
-                assigned_to: assignedTo || null,
+                ...(isAdmin ? { assigned_to: assignedTo || null } : {}),
                 status,
                 final_remarks: finalRemarks || null,
                 support_type: supportType,
@@ -628,7 +631,7 @@ export default function JobOrdersShow({
                             </p>
                         )}
 
-                        {isAdmin && (
+                        {canManageOrder && (
                             <form
                                 onSubmit={handleAddResponse}
                                 className="mt-4 flex flex-col gap-2"
@@ -828,48 +831,55 @@ export default function JobOrdersShow({
                         </section>
                     )}
 
-                    {/* Admin manage */}
-                    {isAdmin && (
+                    {/* Admin / Technician manage */}
+                    {canManageOrder && (
                         <section className="overflow-hidden rounded-2xl border border-ustp-gold/30 bg-white shadow-sm">
                             <div className="flex items-center gap-3 border-b border-slate-200 bg-ustp-gold/5 px-5 py-4 md:px-6">
                                 <div>
                                     <p className="text-sm font-semibold text-slate-800">
-                                        Manage job order
+                                        {isAdmin
+                                            ? 'Manage job order'
+                                            : 'Technician work update'}
                                     </p>
                                     <p className="mt-0.5 text-[11px] text-slate-400">
-                                        Assign a technician and update the order
-                                        status.
+                                        {isAdmin
+                                            ? 'Assign a technician and update the order status.'
+                                            : 'Update work progress, support mode, and completion status.'}
                                     </p>
                                 </div>
                             </div>
 
                             <div className="space-y-4 p-5 md:p-6">
-                                <div className="grid gap-2">
-                                    <label className="text-xs font-medium text-slate-600">
-                                        Assign technician
-                                    </label>
-                                    <Select
-                                        value={assignedTo}
-                                        onValueChange={setAssignedTo}
-                                    >
-                                        <SelectTrigger className={selectClass}>
-                                            <SelectValue placeholder="Unassigned" />
-                                        </SelectTrigger>
-                                        <SelectContent className="border-slate-200 bg-white text-slate-800">
-                                            {technicians.map((tech) => (
-                                                <SelectItem
-                                                    key={tech.id}
-                                                    value={String(tech.id)}
-                                                >
-                                                    {tech.name}
-                                                    {tech.expertise
-                                                        ? ` — ${tech.expertise}`
-                                                        : ''}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
+                                {isAdmin && (
+                                    <div className="grid gap-2">
+                                        <label className="text-xs font-medium text-slate-600">
+                                            Assign technician
+                                        </label>
+                                        <Select
+                                            value={assignedTo}
+                                            onValueChange={setAssignedTo}
+                                        >
+                                            <SelectTrigger
+                                                className={selectClass}
+                                            >
+                                                <SelectValue placeholder="Unassigned" />
+                                            </SelectTrigger>
+                                            <SelectContent className="border-slate-200 bg-white text-slate-800">
+                                                {technicians.map((tech) => (
+                                                    <SelectItem
+                                                        key={tech.id}
+                                                        value={String(tech.id)}
+                                                    >
+                                                        {tech.name}
+                                                        {tech.expertise
+                                                            ? ` | ${tech.expertise}`
+                                                            : ''}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+                                )}
 
                                 <div className="grid gap-2">
                                     <label className="text-xs font-medium text-slate-600">

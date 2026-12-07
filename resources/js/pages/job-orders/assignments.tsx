@@ -49,6 +49,17 @@ type Technician = {
     department: string | null;
     expertise?: string | null;
     contact_no?: string | null;
+    is_non_teaching?: boolean;
+};
+
+type NonTeachingCandidate = {
+    id: number;
+    name: string;
+    email: string;
+    department: string | null;
+    position: string | null;
+    expertise: string | null;
+    contact_no: string | null;
 };
 
 type Group = {
@@ -67,6 +78,7 @@ type Props = {
     groups: Group[];
     unassigned: JobOrderItem[];
     technicians: Technician[];
+    nonTeachingPersonnel?: NonTeachingCandidate[];
     stats: Stats;
 };
 
@@ -233,6 +245,7 @@ export default function JobOrderAssignments({
     groups,
     unassigned,
     technicians,
+    nonTeachingPersonnel = [],
     stats,
 }: Props) {
     const [search, setSearch] = useState('');
@@ -243,6 +256,11 @@ export default function JobOrderAssignments({
 
     const [techDialogOpen, setTechDialogOpen] = useState(false);
     const [techView, setTechView] = useState<'list' | 'add'>('list');
+    const [techMode, setTechMode] = useState<'non_teaching' | 'manual'>(
+        'non_teaching',
+    );
+    const [selectedNonTeachingId, setSelectedNonTeachingId] = useState('');
+    const [nonTeachingExpertise, setNonTeachingExpertise] = useState('');
     const [techForm, setTechForm] = useState({
         name: '',
         contact_no: '',
@@ -252,43 +270,72 @@ export default function JobOrderAssignments({
     const [techErrors, setTechErrors] = useState<Record<string, string>>({});
     const [techSubmitting, setTechSubmitting] = useState(false);
 
+    const selectedNonTeaching =
+        nonTeachingPersonnel.find(
+            (person) => String(person.id) === selectedNonTeachingId,
+        ) ?? null;
+
     function openTechDialog(view: 'list' | 'add') {
         setTechView(view);
+        setTechMode('non_teaching');
+        setSelectedNonTeachingId('');
+        setNonTeachingExpertise('');
         setTechForm({ name: '', contact_no: '', expertise: '', email: '' });
         setTechErrors({});
         setTechDialogOpen(true);
+    }
+
+    function handleSelectNonTeaching(value: string) {
+        setSelectedNonTeachingId(value);
+        const match = nonTeachingPersonnel.find(
+            (person) => String(person.id) === value,
+        );
+        setNonTeachingExpertise(match?.expertise ?? '');
     }
 
     function submitTechnician() {
         setTechSubmitting(true);
         setTechErrors({});
 
-        router.post(
-            '/technicians',
-            {
-                name: techForm.name,
-                contact_no: techForm.contact_no || null,
-                expertise: techForm.expertise || null,
-                email: techForm.email || null,
+        const payload =
+            techMode === 'non_teaching'
+                ? {
+                      user_id: selectedNonTeachingId
+                          ? Number(selectedNonTeachingId)
+                          : null,
+                      expertise: nonTeachingExpertise || null,
+                  }
+                : {
+                      name: techForm.name,
+                      contact_no: techForm.contact_no || null,
+                      expertise: techForm.expertise || null,
+                      email: techForm.email || null,
+                  };
+
+        router.post('/technicians', payload, {
+            preserveScroll: true,
+            onSuccess: () => {
+                setTechView('list');
+                setSelectedNonTeachingId('');
+                setNonTeachingExpertise('');
+                setTechForm({
+                    name: '',
+                    contact_no: '',
+                    expertise: '',
+                    email: '',
+                });
+                router.reload({
+                    only: [
+                        'technicians',
+                        'groups',
+                        'stats',
+                        'nonTeachingPersonnel',
+                    ],
+                });
             },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    setTechView('list');
-                    setTechForm({
-                        name: '',
-                        contact_no: '',
-                        expertise: '',
-                        email: '',
-                    });
-                    router.reload({
-                        only: ['technicians', 'groups', 'stats'],
-                    });
-                },
-                onError: (errors) => setTechErrors(errors),
-                onFinish: () => setTechSubmitting(false),
-            },
-        );
+            onError: (errors) => setTechErrors(errors),
+            onFinish: () => setTechSubmitting(false),
+        });
     }
 
     function openAssignDialog(jobOrder: JobOrderItem) {
@@ -629,10 +676,17 @@ export default function JobOrderAssignments({
                                                     .join('')
                                                     .toUpperCase()}
                                             </div>
-                                            <div className="min-w-0">
-                                                <p className="truncate text-sm font-medium text-slate-800">
-                                                    {technician.name}
-                                                </p>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center gap-2">
+                                                    <p className="truncate text-sm font-medium text-slate-800">
+                                                        {technician.name}
+                                                    </p>
+                                                    {technician.is_non_teaching && (
+                                                        <span className="shrink-0 rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-medium text-sky-700">
+                                                            Non-Teaching
+                                                        </span>
+                                                    )}
+                                                </div>
                                                 <p className="truncate text-xs text-slate-500">
                                                     {[
                                                         technician.department ||
@@ -641,7 +695,7 @@ export default function JobOrderAssignments({
                                                         technician.contact_no,
                                                     ]
                                                         .filter(Boolean)
-                                                        .join(' · ')}
+                                                        .join(' | ')}
                                                 </p>
                                             </div>
                                         </div>
@@ -678,118 +732,257 @@ export default function JobOrderAssignments({
                             <DialogHeader>
                                 <DialogTitle>Add technician</DialogTitle>
                                 <DialogDescription>
-                                    Create a technician record for job order
-                                    assignments. Technicians do not have login
-                                    accounts.
+                                    {techMode === 'non_teaching'
+                                        ? 'Select a registered non-teaching personnel account to designate as a job order technician.'
+                                        : 'Create a technician record for job order assignments. Manual technician records do not have login accounts.'}
                                 </DialogDescription>
                             </DialogHeader>
 
-                            <div className="space-y-1.5">
-                                <label
-                                    htmlFor="technician-name"
-                                    className="text-xs font-medium text-slate-600"
+                            <div className="grid grid-cols-2 gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setTechMode('non_teaching');
+                                        setTechErrors({});
+                                    }}
+                                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                                        techMode === 'non_teaching'
+                                            ? 'bg-white text-slate-800 shadow-sm'
+                                            : 'text-slate-500 hover:text-slate-800'
+                                    }`}
                                 >
-                                    Full name
-                                </label>
-                                <Input
-                                    id="technician-name"
-                                    value={techForm.name}
-                                    onChange={(event) =>
-                                        setTechForm({
-                                            ...techForm,
-                                            name: event.target.value,
-                                        })
-                                    }
-                                    placeholder="e.g. Juan Dela Cruz"
-                                    className="h-10 border-slate-300 bg-white text-sm"
-                                />
-                                {techErrors.name && (
-                                    <p className="text-xs text-red-600">
-                                        {techErrors.name}
-                                    </p>
-                                )}
+                                    Registered Non-Teaching
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setTechMode('manual');
+                                        setTechErrors({});
+                                    }}
+                                    className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                                        techMode === 'manual'
+                                            ? 'bg-white text-slate-800 shadow-sm'
+                                            : 'text-slate-500 hover:text-slate-800'
+                                    }`}
+                                >
+                                    Manual Entry
+                                </button>
                             </div>
 
-                            <div className="space-y-1.5">
-                                <label
-                                    htmlFor="technician-phone"
-                                    className="text-xs font-medium text-slate-600"
-                                >
-                                    Phone number (Philippines)
-                                </label>
-                                <Input
-                                    id="technician-phone"
-                                    type="tel"
-                                    inputMode="tel"
-                                    value={techForm.contact_no}
-                                    onChange={(event) =>
-                                        setTechForm({
-                                            ...techForm,
-                                            contact_no: event.target.value,
-                                        })
-                                    }
-                                    placeholder="e.g. 0917 123 4567"
-                                    className="h-10 border-slate-300 bg-white text-sm"
-                                />
-                                {techErrors.contact_no && (
-                                    <p className="text-xs text-red-600">
-                                        {techErrors.contact_no}
-                                    </p>
-                                )}
-                            </div>
+                            {techMode === 'non_teaching' ? (
+                                <>
+                                    <div className="space-y-1.5">
+                                        <label
+                                            htmlFor="non-teaching-select"
+                                            className="text-xs font-medium text-slate-600"
+                                        >
+                                            Non-teaching personnel
+                                        </label>
 
-                            <div className="space-y-1.5">
-                                <label
-                                    htmlFor="technician-expertise"
-                                    className="text-xs font-medium text-slate-600"
-                                >
-                                    Expertise (optional)
-                                </label>
-                                <Input
-                                    id="technician-expertise"
-                                    value={techForm.expertise}
-                                    onChange={(event) =>
-                                        setTechForm({
-                                            ...techForm,
-                                            expertise: event.target.value,
-                                        })
-                                    }
-                                    placeholder="e.g. Networking, hardware repair"
-                                    className="h-10 border-slate-300 bg-white text-sm"
-                                />
-                                {techErrors.expertise && (
-                                    <p className="text-xs text-red-600">
-                                        {techErrors.expertise}
-                                    </p>
-                                )}
-                            </div>
+                                        {nonTeachingPersonnel.length === 0 ? (
+                                            <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 p-4 text-center text-xs leading-5 text-slate-500">
+                                                No eligible registered
+                                                non-teaching personnel available
+                                                to add. Switch to Manual Entry
+                                                if needed.
+                                            </div>
+                                        ) : (
+                                            <Select
+                                                value={selectedNonTeachingId}
+                                                onValueChange={
+                                                    handleSelectNonTeaching
+                                                }
+                                            >
+                                                <SelectTrigger
+                                                    id="non-teaching-select"
+                                                    className="h-10 w-full border-slate-300 bg-white text-sm"
+                                                >
+                                                    <SelectValue placeholder="Select registered non-teaching personnel..." />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {nonTeachingPersonnel.map(
+                                                        (person) => (
+                                                            <SelectItem
+                                                                key={person.id}
+                                                                value={String(
+                                                                    person.id,
+                                                                )}
+                                                            >
+                                                                {person.name}
+                                                                {person.department
+                                                                    ? ` (${person.department})`
+                                                                    : person.position
+                                                                      ? ` (${person.position})`
+                                                                      : ''}
+                                                            </SelectItem>
+                                                        ),
+                                                    )}
+                                                </SelectContent>
+                                            </Select>
+                                        )}
 
-                            <div className="space-y-1.5">
-                                <label
-                                    htmlFor="technician-email"
-                                    className="text-xs font-medium text-slate-600"
-                                >
-                                    Email (optional)
-                                </label>
-                                <Input
-                                    id="technician-email"
-                                    type="email"
-                                    value={techForm.email}
-                                    onChange={(event) =>
-                                        setTechForm({
-                                            ...techForm,
-                                            email: event.target.value,
-                                        })
-                                    }
-                                    placeholder="Used for assignment notifications"
-                                    className="h-10 border-slate-300 bg-white text-sm"
-                                />
-                                {techErrors.email && (
-                                    <p className="text-xs text-red-600">
-                                        {techErrors.email}
-                                    </p>
-                                )}
-                            </div>
+                                        {techErrors.user_id && (
+                                            <p className="text-xs text-red-600">
+                                                {techErrors.user_id}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {selectedNonTeaching && (
+                                        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+                                            <p className="font-medium text-slate-800">
+                                                {selectedNonTeaching.name}
+                                            </p>
+                                            <p className="mt-1 text-slate-500">
+                                                {[
+                                                    selectedNonTeaching.position,
+                                                    selectedNonTeaching.department,
+                                                    selectedNonTeaching.email,
+                                                    selectedNonTeaching.contact_no,
+                                                ]
+                                                    .filter(Boolean)
+                                                    .join(' | ')}
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    <div className="space-y-1.5">
+                                        <label
+                                            htmlFor="non-teaching-expertise"
+                                            className="text-xs font-medium text-slate-600"
+                                        >
+                                            Expertise (optional)
+                                        </label>
+                                        <Input
+                                            id="non-teaching-expertise"
+                                            value={nonTeachingExpertise}
+                                            onChange={(event) =>
+                                                setNonTeachingExpertise(
+                                                    event.target.value,
+                                                )
+                                            }
+                                            placeholder="e.g. Networking, hardware repair"
+                                            className="h-10 border-slate-300 bg-white text-sm"
+                                        />
+                                        {techErrors.expertise && (
+                                            <p className="text-xs text-red-600">
+                                                {techErrors.expertise}
+                                            </p>
+                                        )}
+                                    </div>
+                                </>
+                            ) : (
+                                <>
+                                    <div className="space-y-1.5">
+                                        <label
+                                            htmlFor="technician-name"
+                                            className="text-xs font-medium text-slate-600"
+                                        >
+                                            Full name
+                                        </label>
+                                        <Input
+                                            id="technician-name"
+                                            value={techForm.name}
+                                            onChange={(event) =>
+                                                setTechForm({
+                                                    ...techForm,
+                                                    name: event.target.value,
+                                                })
+                                            }
+                                            placeholder="e.g. Juan Dela Cruz"
+                                            className="h-10 border-slate-300 bg-white text-sm"
+                                        />
+                                        {techErrors.name && (
+                                            <p className="text-xs text-red-600">
+                                                {techErrors.name}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label
+                                            htmlFor="technician-phone"
+                                            className="text-xs font-medium text-slate-600"
+                                        >
+                                            Phone number (Philippines)
+                                        </label>
+                                        <Input
+                                            id="technician-phone"
+                                            type="tel"
+                                            inputMode="tel"
+                                            value={techForm.contact_no}
+                                            onChange={(event) =>
+                                                setTechForm({
+                                                    ...techForm,
+                                                    contact_no:
+                                                        event.target.value,
+                                                })
+                                            }
+                                            placeholder="e.g. 0917 123 4567"
+                                            className="h-10 border-slate-300 bg-white text-sm"
+                                        />
+                                        {techErrors.contact_no && (
+                                            <p className="text-xs text-red-600">
+                                                {techErrors.contact_no}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label
+                                            htmlFor="technician-expertise"
+                                            className="text-xs font-medium text-slate-600"
+                                        >
+                                            Expertise (optional)
+                                        </label>
+                                        <Input
+                                            id="technician-expertise"
+                                            value={techForm.expertise}
+                                            onChange={(event) =>
+                                                setTechForm({
+                                                    ...techForm,
+                                                    expertise:
+                                                        event.target.value,
+                                                })
+                                            }
+                                            placeholder="e.g. Networking, hardware repair"
+                                            className="h-10 border-slate-300 bg-white text-sm"
+                                        />
+                                        {techErrors.expertise && (
+                                            <p className="text-xs text-red-600">
+                                                {techErrors.expertise}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <label
+                                            htmlFor="technician-email"
+                                            className="text-xs font-medium text-slate-600"
+                                        >
+                                            Email (optional)
+                                        </label>
+                                        <Input
+                                            id="technician-email"
+                                            type="email"
+                                            value={techForm.email}
+                                            onChange={(event) =>
+                                                setTechForm({
+                                                    ...techForm,
+                                                    email: event.target.value,
+                                                })
+                                            }
+                                            placeholder="Used for assignment notifications"
+                                            className="h-10 border-slate-300 bg-white text-sm"
+                                        />
+                                        {techErrors.email && (
+                                            <p className="text-xs text-red-600">
+                                                {techErrors.email}
+                                            </p>
+                                        )}
+                                    </div>
+                                </>
+                            )}
 
                             <DialogFooter>
                                 <button
@@ -801,7 +994,11 @@ export default function JobOrderAssignments({
                                 </button>
                                 <button
                                     type="submit"
-                                    disabled={techSubmitting}
+                                    disabled={
+                                        techSubmitting ||
+                                        (techMode === 'non_teaching' &&
+                                            !selectedNonTeachingId)
+                                    }
                                     className="inline-flex h-11 items-center gap-2 rounded-lg bg-ustp-navy px-5 text-sm font-medium text-white transition hover:bg-ustp-navy-light disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     <UserPlus className="size-4" />

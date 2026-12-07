@@ -73,6 +73,37 @@ class UserController extends Controller
     {
         $this->ensureAdmin();
 
+        if ($request->filled('user_id')) {
+            $validated = $request->validate([
+                'user_id' => ['required', 'integer', 'exists:users,id'],
+                'expertise' => ['nullable', 'string', 'max:150'],
+            ]);
+
+            $candidate = User::availableNonTeachingTechnicians()->find($validated['user_id']);
+
+            if (! $candidate) {
+                throw ValidationException::withMessages([
+                    'user_id' => 'Please select a registered, active non-teaching personnel who is not already a technician.',
+                ]);
+            }
+
+            $attributes = ['is_designated_technician' => true];
+
+            if (filled($validated['expertise'] ?? null)) {
+                $attributes['expertise'] = trim((string) $validated['expertise']);
+            }
+
+            $candidate->forceFill($attributes)->save();
+
+            AuditLog::record(
+                'Added non-teaching personnel '.$candidate->name.' as technician',
+                'users',
+                $candidate->id,
+            );
+
+            return redirect()->back()->with('status', 'Technician added successfully.');
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'department' => ['nullable', 'string', 'max:100'],

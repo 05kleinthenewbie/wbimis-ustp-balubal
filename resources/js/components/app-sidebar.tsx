@@ -55,13 +55,17 @@ export function AppSidebar() {
         pendingServiceRequestsCount,
         pendingBookingsCount,
         unassignedJobOrdersCount,
+        assignedJobOrdersCount,
     } = usePage().props as any;
     const roleName = auth?.user?.role?.role_name;
+    const isDesignatedTechnician =
+        roleName === 'faculty' && Boolean(auth?.user?.is_designated_technician);
     const unreadCount = Number(unreadNotificationsCount ?? 0);
     const pendingApprovalCount = Number(pendingApprovalsCount ?? 0);
     const pendingServiceRequestCount = Number(pendingServiceRequestsCount ?? 0);
     const pendingBookingCount = Number(pendingBookingsCount ?? 0);
     const unassignedJobOrderCount = Number(unassignedJobOrdersCount ?? 0);
+    const assignedJobOrderCount = Number(assignedJobOrdersCount ?? 0);
 
     const adminNavItems: NavItem[] = [
         { title: 'Dashboard', href: dashboardUrl, icon: LayoutDashboard },
@@ -177,6 +181,16 @@ export function AppSidebar() {
 
     const facultyNavItems: NavItem[] = [
         { title: 'Dashboard', href: dashboardUrl, icon: LayoutDashboard },
+        ...(isDesignatedTechnician
+            ? [
+                  {
+                      title: 'Assigned Job Orders',
+                      href: '/job-orders',
+                      icon: Wrench,
+                      badge: assignedJobOrderCount,
+                  },
+              ]
+            : []),
         {
             title: 'Service Requests',
             href: '/requests',

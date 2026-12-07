@@ -76,6 +76,9 @@ class HandleInertiaRequests extends Middleware
             'unassignedJobOrdersCount' => fn () => $user?->isAdministrator()
                 ? JobOrder::query()->whereNull('assigned_to')->count()
                 : 0,
+            'assignedJobOrdersCount' => fn () => $user?->isDesignatedTechnician()
+                ? JobOrder::query()->where('assigned_to', $user->id)->whereIn('status', ['open', 'in_progress'])->count()
+                : 0,
             'notifications' => fn () => $user
                 ? $user->systemNotifications()->latest()->limit(20)->get()
                 : [],

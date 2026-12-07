@@ -80,7 +80,7 @@ class JobOrderController extends ApiController
                 && in_array($jobOrder->status, ['completed', 'closed'])
                 && is_null($jobOrder->rating),
             'canVerify' => $isRequester && $jobOrder->status === 'completed',
-            'technicians' => User::whereHas('role', fn ($q) => $q->where('role_name', 'ict_admin'))->get(['id', 'name']),
+            'technicians' => User::assignableTechnicians()->orderBy('name')->get(['id', 'name']),
         ]);
     }
 

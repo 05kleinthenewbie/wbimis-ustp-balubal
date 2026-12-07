@@ -371,3 +371,158 @@ test('only admins can print the official job order form', function () {
         ->get(route('job-orders.print', $jobOrder))
         ->assertOk();
 });
+
+test('the assignments board shares eligible registered non-teaching personnel', function () {
+    $admin = assignTechUser('ict_admin');
+    $nonTeaching = User::factory()->create([
+        'role_id' => assignTechRole('faculty')->id,
+        'status' => 'active',
+        'employment_type' => 'non_teaching',
+        'department' => 'ICT Office',
+        'position' => 'ICT Support Staff',
+    ]);
+    User::factory()->create([
+        'role_id' => assignTechRole('faculty')->id,
+        'status' => 'active',
+        'employment_type' => 'teaching',
+    ]);
+    User::factory()->create([
+        'role_id' => assignTechRole('student')->id,
+        'status' => 'active',
+    ]);
+    User::factory()->pendingApproval()->create([
+        'role_id' => assignTechRole('faculty')->id,
+        'status' => 'active',
+        'employment_type' => 'non_teaching',
+    ]);
+    User::factory()->create([
+        'role_id' => assignTechRole('faculty')->id,
+        'status' => 'active',
+        'employment_type' => 'non_teaching',
+        'is_designated_technician' => true,
+    ]);
+
+    $this->actingAs($admin)
+        ->get('/job-orders/assignments')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('job-orders/assignments')
+            ->has('nonTeachingPersonnel', 1)
+            ->where('nonTeachingPersonnel.0.id', $nonTeaching->id)
+            ->where('nonTeachingPersonnel.0.name', $nonTeaching->name)
+            ->has('technicians', 2));
+});
+
+test('the administrator can add registered non-teaching personnel as a technician and assign job orders to them', function () {
+    Mail::fake();
+
+    $admin = assignTechUser('ict_admin');
+    $nonTeaching = User::factory()->create([
+        'role_id' => assignTechRole('faculty')->id,
+        'status' => 'active',
+        'employment_type' => 'non_teaching',
+        'department' => 'ICT Office',
+    ]);
+
+    $this->actingAs($admin)
+        ->post(route('technicians.store'), [
+            'user_id' => $nonTeaching->id,
+            'expertise' => 'Network cabling',
+        ])
+        ->assertRedirect();
+
+    $nonTeaching->refresh();
+
+    expect($nonTeaching->is_designated_technician)->toBeTrue()
+        ->and($nonTeaching->is_technician)->toBeFalse()
+        ->and($nonTeaching->expertise)->toBe('Network cabling')
+        ->and($nonTeaching->role->role_name)->toBe('faculty');
+
+    $this->actingAs($admin)
+        ->get(route('users.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('activeUsers', 1)
+            ->where('activeUsers.0.id', $nonTeaching->id));
+
+    $jobOrder = makeAssignableJobOrder();
+
+    $this->actingAs($admin)
+        ->put(route('job-orders.assign', $jobOrder), [
+            'assigned_to' => $nonTeaching->id,
+        ])
+        ->assertRedirect();
+
+    expect($jobOrder->refresh()->assigned_to)->toBe($nonTeaching->id);
+
+    $this->actingAs($nonTeaching)
+        ->get(route('job-orders.show', $jobOrder))
+        ->assertOk();
+});
+
+test('only eligible non-teaching personnel can be added as technicians via user_id', function () {
+    $admin = assignTechUser('ict_admin');
+    $teaching = User::factory()->create([
+        'role_id' => assignTechRole('faculty')->id,
+        'status' => 'active',
+        'employment_type' => 'teaching',
+    ]);
+    $student = assignTechUser('student');
+
+    $this->actingAs($admin)
+        ->post(route('technicians.store'), ['user_id' => $teaching->id])
+        ->assertSessionHasErrors('user_id');
+
+    $this->actingAs($admin)
+        ->post(route('technicians.store'), ['user_id' => $student->id])
+        ->assertSessionHasErrors('user_id');
+});
+
+test('designated non-teaching technician can update status and add responses on assigned job orders', function () {
+    Mail::fake();
+
+    $admin = assignTechUser('ict_admin');
+    $technician = User::factory()->create([
+        'role_id' => assignTechRole('faculty')->id,
+        'status' => 'active',
+        'employment_type' => 'non_teaching',
+        'is_designated_technician' => true,
+    ]);
+    $otherTechnician = User::factory()->create([
+        'role_id' => assignTechRole('faculty')->id,
+        'status' => 'active',
+        'employment_type' => 'non_teaching',
+        'is_designated_technician' => true,
+    ]);
+
+    $jobOrder = makeAssignableJobOrder();
+    $jobOrder->update(['assigned_to' => $technician->id, 'date_assigned' => now()]);
+
+    $this->actingAs($technician)
+        ->get(route('job-orders.show', $jobOrder))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('canUpdateJobOrder', true));
+
+    $this->actingAs($technician)
+        ->post(route('job-orders.responses.store', $jobOrder), [
+            'response_report' => 'Replaced power cable and tested display.',
+            'response_type' => 'resolution',
+        ])
+        ->assertRedirect();
+
+    $this->actingAs($technician)
+        ->put(route('job-orders.update', $jobOrder), [
+            'status' => 'completed',
+            'final_remarks' => 'task_completed',
+        ])
+        ->assertRedirect();
+
+    expect($jobOrder->refresh()->status)->toBe('completed');
+
+    $this->actingAs($otherTechnician)
+        ->put(route('job-orders.update', $jobOrder), [
+            'status' => 'in_progress',
+        ])
+        ->assertForbidden();
+});
