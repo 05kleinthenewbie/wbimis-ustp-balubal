@@ -68,13 +68,12 @@ const roles = [
         icon: Users,
         role: 'Faculty & Non-Teaching',
         description:
-            'Submit service requests, book facilities, verify completed job orders, and keep track of any liabilities assigned to you.',
+            'Submit service requests, book facilities, verify completed job orders, and track request statuses in real time.',
         features: [
             'Submit Requests',
             'Book Facilities',
             'Verify & Rate Job Orders',
             'Track Status',
-            'View My Liabilities',
         ],
         href: facultyLogin().url,
         registerHref: register().url,
@@ -85,12 +84,8 @@ const roles = [
         icon: Wifi,
         role: 'Students',
         description:
-            'Register with your program and year level, upload your Certificate of Registration, and wait for ICT Administrator approval. Then submit E-mail and Microsoft 365 requests and review any assigned liabilities.',
-        features: [
-            'E-mail & Microsoft 365 Requests',
-            'Track Requests',
-            'View My Liabilities',
-        ],
+            'Register with your program and year level, upload your Certificate of Registration, and wait for ICT Administrator approval. Then submit E-mail and Microsoft 365 requests and track status updates.',
+        features: ['E-mail & Microsoft 365 Requests', 'Track Requests'],
         href: studentLogin().url,
         registerHref: register({ query: { role: 'student' } }).url,
         registrationNote:
@@ -615,11 +610,11 @@ export default function Welcome() {
                                         {[
                                             {
                                                 role: 'Faculty & Non-Teaching',
-                                                text: 'Submit service requests, book facilities, verify completed job orders, and track liabilities.',
+                                                text: 'Submit service requests, book facilities, verify completed job orders, and track status updates.',
                                             },
                                             {
                                                 role: 'Students',
-                                                text: 'File E-mail and Microsoft 365 requests and monitor assigned liabilities.',
+                                                text: 'File E-mail and Microsoft 365 requests and track request status updates.',
                                             },
                                             {
                                                 role: 'ICT Administrator',

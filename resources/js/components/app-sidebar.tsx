@@ -12,7 +12,6 @@ import {
     Building2,
     CheckCircle2,
     AlertTriangle,
-    ReceiptText,
     History,
     BarChart3,
     Users,
@@ -39,7 +38,6 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { edit as appearanceEdit } from '@/routes/appearance';
-import { index as liabilitiesIndex } from '@/routes/liabilities';
 import { index as notificationsIndex } from '@/routes/notifications';
 import { edit as profileEdit } from '@/routes/profile';
 import { create as requestCreate } from '@/routes/requests';
@@ -216,11 +214,6 @@ export function AppSidebar() {
                 },
             ],
         },
-        {
-            title: 'My Liabilities',
-            href: liabilitiesIndex().url,
-            icon: ReceiptText,
-        },
     ];
 
     const studentNavItems: NavItem[] = [
@@ -237,11 +230,6 @@ export function AppSidebar() {
                 },
                 { title: 'My Requests', href: '/requests', icon: FileText },
             ],
-        },
-        {
-            title: 'My Liabilities',
-            href: liabilitiesIndex().url,
-            icon: ReceiptText,
         },
     ];
 

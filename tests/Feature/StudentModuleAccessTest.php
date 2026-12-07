@@ -28,7 +28,7 @@ test('students are blocked from the facility booking pages', function () {
     ])->assertForbidden();
 });
 
-test('students are blocked from laboratory incident pages while keeping liabilities access', function () {
+test('students are blocked from laboratory incident pages and liabilities route is removed', function () {
     $student = accessUser('student');
     $admin = accessUser('ict_admin');
     $incident = IncidentReport::create([
@@ -55,7 +55,7 @@ test('students are blocked from laboratory incident pages while keeping liabilit
     $this->actingAs($student)->put(route('incidents.update', $incident), ['status' => 'closed'])->assertForbidden();
     $this->actingAs($student)->post(route('incidents.liabilities.resolve', [$incident, $liability]), ['liability_status' => 'waived'])->assertForbidden();
 
-    $this->actingAs($student)->get(route('liabilities.index'))->assertOk();
+    $this->actingAs($student)->get('/liabilities')->assertNotFound();
 });
 
 test('students are blocked from booking api endpoints', function () {
@@ -100,11 +100,11 @@ test('students and faculty are blocked from incident api endpoints', function (s
         ->assertForbidden();
 })->with(['student', 'faculty']);
 
-test('faculty still access booking and liabilities pages but not incidents', function () {
+test('faculty still access booking pages but not incidents or removed liabilities route', function () {
     $faculty = accessUser('faculty');
 
     $this->actingAs($faculty)->get(route('bookings.create'))->assertOk();
-    $this->actingAs($faculty)->get(route('liabilities.index'))->assertOk();
+    $this->actingAs($faculty)->get('/liabilities')->assertNotFound();
     $this->actingAs($faculty)->get(route('incidents.create'))->assertForbidden();
     $this->actingAs($faculty)->get(route('incidents.index'))->assertForbidden();
 });

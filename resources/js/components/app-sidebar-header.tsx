@@ -43,7 +43,6 @@ export function AppSidebarHeader({
         'incidents/index': 'Laboratory Incident Reports',
         'incidents/create': 'Report Laboratory Incident',
         'incidents/show': 'Laboratory Incident Details',
-        'liabilities/index': 'My Liabilities',
         'notifications/index': 'Notifications',
         'audit-log/index': 'Audit Log',
         'reports/index': 'Summary Reports',

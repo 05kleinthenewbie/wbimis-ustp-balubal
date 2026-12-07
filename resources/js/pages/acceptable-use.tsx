@@ -119,7 +119,7 @@ export default function AcceptableUse() {
                     <li>
                         Where negligence, deliberate misuse, or unauthorized
                         handling causes equipment damage, assessed liabilities
-                        will be recorded in WBIMIS under My Liabilities and
+                        will be recorded in WBIMIS by the ICT Administrator and
                         evaluated by the ICT Administration and University
                         Disciplinary Committee.
                     </li>

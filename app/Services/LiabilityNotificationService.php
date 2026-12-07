@@ -19,7 +19,7 @@ class LiabilityNotificationService
             'user_id' => $liability->user_id,
             'message' => $message,
             'notification_type' => 'liability',
-            'link' => route('liabilities.index', ['liability' => $liability->id], false),
+            'link' => route('notifications.index', [], false),
             'notification_status' => 'unread',
         ]);
 

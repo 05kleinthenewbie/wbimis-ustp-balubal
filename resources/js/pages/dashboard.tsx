@@ -8,7 +8,6 @@ import {
     FileText,
     Layers,
     Package,
-    ReceiptText,
     TrendingUp,
     Wrench,
 } from 'lucide-react';
@@ -497,12 +496,6 @@ export default function Dashboard({
                   color: 'bg-ustp-gold text-ustp-navy hover:bg-ustp-gold/90',
               },
               {
-                  label: 'My Liabilities',
-                  href: '/liabilities',
-                  icon: ReceiptText,
-                  color: 'bg-white border border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50',
-              },
-              {
                   label: 'View My Requests',
                   href: '/requests',
                   icon: BookOpen,
@@ -858,7 +851,13 @@ export default function Dashboard({
                                 Quick Actions
                             </h2>
                             <div
-                                className={`grid grid-cols-2 gap-3 ${quickActions.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-4'}`}
+                                className={`grid grid-cols-2 gap-3 ${
+                                    quickActions.length === 2
+                                        ? 'sm:grid-cols-2'
+                                        : quickActions.length === 3
+                                          ? 'sm:grid-cols-3'
+                                          : 'sm:grid-cols-4'
+                                }`}
                             >
                                 {quickActions.map((action) => (
                                     <Link
@@ -1068,10 +1067,9 @@ export default function Dashboard({
                                 </p>
                                 <p className="mt-1 text-xs leading-5 text-slate-500">
                                     Submit service requests and advance facility
-                                    bookings, monitor your liabilities, and
-                                    verify completion and submit a post-service
-                                    rating once each ICT job order is marked
-                                    completed.
+                                    bookings, and verify completion and submit a
+                                    post-service rating once each ICT job order
+                                    is marked completed.
                                 </p>
                             </div>
                             {((pendingActions?.jobOrdersToVerify ?? 0) > 0 ||
@@ -1101,9 +1099,9 @@ export default function Dashboard({
                             <p className="mt-1 text-xs leading-5 text-slate-500">
                                 Use Service Requests to report E-mail and
                                 Microsoft 365 concerns or request account
-                                assistance. Check Notifications or My
-                                Liabilities if the ICT office requests missing
-                                details or assigns an equipment liability.
+                                assistance. Check Notifications if the ICT
+                                office requests missing details or posts an
+                                update.
                             </p>
                         </div>
                     )}

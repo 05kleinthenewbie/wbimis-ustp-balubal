@@ -45,7 +45,7 @@ const typeFallbackLinks: Record<string, string> = {
     booking: '/bookings',
     account_approval: '/dashboard',
     account_rejection: '/dashboard',
-    liability: '/liabilities',
+    liability: '/notifications',
 };
 
 export function NotificationBell() {
