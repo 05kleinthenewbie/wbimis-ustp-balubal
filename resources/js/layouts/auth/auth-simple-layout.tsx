@@ -10,6 +10,8 @@ export default function AuthSimpleLayout({
     title,
     description,
     wide = false,
+    backHref,
+    backLabel,
     backTestId,
     hideBack = false,
 }: AuthLayoutProps) {
@@ -69,11 +71,11 @@ export default function AuthSimpleLayout({
                                 className="-ml-2 h-10 gap-2 px-3 text-sm font-medium text-muted-foreground hover:text-ustp-navy dark:hover:text-white"
                             >
                                 <Link
-                                    href={home()}
+                                    href={backHref ?? home()}
                                     data-test={backTestId ?? 'auth-back-home'}
                                 >
                                     <ArrowLeft className="size-5" />
-                                    Back to Home
+                                    {backLabel ?? 'Back to Home'}
                                 </Link>
                             </Button>
                         </div>

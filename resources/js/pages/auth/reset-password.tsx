@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PasswordStrength } from '@/components/ui/password-strength';
 import { Spinner } from '@/components/ui/spinner';
+import { login } from '@/routes';
 import { update } from '@/routes/password';
 
 type Props = {
@@ -105,4 +106,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 ResetPassword.layout = {
     title: 'Reset password',
     description: 'Please enter your new password below',
+    backHref: login().url,
+    backLabel: 'Back',
+    backTestId: 'reset-password-back',
 };

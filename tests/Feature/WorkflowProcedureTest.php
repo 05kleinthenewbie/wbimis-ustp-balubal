@@ -163,27 +163,33 @@ test('equipment out of service over five days is flagged for replacement', funct
 
 test('technicians store their expertise and it is listed for assignment', function () {
     $admin = wpAdmin();
+    $facultyRole = Role::firstOrCreate(['role_name' => 'faculty']);
+    $staff = User::factory()->create([
+        'role_id' => $facultyRole->id,
+        'status' => 'active',
+        'employment_type' => 'non_teaching',
+        'department' => 'ICT Office',
+    ]);
 
     $this->actingAs($admin)
         ->post(route('technicians.store'), [
-            'name' => 'Expert Tech',
-            'department' => 'ICT Office',
+            'user_id' => $staff->id,
             'expertise' => 'Networking and hardware repair',
         ])
         ->assertRedirect();
 
     $this->assertDatabaseHas('users', [
-        'name' => 'Expert Tech',
+        'id' => $staff->id,
         'expertise' => 'Networking and hardware repair',
-        'is_technician' => true,
+        'is_designated_technician' => true,
     ]);
 
     $this->actingAs($admin)
         ->get(route('job-orders.assignments'))
         ->assertInertia(fn (Assert $page) => $page
-            ->where('technicians', function ($technicians) {
+            ->where('technicians', function ($technicians) use ($staff) {
                 $technician = collect($technicians)->first(
-                    fn ($technician) => data_get($technician, 'name') === 'Expert Tech',
+                    fn ($technician) => data_get($technician, 'id') === $staff->id,
                 );
 
                 return data_get($technician, 'expertise') === 'Networking and hardware repair';

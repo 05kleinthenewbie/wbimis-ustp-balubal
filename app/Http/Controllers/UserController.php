@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Events\UserApproved;
 use App\Models\AuditLog;
 use App\Models\Notification;
-use App\Models\Role;
 use App\Models\User;
 use App\Services\BrevoMailService;
 use App\Services\StudentApprovalService;
@@ -13,8 +12,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -64,72 +61,37 @@ class UserController extends Controller
     }
 
     /**
-     * Create a new technician record for job order assignments.
-     *
-     * The technician account is managed by the admin only; no login
-     * credentials are issued, so a random unusable password is set.
+     * Designate a registered non-teaching personnel account as a technician for job order assignments.
      */
     public function storeTechnician(Request $request): RedirectResponse
     {
         $this->ensureAdmin();
 
-        if ($request->filled('user_id')) {
-            $validated = $request->validate([
-                'user_id' => ['required', 'integer', 'exists:users,id'],
-                'expertise' => ['nullable', 'string', 'max:150'],
+        $validated = $request->validate([
+            'user_id' => ['required', 'integer', 'exists:users,id'],
+            'expertise' => ['nullable', 'string', 'max:150'],
+        ]);
+
+        $candidate = User::availableNonTeachingTechnicians()->find($validated['user_id']);
+
+        if (! $candidate) {
+            throw ValidationException::withMessages([
+                'user_id' => 'Please select a registered, active non-teaching personnel who is not already a technician.',
             ]);
-
-            $candidate = User::availableNonTeachingTechnicians()->find($validated['user_id']);
-
-            if (! $candidate) {
-                throw ValidationException::withMessages([
-                    'user_id' => 'Please select a registered, active non-teaching personnel who is not already a technician.',
-                ]);
-            }
-
-            $attributes = ['is_designated_technician' => true];
-
-            if (filled($validated['expertise'] ?? null)) {
-                $attributes['expertise'] = trim((string) $validated['expertise']);
-            }
-
-            $candidate->forceFill($attributes)->save();
-
-            AuditLog::record(
-                'Added non-teaching personnel '.$candidate->name.' as technician',
-                'users',
-                $candidate->id,
-            );
-
-            return redirect()->back()->with('status', 'Technician added successfully.');
         }
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'department' => ['nullable', 'string', 'max:100'],
-            'expertise' => ['nullable', 'string', 'max:150'],
-            'contact_no' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s()]{7,20}$/'],
-            'email' => ['nullable', 'email', 'max:191', 'unique:users,email'],
-        ], [
-            'contact_no.regex' => 'Please enter a valid Philippine phone number (e.g. 0917 123 4567).',
-        ]);
+        $attributes = ['is_designated_technician' => true];
 
-        $technician = User::create([
-            'name' => $validated['name'],
-            'department' => $validated['department'] ?? null,
-            'expertise' => $validated['expertise'] ?? null,
-            'contact_no' => $validated['contact_no'] ?? null,
-            'email' => $validated['email'] ?? 'technician-'.Str::lower(Str::random(12)).'@no-login.local',
-            'password' => Hash::make(Str::random(40)),
-            'role_id' => Role::firstOrCreate(['role_name' => 'ict_admin'])->id,
-            'status' => 'active',
-            'is_technician' => true,
-        ]);
+        if (filled($validated['expertise'] ?? null)) {
+            $attributes['expertise'] = trim((string) $validated['expertise']);
+        }
+
+        $candidate->forceFill($attributes)->save();
 
         AuditLog::record(
-            'Added new technician '.$technician->name,
+            'Added non-teaching personnel '.$candidate->name.' as technician',
             'users',
-            $technician->id,
+            $candidate->id,
         );
 
         return redirect()->back()->with('status', 'Technician added successfully.');

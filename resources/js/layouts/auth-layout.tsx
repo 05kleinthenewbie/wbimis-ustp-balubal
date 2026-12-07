@@ -10,6 +10,7 @@ export default function AuthLayout({
     backHref,
     backLabel,
     backTestId,
+    hideBack,
     children,
 }: {
     title?: string;
@@ -20,6 +21,7 @@ export default function AuthLayout({
     backHref?: string;
     backLabel?: string;
     backTestId?: string;
+    hideBack?: boolean;
     children: React.ReactNode;
 }) {
     return (
@@ -32,6 +34,7 @@ export default function AuthLayout({
             backHref={backHref}
             backLabel={backLabel}
             backTestId={backTestId}
+            hideBack={hideBack}
         >
             {children}
         </AuthLayoutTemplate>
