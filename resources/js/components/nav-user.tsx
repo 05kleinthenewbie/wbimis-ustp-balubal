@@ -21,7 +21,7 @@ export function NavUser() {
         ?.role_name;
     const roleLabel =
         roleName === 'ict_admin'
-            ? 'Administrator'
+            ? 'ICT Administrator'
             : roleName === 'faculty'
               ? user.employment_type === 'non_teaching'
                   ? 'Non-Teaching'

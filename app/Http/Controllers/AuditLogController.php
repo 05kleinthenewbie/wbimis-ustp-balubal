@@ -15,7 +15,7 @@ class AuditLogController extends Controller
     public function index(Request $request)
     {
         if (Auth::user()->role->role_name !== 'ict_admin') {
-            abort(403, 'Only ICT Admins can view the audit log.');
+            abort(403, 'Only the ICT Administrator can view the audit log.');
         }
 
         $query = AuditLog::with('adminUser')->latest('action_date');

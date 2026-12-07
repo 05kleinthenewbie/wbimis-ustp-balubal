@@ -111,8 +111,8 @@ export function PrioritySlaReference({
                             or slow issues and general faults;{' '}
                             <strong>Low</strong> for routine E-mail/Microsoft
                             365 requests, standard software installs, and minor
-                            inquiries. ICT Admins can adjust priority or set{' '}
-                            <strong>Urgent</strong> upon review.
+                            inquiries. The ICT Administrator can adjust priority
+                            or set <strong>Urgent</strong> upon review.
                         </p>
                     )}
                 </div>

@@ -95,7 +95,7 @@ test('the administrator login form rejects faculty credentials', function () {
 
     $this->assertGuest();
     $response->assertSessionHasErrors([
-        'email' => 'This sign-in form is for ICT administrators only. Faculty & Non-Teaching should use the Faculty & Non-Teaching sign-in page.',
+        'email' => 'This sign-in form is for the ICT Administrator only. Faculty & Non-Teaching should use the Faculty & Non-Teaching sign-in page.',
     ]);
 });
 
@@ -110,7 +110,7 @@ test('the faculty login form rejects administrator credentials', function () {
 
     $this->assertGuest();
     $response->assertSessionHasErrors([
-        'email' => 'This sign-in form is for faculty and non-teaching personnel only. Administrators should use the Administrator sign-in page.',
+        'email' => 'This sign-in form is for faculty and non-teaching personnel only. The ICT Administrator should use the ICT Administrator sign-in page.',
     ]);
 });
 
@@ -161,7 +161,7 @@ test('pending users can not authenticate', function () {
 
     $this->assertGuest();
     $response->assertSessionHasErrors([
-        'email' => 'Your account is pending ICT Admin approval. You will be able to log in once approved.',
+        'email' => 'Your account is pending ICT Administrator approval. You will be able to log in once approved.',
     ]);
 });
 

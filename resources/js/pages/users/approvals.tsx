@@ -35,6 +35,7 @@ type PendingUser = {
     email: string;
     department: string | null;
     role: { role_name: string } | null;
+    employment_type?: string | null;
     created_at: string;
     is_student: boolean;
     has_cor: boolean;
@@ -49,8 +50,19 @@ type Props = {
 const roleLabels: Record<string, string> = {
     faculty: 'Faculty',
     student: 'Student',
-    ict_admin: 'ICT Admin',
+    ict_admin: 'ICT Administrator',
 };
+
+function displayRole(user: PendingUser) {
+    if (
+        user.role?.role_name === 'faculty' &&
+        user.employment_type === 'non_teaching'
+    ) {
+        return 'Non-Teaching';
+    }
+
+    return roleLabels[user.role?.role_name ?? ''] ?? 'Member';
+}
 
 export default function UserApprovals({ pendingUsers }: Props) {
     const getInitials = useInitials();
@@ -321,11 +333,7 @@ export default function UserApprovals({ pendingUsers }: Props) {
 
                                                 <td className="px-5 py-4">
                                                     <span className="rounded-full border border-ustp-navy/10 bg-ustp-navy/5 px-2.5 py-0.5 text-[10px] font-semibold text-ustp-navy">
-                                                        {roleLabels[
-                                                            user.role
-                                                                ?.role_name ??
-                                                                ''
-                                                        ] ?? 'Member'}
+                                                        {displayRole(user)}
                                                     </span>
                                                 </td>
 

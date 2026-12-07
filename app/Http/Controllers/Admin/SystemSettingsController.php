@@ -26,7 +26,7 @@ class SystemSettingsController extends Controller
         abort_unless(
             Auth::user()?->isAdministrator(),
             403,
-            'Only ICT Administrators can manage system settings.',
+            'Only the ICT Administrator can manage system settings.',
         );
     }
 

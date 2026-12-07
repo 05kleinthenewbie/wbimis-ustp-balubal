@@ -624,9 +624,9 @@ export default function IncidentsCreate({ inventoryItems }: Props) {
 
                         {/* Notice */}
                         <div className="rounded-xl border border-ustp-gold/20 bg-ustp-gold/4 p-3 text-xs leading-5 text-slate-500">
-                            After review, ICT admin may assign liability to
-                            involved parties. You'll be notified of any
-                            resulting action.
+                            After review, the ICT Administrator may assign
+                            liability to involved parties. You'll be notified of
+                            any resulting action.
                         </div>
 
                         {/* Submit */}

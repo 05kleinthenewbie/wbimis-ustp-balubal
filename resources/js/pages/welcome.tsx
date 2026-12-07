@@ -85,7 +85,7 @@ const roles = [
         icon: Wifi,
         role: 'Students',
         description:
-            'Register with your program and year level, upload your Certificate of Registration, and wait for ICT Admin approval. Then submit E-mail and Microsoft 365 requests and review any assigned liabilities.',
+            'Register with your program and year level, upload your Certificate of Registration, and wait for ICT Administrator approval. Then submit E-mail and Microsoft 365 requests and review any assigned liabilities.',
         features: [
             'E-mail & Microsoft 365 Requests',
             'Track Requests',
@@ -98,7 +98,7 @@ const roles = [
     },
     {
         icon: Shield,
-        role: 'ICT Administrators',
+        role: 'ICT Administrator',
         description:
             'Oversee all ICT operations including reviewing requests, dispatching job orders, managing inventory, and recording laboratory incidents and liabilities.',
         features: [
@@ -113,7 +113,7 @@ const roles = [
         href: adminLogin().url,
         registerHref: null,
         registrationNote:
-            'Administrator accounts are managed by the ICT office.',
+            'Managed as the designated campus ICT Administrator account.',
     },
 ];
 
@@ -584,7 +584,7 @@ export default function Welcome() {
                                             {
                                                 icon: Users,
                                                 title: 'Role-based access',
-                                                text: 'Faculty, non-teaching personnel, students, and administrators see only the tools they need.',
+                                                text: 'Faculty, non-teaching personnel, students, and the ICT Administrator see only the tools they need.',
                                             },
                                         ].map((pillar) => {
                                             return (
@@ -622,7 +622,7 @@ export default function Welcome() {
                                                 text: 'File E-mail and Microsoft 365 requests and monitor assigned liabilities.',
                                             },
                                             {
-                                                role: 'ICT Administrators',
+                                                role: 'ICT Administrator',
                                                 text: 'Approve requests, dispatch job orders, manage inventory, and record laboratory incidents.',
                                             },
                                         ].map((item) => (

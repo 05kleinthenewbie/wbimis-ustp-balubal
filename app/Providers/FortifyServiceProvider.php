@@ -76,7 +76,7 @@ class FortifyServiceProvider extends ServiceProvider
 
             if ($user->status === 'pending') {
                 throw ValidationException::withMessages([
-                    Fortify::username() => 'Your account is pending ICT Admin approval. You will be able to log in once approved.',
+                    Fortify::username() => 'Your account is pending ICT Administrator approval. You will be able to log in once approved.',
                 ]);
             }
 
@@ -97,7 +97,7 @@ class FortifyServiceProvider extends ServiceProvider
 
             if ($portal === 'admin' && $role !== 'ict_admin') {
                 throw ValidationException::withMessages([
-                    Fortify::username() => 'This sign-in form is for ICT administrators only. '.$this->matchingSignInPage($role),
+                    Fortify::username() => 'This sign-in form is for the ICT Administrator only. '.$this->matchingSignInPage($role),
                 ]);
             }
 
@@ -117,7 +117,7 @@ class FortifyServiceProvider extends ServiceProvider
     private function matchingSignInPage(?string $role): string
     {
         return match ($role) {
-            'ict_admin' => 'Administrators should use the Administrator sign-in page.',
+            'ict_admin' => 'The ICT Administrator should use the ICT Administrator sign-in page.',
             'faculty' => 'Faculty & Non-Teaching should use the Faculty & Non-Teaching sign-in page.',
             'student' => 'Students should use the Student sign-in page.',
             default => 'Use the sign-in page that matches your account role.',

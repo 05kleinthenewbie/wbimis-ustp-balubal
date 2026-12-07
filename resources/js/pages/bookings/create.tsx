@@ -439,14 +439,15 @@ export default function BookingsCreate({
                                                         pending
                                                     </span>{' '}
                                                     until reviewed and approved
-                                                    by an ICT administrator.
+                                                    by the ICT Administrator.
                                                 </li>
                                                 <li>
                                                     You may cancel a pending or
                                                     approved booking at any time
                                                     from its booking detail
                                                     page, which automatically
-                                                    notifies ICT administrators.
+                                                    notifies the ICT
+                                                    Administrator.
                                                 </li>
                                             </ul>
                                         </div>

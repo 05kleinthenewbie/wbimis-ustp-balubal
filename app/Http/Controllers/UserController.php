@@ -27,7 +27,7 @@ class UserController extends Controller
     private function ensureAdmin(): void
     {
         if (Auth::user()->role->role_name !== 'ict_admin') {
-            abort(403, 'Only ICT Admins can manage user accounts.');
+            abort(403, 'Only the ICT Administrator can manage user accounts.');
         }
     }
 
@@ -147,6 +147,7 @@ class UserController extends Controller
                 'email' => $user->email,
                 'department' => $user->department,
                 'role' => $user->role?->only(['role_name']),
+                'employment_type' => $user->employment_type,
                 'created_at' => $user->created_at?->toIso8601String(),
                 'is_student' => $user->isStudent(),
                 'has_cor' => filled($user->studentVerification?->cor_file_path),

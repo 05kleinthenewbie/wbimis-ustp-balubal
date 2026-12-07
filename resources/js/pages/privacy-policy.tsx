@@ -17,7 +17,8 @@ export default function PrivacyPolicy() {
                         Submitted content: service requests and facility booking
                         requests you create, plus job orders, laboratory
                         incident reports, inventory records, and reports
-                        recorded by ICT staff and administrators.
+                        recorded by the ICT Administrator and authorized ICT
+                        staff.
                     </li>
                     <li>
                         Operational data: timestamps, approval actions, and
@@ -37,8 +38,8 @@ export default function PrivacyPolicy() {
                     <li>
                         Process and track service requests, facility bookings,
                         and incident reports, along with job orders, inventory,
-                        reports, and account approvals managed by ICT
-                        Administrators.
+                        reports, and account approvals managed by the ICT
+                        Administrator.
                     </li>
                     <li>
                         Send transactional emails such as verification codes,
@@ -67,7 +68,7 @@ export default function PrivacyPolicy() {
             <LegalSection title="4. Who Can See Your Information">
                 <p>
                     Access follows your role in the university's approval
-                    workflow. ICT Administrators and authorized ICT staff can
+                    workflow. The ICT Administrator and authorized ICT staff can
                     view submissions relevant to their duties. Aggregated,
                     non-identifying data may appear in reports. We do not sell
                     or rent your personal information to third parties.
@@ -102,7 +103,7 @@ export default function PrivacyPolicy() {
                     information we hold about you, and you may raise concerns
                     about how your data is used by contacting the ICT Office,
                     USTP Balubal Campus. Account status changes (such as
-                    deactivation) are performed by ICT Administrators and are
+                    deactivation) are performed by the ICT Administrator and are
                     recorded in the audit log.
                 </p>
             </LegalSection>

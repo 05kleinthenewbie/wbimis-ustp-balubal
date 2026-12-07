@@ -23,7 +23,7 @@ class ReportController extends Controller
     private function ensureAdmin(): void
     {
         if (Auth::user()->role->role_name !== 'ict_admin') {
-            abort(403, 'Only ICT Admins can view reports.');
+            abort(403, 'Only the ICT Administrator can view reports.');
         }
     }
 

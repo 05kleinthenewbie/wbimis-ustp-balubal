@@ -29,7 +29,7 @@ class IncidentReportController extends Controller
         abort_unless(
             Auth::user()->isAdministrator(),
             403,
-            'Only ICT Administrators can access laboratory incident reports.',
+            'Only the ICT Administrator can access laboratory incident reports.',
         );
     }
 

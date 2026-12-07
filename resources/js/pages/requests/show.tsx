@@ -697,7 +697,7 @@ export default function RequestsShow({
                                 {request.priority_level ?? 'Not set yet'}
                             </p>
                             <p className="mt-0.5 text-xs text-slate-400">
-                                Assigned by ICT Admin
+                                Assigned by ICT Administrator
                             </p>
                         </div>
                     </div>

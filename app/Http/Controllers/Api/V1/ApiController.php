@@ -36,6 +36,6 @@ abstract class ApiController extends Controller
      */
     protected function ensureAdmin(): void
     {
-        abort_unless($this->isAdmin(), 403, 'Only ICT Admins can access this resource.');
+        abort_unless($this->isAdmin(), 403, 'Only the ICT Administrator can access this resource.');
     }
 }

@@ -19,10 +19,10 @@ class RegisterResponse implements RegisterResponseContract
             $request->session()->regenerateToken();
 
             return $request->wantsJson()
-                ? new JsonResponse(['message' => 'Registration successful. Your account is pending ICT Admin approval.'], 201)
+                ? new JsonResponse(['message' => 'Registration successful. Your account is pending ICT Administrator approval.'], 201)
                 : redirect()->route('login')->with(
                     'status',
-                    'Registration successful! Your account is pending ICT Admin approval. You will be able to log in once approved.'
+                    'Registration successful! Your account is pending ICT Administrator approval. You will be able to log in once approved.'
                 );
         }
 

@@ -28,6 +28,7 @@ type UserRow = {
     department: string | null;
     status: string;
     role: { role_name: string } | null;
+    employment_type?: string | null;
     created_at: string;
 };
 
@@ -43,8 +44,30 @@ type Props = {
 const roleLabels: Record<string, string> = {
     faculty: 'Faculty',
     student: 'Student',
-    ict_admin: 'ICT Admin',
+    ict_admin: 'ICT Administrator',
 };
+
+const roleFilterOptions = [
+    { value: 'all', label: 'All' },
+    { value: 'faculty', label: 'Faculty' },
+    { value: 'non_teaching', label: 'Non-Teaching' },
+    { value: 'student', label: 'Student' },
+] as const;
+
+function isNonTeaching(user: UserRow) {
+    return (
+        user.role?.role_name === 'faculty' &&
+        user.employment_type === 'non_teaching'
+    );
+}
+
+function displayRole(user: UserRow) {
+    if (isNonTeaching(user)) {
+        return 'Non-Teaching';
+    }
+
+    return roleLabels[user.role?.role_name ?? ''] ?? '—';
+}
 
 export default function UsersIndex({
     pendingCount,
@@ -69,7 +92,15 @@ export default function UsersIndex({
             return user.role?.role_name === 'student';
         }
 
-        return user.role?.role_name === 'faculty';
+        if (roleFilter === 'non_teaching') {
+            return isNonTeaching(user);
+        }
+
+        if (roleFilter === 'faculty') {
+            return user.role?.role_name === 'faculty' && !isNonTeaching(user);
+        }
+
+        return false;
     }
 
     async function deactivateUser(id: number) {
@@ -109,7 +140,7 @@ export default function UsersIndex({
             user.name.toLowerCase().includes(q) ||
             user.email.toLowerCase().includes(q) ||
             user.department?.toLowerCase().includes(q) ||
-            roleLabels[user.role?.role_name ?? '']?.toLowerCase().includes(q)
+            displayRole(user).toLowerCase().includes(q)
         );
     });
 
@@ -166,21 +197,22 @@ export default function UsersIndex({
                         className="flex flex-wrap gap-2"
                         aria-label="Filter users by role"
                     >
-                        {['all', 'faculty', 'student'].map((role) => (
+                        {roleFilterOptions.map((option) => (
                             <Button
-                                key={role}
+                                key={option.value}
                                 variant={
-                                    roleFilter === role ? 'default' : 'outline'
+                                    roleFilter === option.value
+                                        ? 'default'
+                                        : 'outline'
                                 }
-                                aria-pressed={roleFilter === role}
+                                aria-pressed={roleFilter === option.value}
                                 onClick={() => {
-                                    setRoleFilter(role);
+                                    setRoleFilter(option.value);
                                     setActivePage(1);
                                     setDeactivatedPage(1);
                                 }}
-                                className="capitalize"
                             >
-                                {role}
+                                {option.label}
                             </Button>
                         ))}
                     </div>
@@ -288,11 +320,7 @@ export default function UsersIndex({
                                                         {user.email}
                                                     </td>
                                                     <td className="px-5 py-4 text-xs text-slate-400">
-                                                        {roleLabels[
-                                                            user.role
-                                                                ?.role_name ??
-                                                                ''
-                                                        ] ?? '—'}
+                                                        {displayRole(user)}
                                                     </td>
                                                     <td className="px-5 py-4 text-xs text-slate-400">
                                                         {user.department ?? '—'}
@@ -463,11 +491,7 @@ export default function UsersIndex({
                                                         {user.email}
                                                     </td>
                                                     <td className="px-5 py-4 text-xs text-slate-400">
-                                                        {roleLabels[
-                                                            user.role
-                                                                ?.role_name ??
-                                                                ''
-                                                        ] ?? '—'}
+                                                        {displayRole(user)}
                                                     </td>
                                                     <td className="px-5 py-4 text-xs text-slate-400">
                                                         {user.department ?? '—'}

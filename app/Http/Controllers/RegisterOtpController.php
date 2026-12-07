@@ -83,7 +83,7 @@ class RegisterOtpController extends Controller
 
         return redirect()->route('student.login')->with(
             'status',
-            'Registration successful. Your COR is awaiting ICT Admin approval.',
+            'Registration successful. Your COR is awaiting ICT Administrator approval.',
         );
     }
 

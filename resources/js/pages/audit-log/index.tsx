@@ -469,7 +469,7 @@ export default function AuditLogIndex({
             bg: 'bg-amber-50',
         },
         {
-            label: 'Active Admins',
+            label: 'Active Accounts (30d)',
             value: stats.active_admins,
             icon: Users,
             color: 'text-emerald-600',

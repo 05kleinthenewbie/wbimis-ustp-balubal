@@ -34,7 +34,10 @@ class JobOrderController extends Controller
         $base = JobOrder::query();
 
         if (! $isAdmin) {
-            $base->where('assigned_to', $user->id);
+            $base->where(function ($q) use ($user) {
+                $q->where('assigned_to', $user->id)
+                    ->orWhereHas('serviceRequest', fn ($sr) => $sr->where('user_id', $user->id));
+            });
         }
 
         $statusCounts = (clone $base)
@@ -89,6 +92,7 @@ class JobOrderController extends Controller
             'jobOrders' => $query->paginate(25)->withQueryString(),
             'filters' => $request->only(['search', 'status', 'sort']),
             'stats' => $stats,
+            'isAdmin' => $isAdmin,
         ]);
     }
 
@@ -224,7 +228,7 @@ class JobOrderController extends Controller
      */
     public function print(string $id)
     {
-        abort_unless(Auth::user()->role->role_name === 'ict_admin', 403, 'Only ICT Admins can print the job order form.');
+        abort_unless(Auth::user()->role->role_name === 'ict_admin', 403, 'Only the ICT Administrator can print the job order form.');
 
         $jobOrder = JobOrder::with([
             'serviceRequest.user',
@@ -266,7 +270,7 @@ class JobOrderController extends Controller
         $user = Auth::user();
 
         if ($user->role->role_name !== 'ict_admin') {
-            abort(403, 'Only ICT Admins can manage job orders.');
+            abort(403, 'Only the ICT Administrator can manage job orders.');
         }
 
         $validated = $request->validate([
@@ -480,7 +484,7 @@ class JobOrderController extends Controller
         $user = Auth::user();
 
         if ($user->role->role_name !== 'ict_admin') {
-            abort(403, 'Only ICT Admins can add technician responses.');
+            abort(403, 'Only the ICT Administrator can add technician responses.');
         }
 
         $validated = $request->validate([

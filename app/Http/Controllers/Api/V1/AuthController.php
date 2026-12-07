@@ -38,7 +38,7 @@ class AuthController extends ApiController
         }
 
         if (! $user->isStudent() && $user->status === 'pending') {
-            abort(403, 'Your account is pending ICT Admin approval. You will be able to log in once approved.');
+            abort(403, 'Your account is pending ICT Administrator approval. You will be able to log in once approved.');
         }
 
         if ($user->status === 'inactive') {
@@ -50,7 +50,7 @@ class AuthController extends ApiController
         }
 
         if (! $user->isStudent() && ! $user->is_approved && ! $user->isAdministrator()) {
-            abort(403, 'Your account is pending administrator approval. You will be able to log in once approved.');
+            abort(403, 'Your account is pending ICT Administrator approval. You will be able to log in once approved.');
         }
 
         $token = auth('api')->login($user);

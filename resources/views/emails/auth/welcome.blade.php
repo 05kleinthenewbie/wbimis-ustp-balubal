@@ -25,7 +25,7 @@
         </ol>
     @else
         <p style="margin: 0 0 20px;">
-            Your account is currently <strong style="color: #1a1851;">pending approval</strong>. The ICT admin team will review your registration shortly.
+            Your account is currently <strong style="color: #1a1851;">pending approval</strong>. The ICT Administrator will review your registration shortly.
         </p>
 
         <p style="margin: 0 0 10px; font-weight: 700; color: #1a1851;">

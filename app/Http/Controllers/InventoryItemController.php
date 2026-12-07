@@ -23,7 +23,7 @@ class InventoryItemController extends Controller
     private function ensureAdmin(): void
     {
         if (Auth::user()->role->role_name !== 'ict_admin') {
-            abort(403, 'Only ICT Admins can manage inventory.');
+            abort(403, 'Only the ICT Administrator can manage inventory.');
         }
     }
 

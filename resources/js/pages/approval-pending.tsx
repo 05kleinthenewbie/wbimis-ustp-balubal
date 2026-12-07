@@ -21,7 +21,7 @@ export default function ApprovalPending() {
                     </div>
 
                     <h1 className="text-lg font-semibold">
-                        Your account is pending administrator approval.
+                        Your account is pending ICT Administrator approval.
                     </h1>
 
                     <p className="mt-3 text-sm leading-6 text-slate-500">
@@ -29,9 +29,10 @@ export default function ApprovalPending() {
                         <span className="font-medium text-slate-700">
                             {user.email}
                         </span>{' '}
-                        has been verified. An ICT administrator will review your
-                        account shortly. Once it is approved, you can access the
-                        application with your same email and password.
+                        has been verified. The ICT Administrator will review
+                        your account shortly. Once it is approved, you can
+                        access the application with your same email and
+                        password.
                     </p>
 
                     <p className="mt-4 rounded-lg bg-slate-50 px-4 py-3 text-xs text-slate-500">

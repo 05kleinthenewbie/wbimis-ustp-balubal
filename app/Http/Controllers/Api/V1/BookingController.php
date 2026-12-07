@@ -120,7 +120,7 @@ class BookingController extends ApiController
             $isCancellable = in_array($booking->booking_status, ['pending', 'approved'], true);
 
             if (! $isOwner || ! $isCancellation || ! $isCancellable) {
-                abort(403, 'Only ICT Admins can approve or reject bookings.');
+                abort(403, 'Only the ICT Administrator can approve or reject bookings.');
             }
         }
 

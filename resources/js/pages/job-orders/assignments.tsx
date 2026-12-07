@@ -883,8 +883,8 @@ export default function JobOrderAssignments({
 
                             {technicians.length === 0 && (
                                 <p className="text-xs text-slate-400">
-                                    No technicians available. Promote a user to
-                                    ICT Admin first.
+                                    No technicians available. Ensure an ICT
+                                    Administrator account is available first.
                                 </p>
                             )}
 

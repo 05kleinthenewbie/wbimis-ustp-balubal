@@ -273,7 +273,7 @@ class ServiceRequestController extends Controller
         $user = Auth::user();
 
         if ($user->role->role_name !== 'ict_admin') {
-            abort(403, 'Only ICT Admins can review service requests.');
+            abort(403, 'Only the ICT Administrator can review service requests.');
         }
 
         $validated = $request->validate([

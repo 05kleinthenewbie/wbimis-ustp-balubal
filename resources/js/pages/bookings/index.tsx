@@ -126,9 +126,9 @@ export default function BookingsIndex({
                             advance reservation. Facilities operate Monday to
                             Saturday (closed on Sundays), conflicting time slots
                             are blocked automatically, and bookings require ICT
-                            administrator approval. Pending or approved bookings
-                            can be cancelled anytime from their booking detail
-                            page.
+                            ICT Administrator approval. Pending or approved
+                            bookings can be cancelled anytime from their booking
+                            detail page.
                         </p>
                     </div>
 

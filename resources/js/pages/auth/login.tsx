@@ -210,7 +210,7 @@ export default function Login({
 
 Login.layout = {
     wide: false,
-    title: 'Administrator Sign In',
+    title: 'ICT Administrator Sign In',
     icon: Shield,
     iconClassName:
         'bg-orange-100 text-orange-600 dark:bg-orange-950/60 dark:text-orange-400',

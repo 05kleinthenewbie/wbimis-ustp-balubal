@@ -61,3 +61,40 @@ test('non-admins cannot manage user accounts', function () {
         ->put(route('users.update', $target->id), ['status' => 'inactive'])
         ->assertForbidden();
 });
+
+test('the user management page exposes non-teaching faculty', function () {
+    $admin = mgmtUser('ict_admin');
+    $facultyRole = Role::firstOrCreate(['role_name' => 'faculty']);
+    $nonTeaching = User::factory()->create([
+        'role_id' => $facultyRole->id,
+        'status' => 'active',
+        'employment_type' => 'non_teaching',
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('users.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('users/index')
+            ->has('activeUsers', 1)
+            ->where('activeUsers.0.id', $nonTeaching->id)
+            ->where('activeUsers.0.employment_type', 'non_teaching'));
+});
+
+test('pending approvals expose non-teaching employment type', function () {
+    $admin = mgmtUser('ict_admin');
+    $facultyRole = Role::firstOrCreate(['role_name' => 'faculty']);
+    $nonTeaching = User::factory()->pendingApproval()->create([
+        'role_id' => $facultyRole->id,
+        'employment_type' => 'non_teaching',
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('users.approvals'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('users/approvals')
+            ->has('pendingUsers', 1)
+            ->where('pendingUsers.0.id', $nonTeaching->id)
+            ->where('pendingUsers.0.employment_type', 'non_teaching'));
+});

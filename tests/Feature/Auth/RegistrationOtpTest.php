@@ -91,7 +91,7 @@ test('a student registers with their COR and awaits administrator approval', fun
         ->assertRedirect(route('student.login'))
         ->assertSessionHas(
             'status',
-            'Registration successful. Your COR is awaiting ICT Admin approval.',
+            'Registration successful. Your COR is awaiting ICT Administrator approval.',
         );
 
     $this->get(route('student.login'))

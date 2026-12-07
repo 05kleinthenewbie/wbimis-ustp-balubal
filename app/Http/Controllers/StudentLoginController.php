@@ -61,7 +61,7 @@ class StudentLoginController extends Controller
             $statusMessage = match (true) {
                 $user->approval_status === 'rejected' => 'Your registration requires updated documents or information. Review the administrator feedback below and resubmit.',
                 $user->email_verified_at === null => 'Please verify your email address and review your verification documents below.',
-                default => 'Your account is awaiting ICT Admin approval. You can check your verification status or update your documents below.',
+                default => 'Your account is awaiting ICT Administrator approval. You can check your verification status or update your documents below.',
             };
 
             return redirect()

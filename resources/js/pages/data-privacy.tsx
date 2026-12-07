@@ -108,8 +108,8 @@ export default function DataPrivacy() {
                 <ul className="list-disc space-y-1.5 pl-6">
                     <li>
                         <strong>Access Control:</strong> Strict role-based
-                        access control (RBAC) ensuring that only authorized ICT
-                        Administrators access personal records.
+                        access control (RBAC) ensuring that only the ICT
+                        Administrator accesses personal records.
                     </li>
                     <li>
                         <strong>Cryptographic Security:</strong> Passwords are

@@ -113,7 +113,7 @@ export default function AcceptableUse() {
                         Any physical damage, equipment defect, software
                         malfunction, theft, or safety hazard observed in
                         computer laboratories must be promptly reported to the
-                        campus ICT Office so an ICT Administrator can document
+                        campus ICT Office so the ICT Administrator can document
                         it in the Laboratory Incident Reports module.
                     </li>
                     <li>

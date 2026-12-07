@@ -127,3 +127,39 @@ test('faculty and students cannot view request approvals, assignments, or progre
     $this->actingAs($faculty)->get('/job-orders/progress')->assertForbidden();
     $this->actingAs($student)->get('/job-orders/progress')->assertForbidden();
 });
+
+test('faculty and non-teaching requesters see their own job orders on the job orders index', function (string $roleName) {
+    $requester = servicePagesUser($roleName);
+    $otherRequester = servicePagesUser($roleName);
+
+    $myRequest = ServiceRequest::create([
+        'user_id' => $requester->id,
+        'problem_description' => 'Projector calibration',
+        'request_status' => 'completed',
+    ]);
+    $otherRequest = ServiceRequest::create([
+        'user_id' => $otherRequester->id,
+        'problem_description' => 'Other user issue',
+        'request_status' => 'completed',
+    ]);
+
+    $myJobOrder = JobOrder::create([
+        'request_id' => $myRequest->id,
+        'status' => 'completed',
+    ]);
+    JobOrder::create([
+        'request_id' => $otherRequest->id,
+        'status' => 'completed',
+    ]);
+
+    $this->actingAs($requester)
+        ->get('/job-orders')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('job-orders/index')
+            ->where('isAdmin', false)
+            ->where('stats.total', 1)
+            ->where('stats.completed', 1)
+            ->has('jobOrders.data', 1)
+            ->where('jobOrders.data.0.id', $myJobOrder->id));
+})->with(['faculty', 'non_teaching']);

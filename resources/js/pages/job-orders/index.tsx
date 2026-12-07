@@ -65,6 +65,7 @@ type Props = {
     jobOrders: PaginatedJobOrders;
     filters: Filters;
     stats: Stats;
+    isAdmin?: boolean;
 };
 
 const statusConfig: Record<
@@ -93,10 +94,47 @@ const statusConfig: Record<
     },
 };
 
-function nextStepFor(jobOrder: JobOrderItem): {
+function nextStepFor(
+    jobOrder: JobOrderItem,
+    isAdmin: boolean,
+): {
     label: string;
     className: string;
 } | null {
+    if (!isAdmin) {
+        if (jobOrder.status === 'open') {
+            return {
+                label: jobOrder.technician
+                    ? 'Awaiting technician'
+                    : 'Pending assignment',
+                className: 'border-slate-200 bg-slate-50 text-slate-500',
+            };
+        }
+
+        if (jobOrder.status === 'in_progress') {
+            return {
+                label: 'Technician working',
+                className: 'border-sky-200 bg-sky-50 text-sky-700',
+            };
+        }
+
+        if (jobOrder.status === 'completed') {
+            return {
+                label: 'Verify & rate',
+                className: 'border-amber-200 bg-amber-50 text-amber-700',
+            };
+        }
+
+        if (jobOrder.status === 'closed') {
+            return {
+                label: 'Done',
+                className: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+            };
+        }
+
+        return null;
+    }
+
     if (jobOrder.status === 'open') {
         return jobOrder.technician
             ? {
@@ -159,7 +197,12 @@ function formatDate(value: string | null): string {
     });
 }
 
-export default function JobOrdersIndex({ jobOrders, filters, stats }: Props) {
+export default function JobOrdersIndex({
+    jobOrders,
+    filters,
+    stats,
+    isAdmin = true,
+}: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
     const [statusFilter, setStatusFilter] = useState(filters.status ?? 'all');
     const isInitialRender = useRef(true);
@@ -215,8 +258,12 @@ export default function JobOrdersIndex({ jobOrders, filters, stats }: Props) {
             <div className="min-h-full flex-1 bg-slate-50 text-slate-800">
                 <div className="relative flex flex-1 flex-col gap-5 overflow-hidden p-4 md:p-6 lg:p-8">
                     <PageHeader
-                        title="Job Orders"
-                        description="Assign technicians, monitor active work, and verify completed service."
+                        title={isAdmin ? 'Job Orders' : 'My Job Orders'}
+                        description={
+                            isAdmin
+                                ? 'Assign technicians, monitor active work, and verify completed service.'
+                                : 'Track ICT job orders for your requests and verify or rate completed service.'
+                        }
                         icon={ClipboardList}
                     />
 
@@ -308,7 +355,9 @@ export default function JobOrdersIndex({ jobOrders, filters, stats }: Props) {
                             <p className="mt-1.5 max-w-sm text-xs leading-5 text-slate-400">
                                 {hasActiveFilter
                                     ? 'Try adjusting your search or filter criteria.'
-                                    : 'Approve a pending service request and its job order will appear here automatically.'}
+                                    : isAdmin
+                                      ? 'Approve a pending service request and its job order will appear here automatically.'
+                                      : 'Once the ICT Administrator approves your service request, its job order will appear here.'}
                             </p>
                         </div>
                     ) : (
@@ -346,8 +395,10 @@ export default function JobOrdersIndex({ jobOrders, filters, stats }: Props) {
                                                     jobOrder.priority_level ??
                                                         'medium'
                                                 ] ?? priorityConfig.medium;
-                                            const nextStep =
-                                                nextStepFor(jobOrder);
+                                            const nextStep = nextStepFor(
+                                                jobOrder,
+                                                isAdmin,
+                                            );
 
                                             return (
                                                 <tr
