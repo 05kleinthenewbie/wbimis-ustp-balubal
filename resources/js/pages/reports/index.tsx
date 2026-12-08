@@ -1,14 +1,11 @@
 import { Head } from '@inertiajs/react';
 import {
+    AlertTriangle,
     BarChart3,
     Box,
     Building2,
-    CheckCircle2,
-    ClipboardList,
     Download,
-    FileText,
     History,
-    Star,
     UserRound,
 } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
@@ -35,25 +32,17 @@ type FacilityUtilizationRow = {
 type MonthlyActivityRow = {
     month: string;
     bookings: number;
-    service_requests: number;
-    job_orders: number;
+    incidents: number;
 };
 
 type Props = {
     overview: {
         facility_bookings: number;
-        service_requests: number;
-        job_orders: number;
-        completed_job_orders: number;
+        inventory_items: number;
+        incident_reports: number;
+        audit_actions: number;
     };
     monthlyActivity: MonthlyActivityRow[];
-    requestStats: { total: number; by_status: StatusCounts };
-    jobOrderStats: {
-        total: number;
-        by_status: StatusCounts;
-        average_rating: number;
-        rated_count: number;
-    };
     inventoryStats: {
         total: number;
         by_condition: StatusCounts;
@@ -92,22 +81,13 @@ const facilityTypeLabel: Record<string, string> = {
 
 const monthlySeries = [
     { key: 'bookings', label: 'Bookings', color: 'bg-[#2f6fd0]' },
-    {
-        key: 'service_requests',
-        label: 'Service Requests',
-        color: 'bg-[#55a85a]',
-    },
-    { key: 'job_orders', label: 'Job Orders', color: 'bg-[#c8663a]' },
+    { key: 'incidents', label: 'Incidents', color: 'bg-[#c8663a]' },
 ] as const;
 
 function MonthlyActivityChart({ data }: { data: MonthlyActivityRow[] }) {
     const peak = Math.max(
         1,
-        ...data.flatMap((row) => [
-            row.bookings,
-            row.service_requests,
-            row.job_orders,
-        ]),
+        ...data.flatMap((row) => [row.bookings, row.incidents]),
     );
     const ceiling = Math.max(10, Math.ceil(peak / 10) * 10);
     const ticks = [1, 0.75, 0.5, 0.25, 0].map((ratio) =>
@@ -201,15 +181,19 @@ const overviewCards = [
         icon: Building2,
     },
     {
-        key: 'service_requests',
-        label: 'Service Requests',
-        icon: FileText,
+        key: 'inventory_items',
+        label: 'Inventory Items',
+        icon: Box,
     },
-    { key: 'job_orders', label: 'Job Orders', icon: ClipboardList },
     {
-        key: 'completed_job_orders',
-        label: 'Completed Job Orders',
-        icon: CheckCircle2,
+        key: 'incident_reports',
+        label: 'Incident Reports',
+        icon: AlertTriangle,
+    },
+    {
+        key: 'audit_actions',
+        label: 'Audit Actions',
+        icon: History,
     },
 ] as const;
 
@@ -240,8 +224,6 @@ function BreakdownList({ data }: { data: StatusCounts }) {
 export default function ReportsIndex({
     overview,
     monthlyActivity,
-    requestStats,
-    jobOrderStats,
     inventoryStats,
     bookingStats,
     facilityUtilization,
@@ -257,7 +239,7 @@ export default function ReportsIndex({
                 <div className="relative flex flex-1 flex-col gap-6 overflow-hidden p-4 md:p-6 lg:p-8">
                     <PageHeader
                         title="Reports"
-                        description="Monitor ICT operations across requests, job orders, inventory, bookings, and incidents."
+                        description="Monitor ICT operations across inventory, facility bookings, incidents, and audit activity."
                         icon={BarChart3}
                         actions={
                             <a
@@ -415,54 +397,6 @@ export default function ReportsIndex({
 
                     {/* Breakdown grid */}
                     <div className="relative grid gap-4 md:grid-cols-2">
-                        {/* Service Requests by Status */}
-                        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                            <p className="mb-3 text-sm font-medium text-slate-600">
-                                Service Requests by Status
-                            </p>
-                            <BreakdownList data={requestStats.by_status} />
-                        </div>
-
-                        {/* Job Orders by Status */}
-                        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                            <p className="mb-3 text-sm font-medium text-slate-600">
-                                Job Orders by Status
-                            </p>
-                            <BreakdownList data={jobOrderStats.by_status} />
-                        </div>
-
-                        {/* Job Order Satisfaction */}
-                        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                            <div className="mb-3 flex items-center justify-between">
-                                <p className="text-sm font-medium text-slate-600">
-                                    Job Order Satisfaction
-                                </p>
-                                <div className="flex size-8 items-center justify-center rounded-lg bg-ustp-gold/10 text-ustp-gold">
-                                    <Star className="size-4" />
-                                </div>
-                            </div>
-                            {jobOrderStats.rated_count > 0 ? (
-                                <>
-                                    <p className="text-2xl font-semibold text-slate-800">
-                                        {jobOrderStats.average_rating}
-                                        <span className="text-sm font-normal text-slate-400">
-                                            {' '}
-                                            / 5.0
-                                        </span>
-                                    </p>
-                                    <p className="mt-1 text-xs text-slate-500">
-                                        Based on {jobOrderStats.rated_count}{' '}
-                                        rated job order
-                                        {jobOrderStats.rated_count !== 1 && 's'}
-                                    </p>
-                                </>
-                            ) : (
-                                <p className="text-sm text-slate-500">
-                                    No ratings submitted yet.
-                                </p>
-                            )}
-                        </div>
-
                         {/* Inventory by Condition */}
                         <div className="rounded-2xl border border-slate-200 bg-white p-5">
                             <div className="mb-3 flex items-center justify-between">

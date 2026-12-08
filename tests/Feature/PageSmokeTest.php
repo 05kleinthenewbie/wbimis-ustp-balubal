@@ -4,9 +4,7 @@ use App\Models\Booking;
 use App\Models\Facility;
 use App\Models\IncidentReport;
 use App\Models\InventoryItem;
-use App\Models\JobOrder;
 use App\Models\Role;
-use App\Models\ServiceRequest;
 use App\Models\User;
 
 function smokeUser(string $roleName): User
@@ -25,12 +23,6 @@ test('admin pages render without server errors', function (string $uri) {
     $this->actingAs($admin)->get($uri)->assertSuccessful();
 })->with([
     'dashboard' => '/dashboard',
-    'request approvals' => '/requests/approvals',
-    'requests index' => '/requests',
-    'request create' => '/requests/create',
-    'job orders index' => '/job-orders',
-    'job order assignments' => '/job-orders/assignments',
-    'job order progress' => '/job-orders/progress',
     'inventory index' => '/inventory',
     'inventory create' => '/inventory/create',
     'inventory expirations' => '/inventory/expirations',
@@ -74,19 +66,6 @@ test('admin detail pages render without server errors', function (string $uri) {
     $admin = smokeUser('ict_admin');
     $requester = smokeUser('faculty');
 
-    $serviceRequest = ServiceRequest::create([
-        'user_id' => $requester->id,
-        'problem_description' => 'Smoke test request',
-        'request_status' => 'approved',
-    ]);
-
-    $jobOrder = JobOrder::create([
-        'request_id' => $serviceRequest->id,
-        'assigned_to' => $admin->id,
-        'status' => 'open',
-        'date_assigned' => now(),
-    ]);
-
     $facility = Facility::create([
         'facility_name' => 'Smoke Test Laboratory',
         'facility_type' => 'computer_lab',
@@ -116,8 +95,6 @@ test('admin detail pages render without server errors', function (string $uri) {
     $inventory = InventoryItem::factory()->create();
 
     $url = strtr($uri, [
-        '{request}' => (string) $serviceRequest->id,
-        '{jobOrder}' => (string) $jobOrder->id,
         '{booking}' => (string) $booking->id,
         '{facility}' => (string) $facility->id,
         '{incident}' => (string) $incident->id,
@@ -126,9 +103,6 @@ test('admin detail pages render without server errors', function (string $uri) {
 
     $this->actingAs($admin)->get($url)->assertSuccessful();
 })->with([
-    'request show' => '/requests/{request}',
-    'job order show' => '/job-orders/{jobOrder}',
-    'job order print' => '/job-orders/{jobOrder}/print',
     'booking show' => '/bookings/{booking}',
     'facility edit' => '/facilities/{facility}/edit',
     'incident show' => '/incidents/{incident}',
@@ -143,9 +117,6 @@ test('faculty pages render without server errors', function (string $uri) {
     $this->actingAs($faculty)->get($uri)->assertSuccessful();
 })->with([
     'dashboard' => '/dashboard',
-    'requests index' => '/requests',
-    'request create' => '/requests/create',
-    'job orders index' => '/job-orders',
     'bookings index' => '/bookings',
     'bookings create' => '/bookings/create',
     'notifications' => '/notifications',
@@ -159,9 +130,6 @@ test('student pages render without server errors', function (string $uri) {
     $this->actingAs($student)->get($uri)->assertSuccessful();
 })->with([
     'dashboard' => '/dashboard',
-    'requests index' => '/requests',
-    'request create' => '/requests/create',
-    'job orders index' => '/job-orders',
     'notifications' => '/notifications',
     'settings profile' => '/settings/profile',
     'settings appearance' => '/settings/appearance',

@@ -14,7 +14,7 @@ export default function AcceptableUse() {
                     ICT facilities (including Computer Laboratories,
                     Audio-Visual Rooms, and campus network resources) at USTP
                     Balubal Campus. This policy applies to all registered
-                    students, faculty, administrative staff, technicians, and
+                    students, faculty, administrative staff, ICT personnel, and
                     guest users.
                 </p>
             </LegalSection>
@@ -61,9 +61,8 @@ export default function AcceptableUse() {
                     </li>
                     <li>
                         <strong>Frivolous & False Submissions:</strong>{' '}
-                        Submitting fabricated service requests, fraudulent
-                        facility bookings, bogus defect alerts, or misleading
-                        incident reports.
+                        Submitting fraudulent facility bookings, bogus defect
+                        alerts, or misleading incident reports.
                     </li>
                     <li>
                         <strong>Denial of Service & Abuse:</strong> Automated
@@ -139,8 +138,7 @@ export default function AcceptableUse() {
                         privileges.
                     </li>
                     <li>
-                        Cancellation of pending service requests and facility
-                        reservations.
+                        Cancellation of pending facility reservations.
                     </li>
                     <li>
                         Referral to the USTP Office of Student Affairs (OSA) or

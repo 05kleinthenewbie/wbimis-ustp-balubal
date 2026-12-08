@@ -26,40 +26,28 @@ import { login as studentLogin } from '@/routes/student';
 
 const modules = [
     {
-        icon: FileText,
-        title: 'Service Requests',
-        description:
-            'Submit and track ICT service requests across network, hardware, software, and information system services (including E-mail and Microsoft 365).',
-    },
-    {
-        icon: ClipboardList,
-        title: 'Job Orders',
-        description:
-            'ICT staff can create, assign, and monitor job orders to resolve service requests efficiently.',
-    },
-    {
         icon: Inbox,
         title: 'Inventory',
         description:
-            'Track ICT equipment, property records, and monitor defective items across the campus.',
+            'Track ICT equipment, property records, QR asset tags, and monitor defective or expiring items across the campus.',
     },
     {
         icon: Calendar,
         title: 'Facility Booking',
         description:
-            'Reserve computer laboratories and audio-visual rooms for academic and official use.',
+            'Reserve computer laboratories, the ICT Office, and classrooms for academic and official use with conflict checks.',
     },
     {
         icon: Shield,
         title: 'Laboratory Incident Reports',
         description:
-            'Admin-managed module for documenting laboratory incidents and assigning user equipment liabilities.',
+            'ICT Administrator-managed module for documenting laboratory incidents and assigning user equipment liabilities.',
     },
     {
         icon: Mail,
         title: 'Notifications',
         description:
-            'Receive email updates on request statuses, approvals, bookings, and system alerts.',
+            'Receive email and in-app alerts on account approvals, facility bookings, and system updates.',
     },
 ];
 
@@ -68,12 +56,11 @@ const roles = [
         icon: Users,
         role: 'Faculty & Non-Teaching',
         description:
-            'Submit service requests, book facilities, verify completed job orders, and track request statuses in real time.',
+            'Reserve laboratories and ICT facilities, track booking approvals, and receive campus ICT updates.',
         features: [
-            'Submit Requests',
             'Book Facilities',
-            'Verify & Rate Job Orders',
-            'Track Status',
+            'Track Bookings',
+            'Receive Notifications',
         ],
         href: facultyLogin().url,
         registerHref: register().url,
@@ -84,8 +71,8 @@ const roles = [
         icon: Wifi,
         role: 'Students',
         description:
-            'Register with your program and year level, upload your Certificate of Registration, and wait for ICT Administrator approval. Then submit E-mail and Microsoft 365 requests and track status updates.',
-        features: ['E-mail & Microsoft 365 Requests', 'Track Requests'],
+            'Register with your program and year level, upload your Certificate of Registration, and wait for ICT Administrator approval to access student portal updates.',
+        features: ['COR Verification', 'Portal Notifications'],
         href: studentLogin().url,
         registerHref: register({ query: { role: 'student' } }).url,
         registrationNote:
@@ -95,15 +82,12 @@ const roles = [
         icon: Shield,
         role: 'ICT Administrator',
         description:
-            'Oversee all ICT operations including reviewing requests, dispatching job orders, managing inventory, and recording laboratory incidents and liabilities.',
+            'Oversee campus ICT operations including managing inventory, approving facility bookings, reviewing student accounts, and recording laboratory incidents and liabilities.',
         features: [
-            'Submit Requests',
-            'Book Facilities',
-            'Track Status',
-            'Manage Requests',
-            'Process Job Orders',
+            'Approve Accounts & Bookings',
             'Monitor Inventory',
             'Record Laboratory Incidents',
+            'Review Audit & Summary Reports',
         ],
         href: adminLogin().url,
         registerHref: null,
@@ -133,9 +117,9 @@ const workflowSteps = [
     },
     {
         step: '4',
-        title: 'Sign In & Get Support',
+        title: 'Sign In & Manage Operations',
         description:
-            'Sign in with your email and password to access the services available to your role.',
+            'Sign in with your email and password to access the tools available to your role.',
     },
 ];
 
@@ -394,10 +378,10 @@ export default function Welcome() {
                                 </h1>
                                 <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/70 sm:mt-7 sm:text-lg">
                                     A centralized platform for managing ICT
-                                    service requests, job orders, inventory,
-                                    defective equipment, incident reporting with
-                                    user liability, facility bookings, and
-                                    notifications across the Balubal Campus.
+                                    inventory, defective equipment, incident
+                                    reporting with user liability, facility
+                                    bookings, and notifications across the
+                                    Balubal Campus.
                                 </p>
                                 <div className="mt-7 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:gap-4">
                                     {auth.user ? (
@@ -469,11 +453,6 @@ export default function Welcome() {
                                 <div className="grid grid-cols-2 gap-4">
                                     {[
                                         {
-                                            icon: FileText,
-                                            label: 'Service Requests',
-                                            value: 'Streamlined',
-                                        },
-                                        {
                                             icon: Calendar,
                                             label: 'Facility Booking',
                                             value: 'Reservable',
@@ -487,6 +466,11 @@ export default function Welcome() {
                                             icon: Shield,
                                             label: 'Laboratory Incidents',
                                             value: 'Accountable',
+                                        },
+                                        {
+                                            icon: FileText,
+                                            label: 'Audit Trail',
+                                            value: 'Logged',
                                         },
                                     ].map((stat) => {
                                         const Icon = stat.icon;
@@ -547,15 +531,13 @@ export default function Welcome() {
                                             establish.
                                         </p>
                                         <p>
-                                            WBIMIS brings service requests, job
-                                            orders, inventory, facility
-                                            bookings, and laboratory incidents
-                                            into one role-based workspace. Each
-                                            record stays linked to the people,
-                                            assets, and approvals involved,
-                                            giving the ICT office a single
-                                            source of truth from submission to
-                                            resolution.
+                                            WBIMIS brings inventory, facility
+                                            bookings, laboratory incidents, and
+                                            user accounts into one role-based
+                                            workspace. Each record stays linked
+                                            to the people, assets, and approvals
+                                            involved, giving the ICT office a
+                                            single source of truth.
                                         </p>
                                     </div>
 
@@ -564,7 +546,7 @@ export default function Welcome() {
                                             {
                                                 icon: FileText,
                                                 title: 'Single source of truth',
-                                                text: 'Requests, assets, bookings, and incidents share one system of record.',
+                                                text: 'Assets, bookings, and incidents share one system of record.',
                                             },
                                             {
                                                 icon: Wifi,
@@ -610,15 +592,15 @@ export default function Welcome() {
                                         {[
                                             {
                                                 role: 'Faculty & Non-Teaching',
-                                                text: 'Submit service requests, book facilities, verify completed job orders, and track status updates.',
+                                                text: 'Book facilities and track reservation approvals and notifications.',
                                             },
                                             {
                                                 role: 'Students',
-                                                text: 'File E-mail and Microsoft 365 requests and track request status updates.',
+                                                text: 'Upload your COR for account approval and track portal status updates.',
                                             },
                                             {
                                                 role: 'ICT Administrator',
-                                                text: 'Approve requests, dispatch job orders, manage inventory, and record laboratory incidents.',
+                                                text: 'Manage inventory, approve bookings and student accounts, and record laboratory incidents.',
                                             },
                                         ].map((item) => (
                                             <div
@@ -647,10 +629,10 @@ export default function Welcome() {
                                 <div className="mt-6 space-y-6">
                                     {[
                                         {
-                                            title: 'Service Operations',
+                                            title: 'Facility Operations',
                                             items: [
-                                                'Service request submission and approval',
-                                                'Job order assignment and SLA monitoring',
+                                                'Facility booking with conflict checks',
+                                                'Approval queue and status tracking',
                                                 'Email notifications and status updates',
                                             ],
                                         },
@@ -709,13 +691,14 @@ export default function Welcome() {
                     <div className="mx-auto max-w-7xl px-6 py-20">
                         <div className="mb-12 text-center">
                             <h2 className="font-serif text-2xl font-bold text-ustp-navy sm:text-3xl">
-                                System Modules
+                                System Services &amp; Modules
                             </h2>
                             <div className="mx-auto mt-3 h-1 w-16 rounded-full bg-ustp-gold" />
                             <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-ustp-navy/60">
-                                The system integrates six core modules to
-                                centralize and streamline ICT management
-                                operations at USTP Balubal Campus.
+                                The system provides six core operational
+                                services to centralize ICT support, asset
+                                tracking, facility reservations, and
+                                accountability at USTP Balubal Campus.
                             </p>
                         </div>
 
@@ -815,10 +798,7 @@ export default function Welcome() {
                 </section>
 
                 {/* How It Works */}
-                <section
-                    id="how-it-works"
-                    className="scroll-mt-24 bg-ustp-gray/50"
-                >
+                <section id="how-it-works" className="scroll-mt-24 bg-white">
                     <div className="mx-auto max-w-7xl px-6 py-20">
                         <div className="mb-12 text-center">
                             <h2 className="font-serif text-2xl font-bold text-ustp-navy sm:text-3xl">
@@ -857,7 +837,7 @@ export default function Welcome() {
                 </section>
 
                 {/* User Roles */}
-                <section id="roles" className="scroll-mt-24 bg-white">
+                <section id="roles" className="scroll-mt-24 bg-ustp-gray/50">
                     <div className="mx-auto max-w-7xl px-6 py-20">
                         <div className="mb-12 text-center">
                             <h2 className="font-serif text-2xl font-bold text-ustp-navy sm:text-3xl">
@@ -932,7 +912,7 @@ export default function Welcome() {
                 </section>
 
                 {/* CTA Section */}
-                <section className="bg-ustp-gray/50">
+                <section className="bg-white">
                     <div className="mx-auto max-w-7xl px-6 py-20">
                         <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-ustp-navy to-ustp-navy-dark p-10 text-center shadow-xl sm:p-14">
                             <div className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-ustp-gold/10 blur-3xl" />
@@ -943,8 +923,8 @@ export default function Welcome() {
                                 </h2>
                                 <p className="mx-auto mt-4 max-w-lg text-white/60">
                                     Sign in to the USTP Balubal ICT Portal to
-                                    submit requests, book facilities, and manage
-                                    ICT operations all in one place.
+                                    book facilities and manage campus ICT
+                                    operations all in one place.
                                 </p>
                                 <div className="mt-8 flex flex-wrap justify-center gap-4">
                                     {!auth.user && (
@@ -1035,30 +1015,6 @@ export default function Welcome() {
                                             href="#modules"
                                             className="transition-colors hover:text-ustp-gold"
                                         >
-                                            Service Requests
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a
-                                            href="#modules"
-                                            className="transition-colors hover:text-ustp-gold"
-                                        >
-                                            Job Order Dispatch
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a
-                                            href="#modules"
-                                            className="transition-colors hover:text-ustp-gold"
-                                        >
-                                            SLA Monitoring
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a
-                                            href="#modules"
-                                            className="transition-colors hover:text-ustp-gold"
-                                        >
                                             Facility Booking
                                         </a>
                                     </li>
@@ -1067,7 +1023,7 @@ export default function Welcome() {
                                             href="#modules"
                                             className="transition-colors hover:text-ustp-gold"
                                         >
-                                            Email & MS 365
+                                            Lab Incidents
                                         </a>
                                     </li>
                                     <li>
@@ -1075,7 +1031,7 @@ export default function Welcome() {
                                             href="#modules"
                                             className="transition-colors hover:text-ustp-gold"
                                         >
-                                            Lab Incidents
+                                            Notifications
                                         </a>
                                     </li>
                                 </ul>
@@ -1234,15 +1190,7 @@ export default function Welcome() {
                                             href="#modules"
                                             className="transition-colors hover:text-ustp-gold"
                                         >
-                                            Service Catalog
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a
-                                            href="#modules"
-                                            className="transition-colors hover:text-ustp-gold"
-                                        >
-                                            Form FM-USTP-ICT-001
+                                            System Modules
                                         </a>
                                     </li>
                                 </ul>

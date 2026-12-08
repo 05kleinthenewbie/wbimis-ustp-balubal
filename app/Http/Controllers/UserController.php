@@ -61,43 +61,6 @@ class UserController extends Controller
     }
 
     /**
-     * Designate a registered non-teaching personnel account as a technician for job order assignments.
-     */
-    public function storeTechnician(Request $request): RedirectResponse
-    {
-        $this->ensureAdmin();
-
-        $validated = $request->validate([
-            'user_id' => ['required', 'integer', 'exists:users,id'],
-            'expertise' => ['nullable', 'string', 'max:150'],
-        ]);
-
-        $candidate = User::availableNonTeachingTechnicians()->find($validated['user_id']);
-
-        if (! $candidate) {
-            throw ValidationException::withMessages([
-                'user_id' => 'Please select a registered, active non-teaching personnel who is not already a technician.',
-            ]);
-        }
-
-        $attributes = ['is_designated_technician' => true];
-
-        if (filled($validated['expertise'] ?? null)) {
-            $attributes['expertise'] = trim((string) $validated['expertise']);
-        }
-
-        $candidate->forceFill($attributes)->save();
-
-        AuditLog::record(
-            'Added non-teaching personnel '.$candidate->name.' as technician',
-            'users',
-            $candidate->id,
-        );
-
-        return redirect()->back()->with('status', 'Technician added successfully.');
-    }
-
-    /**
      * Activate or deactivate a user account.
      */
     public function update(Request $request, string $id): RedirectResponse

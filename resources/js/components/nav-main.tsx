@@ -48,6 +48,7 @@ export function NavMain({
                     isActive={isActive}
                     className={cn(
                         'group h-8 rounded-lg px-2 text-[13px] font-medium',
+                        Boolean(item.badge) && 'pr-8',
                         isActive
                             ? 'bg-white/10 font-semibold text-ustp-gold'
                             : 'text-white/65 hover:bg-white/10 hover:text-white',
@@ -74,7 +75,7 @@ export function NavMain({
                         }
                     >
                         {item.icon && <item.icon />}
-                        <span>{item.title}</span>
+                        <span className="truncate">{item.title}</span>
                     </Link>
                 </SidebarMenuSubButton>
 
@@ -115,6 +116,7 @@ export function NavMain({
                                 tooltip={{ children: item.title }}
                                 className={cn(
                                     'group relative h-10 rounded-xl px-3 text-sm font-medium transition-colors duration-200',
+                                    Boolean(item.badge) && 'pr-9',
                                     isActive
                                         ? 'bg-white/12 font-semibold text-white before:absolute before:top-1.5 before:bottom-1.5 before:left-1 before:w-1 before:rounded-full before:bg-ustp-gold'
                                         : 'text-white/70 hover:bg-white/10 hover:text-white',
@@ -141,7 +143,9 @@ export function NavMain({
                                     }
                                 >
                                     {item.icon && <item.icon />}
-                                    <span>{item.title}</span>
+                                    <span className="truncate">
+                                        {item.title}
+                                    </span>
                                 </Link>
                             </SidebarMenuButton>
 

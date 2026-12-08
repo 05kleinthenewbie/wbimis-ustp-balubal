@@ -86,8 +86,8 @@ test('admin can export the report summary as csv', function () {
     expect($content)->toStartWith("\xEF\xBB\xBF")
         ->toContain('Module,Metric,Value')
         ->not->toContain("\xE2\x80\x94")
-        ->toContain('Service Requests')
-        ->toContain('Job Orders')
+        ->not->toContain('Service Requests')
+        ->not->toContain('Job Orders')
         ->toContain('Inventory')
         ->toContain('By status - for_disposal')
         ->toContain('Past service life')
@@ -108,13 +108,12 @@ test('reports page includes the overview and six month activity summary', functi
         ->assertInertia(fn ($page) => $page
             ->component('reports/index')
             ->where('overview.facility_bookings', 0)
-            ->where('overview.service_requests', 0)
-            ->where('overview.job_orders', 0)
-            ->where('overview.completed_job_orders', 0)
+            ->where('overview.inventory_items', 0)
+            ->where('overview.incident_reports', 0)
+            ->where('overview.audit_actions', 0)
             ->has('monthlyActivity', 6)
             ->has('monthlyActivity.0', fn ($row) => $row
                 ->has('month')
                 ->has('bookings')
-                ->has('service_requests')
-                ->has('job_orders')));
+                ->has('incidents')));
 });

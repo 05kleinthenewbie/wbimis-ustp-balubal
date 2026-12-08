@@ -5,10 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Models\Booking;
 use App\Models\IncidentReport;
 use App\Models\InventoryItem;
-use App\Models\JobOrder;
-use App\Models\ServiceRequest;
 use App\Models\UserLiability;
-use App\Services\SlaService;
 use Illuminate\Http\JsonResponse;
 
 class ReportController extends ApiController
@@ -18,21 +15,6 @@ class ReportController extends ApiController
         $this->ensureAdmin();
 
         return response()->json([
-            'requestStats' => [
-                'total' => ServiceRequest::count(),
-                'by_status' => ServiceRequest::selectRaw('request_status, count(*) as total')
-                    ->groupBy('request_status')
-                    ->pluck('total', 'request_status'),
-            ],
-            'jobOrderStats' => [
-                'total' => JobOrder::count(),
-                'by_status' => JobOrder::selectRaw('status, count(*) as total')
-                    ->groupBy('status')
-                    ->pluck('total', 'status'),
-                'average_rating' => round((float) JobOrder::whereNotNull('rating')->avg('rating'), 1),
-                'rated_count' => JobOrder::whereNotNull('rating')->count(),
-            ],
-            'slaMetrics' => SlaService::getMetrics(),
             'inventoryStats' => [
                 'total' => InventoryItem::count(),
                 'by_condition' => InventoryItem::selectRaw('`condition`, count(*) as total')

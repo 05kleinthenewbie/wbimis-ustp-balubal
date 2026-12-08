@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -242,16 +241,6 @@ class InventoryItem extends Model
     ];
 
     /**
-     * Get all request_items referencing this inventory item.
-     *
-     * @return HasMany<RequestItem, $this>
-     */
-    public function requestItems(): HasMany
-    {
-        return $this->hasMany(RequestItem::class, 'item_id');
-    }
-
-    /**
      * Get all defective_equipment records for this item.
      *
      * @return HasMany<DefectiveEquipment, $this>
@@ -269,16 +258,6 @@ class InventoryItem extends Model
     public function incidentReports(): HasMany
     {
         return $this->hasMany(IncidentReport::class, 'item_id');
-    }
-
-    /**
-     * Get the service requests that reference this item.
-     *
-     * @return BelongsToMany<ServiceRequest, $this>
-     */
-    public function serviceRequests(): BelongsToMany
-    {
-        return $this->belongsToMany(ServiceRequest::class, 'request_items', 'item_id', 'request_id');
     }
 
     /**

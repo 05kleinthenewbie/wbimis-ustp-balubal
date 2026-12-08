@@ -17,10 +17,10 @@ export default function Terms() {
             <LegalSection title="2. Description of the Service">
                 <p>
                     WBIMIS provides a centralized portal for managing ICT
-                    operations on campus, including service requests, job
-                    orders, facility bookings, incident reports, inventory
-                    tracking, and related reports. Features may be added,
-                    changed, or removed at any time to improve the service.
+                    operations on campus, including facility bookings, incident
+                    reports, inventory tracking, and related reports. Features
+                    may be added, changed, or removed at any time to improve the
+                    service.
                 </p>
             </LegalSection>
 
@@ -44,8 +44,8 @@ export default function Terms() {
                         malicious purpose.
                     </li>
                     <li>
-                        Submit false, misleading, or abusive service requests,
-                        bookings, or incident reports.
+                        Submit false, misleading, or abusive bookings or
+                        incident reports.
                     </li>
                     <li>
                         Attempt to access, damage, or disrupt data, accounts, or

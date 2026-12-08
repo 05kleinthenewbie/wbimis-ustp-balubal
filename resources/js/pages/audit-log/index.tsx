@@ -100,16 +100,6 @@ const moduleColors: Record<
         text: 'text-blue-700',
         border: 'border-blue-200',
     },
-    service_requests: {
-        bg: 'bg-amber-50',
-        text: 'text-amber-700',
-        border: 'border-amber-200',
-    },
-    job_orders: {
-        bg: 'bg-purple-50',
-        text: 'text-purple-700',
-        border: 'border-purple-200',
-    },
     users: {
         bg: 'bg-emerald-50',
         text: 'text-emerald-700',

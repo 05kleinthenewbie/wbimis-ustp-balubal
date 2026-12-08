@@ -9,7 +9,6 @@ use App\Services\StudentVerification\StudentVerificationService;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -50,9 +49,8 @@ use RuntimeException;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $is_technician
- * @property bool $is_designated_technician
  */
-#[Fillable(['name', 'email', 'password', 'role_id', 'campus_id', 'department', 'employment_type', 'id_number', 'educational_level', 'year_level', 'gender', 'birth_date', 'home_address', 'contact_no', 'status', 'avatar', 'position', 'expertise', 'is_technician', 'is_designated_technician', 'is_approved', 'approval_status'])]
+#[Fillable(['name', 'email', 'password', 'role_id', 'campus_id', 'department', 'employment_type', 'id_number', 'educational_level', 'year_level', 'gender', 'birth_date', 'home_address', 'contact_no', 'status', 'avatar', 'position', 'expertise', 'is_technician', 'is_approved', 'approval_status'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'cor_path', 'employment_document_path', 'cor_verification_details'])]
 class User extends Authenticatable implements JWTSubject
 {
@@ -164,7 +162,6 @@ class User extends Authenticatable implements JWTSubject
             'birth_date' => 'date',
             'password' => 'hashed',
             'is_technician' => 'boolean',
-            'is_designated_technician' => 'boolean',
         ];
     }
 
@@ -235,61 +232,11 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
-     * Technician records are personnel pinning data for job order assignments;
-     * they are never issued login credentials.
+     * Technician records are personnel records without portal login credentials.
      */
     public function isTechnician(): bool
     {
         return (bool) $this->is_technician;
-    }
-
-    /**
-     * Registered non-teaching personnel designated by the ICT Administrator
-     * to receive and work on assigned job orders while keeping their portal access.
-     */
-    public function isDesignatedTechnician(): bool
-    {
-        return (bool) $this->is_designated_technician
-            && ! $this->isAdministrator()
-            && ! $this->isStudent()
-            && $this->employment_type === 'non_teaching';
-    }
-
-    /**
-     * Scope users eligible to be assigned as job order technicians
-     * (the ICT Administrator, standalone technician records, and designated non-teaching personnel).
-     *
-     * @param  Builder<self>  $query
-     * @return Builder<self>
-     */
-    public function scopeAssignableTechnicians(Builder $query): Builder
-    {
-        return $query->where('status', 'active')
-            ->where(function (Builder $builder): void {
-                $builder->whereHas('role', fn (Builder $role) => $role->where('role_name', 'ict_admin'))
-                    ->orWhere(function (Builder $nonTeaching): void {
-                        $nonTeaching->where('is_designated_technician', true)
-                            ->where('approval_status', 'approved')
-                            ->whereHas('role', fn (Builder $role) => $role->where('role_name', 'faculty'))
-                            ->whereHas('facultyProfile', fn (Builder $profile) => $profile->where('employment_type', 'non_teaching'));
-                    });
-            });
-    }
-
-    /**
-     * Scope registered active non-teaching personnel who have not yet been added as technicians.
-     *
-     * @param  Builder<self>  $query
-     * @return Builder<self>
-     */
-    public function scopeAvailableNonTeachingTechnicians(Builder $query): Builder
-    {
-        return $query->where('status', 'active')
-            ->where('approval_status', 'approved')
-            ->where('is_technician', false)
-            ->where('is_designated_technician', false)
-            ->whereHas('role', fn (Builder $role) => $role->where('role_name', 'faculty'))
-            ->whereHas('facultyProfile', fn (Builder $profile) => $profile->where('employment_type', 'non_teaching'));
     }
 
     /**
@@ -328,26 +275,6 @@ class User extends Authenticatable implements JWTSubject
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
-    }
-
-    /**
-     * Get all service requests submitted by this user.
-     *
-     * @return HasMany<ServiceRequest, $this>
-     */
-    public function serviceRequests(): HasMany
-    {
-        return $this->hasMany(ServiceRequest::class);
-    }
-
-    /**
-     * Get all job orders assigned to this user (as technician).
-     *
-     * @return HasMany<JobOrder, $this>
-     */
-    public function assignedJobOrders(): HasMany
-    {
-        return $this->hasMany(JobOrder::class, 'assigned_to');
     }
 
     /**

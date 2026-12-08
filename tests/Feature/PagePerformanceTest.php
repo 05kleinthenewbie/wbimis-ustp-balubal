@@ -1,7 +1,8 @@
 <?php
 
+use App\Models\Booking;
+use App\Models\Facility;
 use App\Models\Role;
-use App\Models\ServiceRequest;
 use App\Models\User;
 use Illuminate\Foundation\Vite;
 use Illuminate\Support\Facades\DB;
@@ -12,11 +13,6 @@ use Inertia\Testing\AssertableInertia as Assert;
 test('dashboard query counts stay within a small budget for each portal', function (string $roleName, int $budget) {
     $role = Role::firstOrCreate(['role_name' => $roleName]);
     $user = User::factory()->create(['role_id' => $role->id]);
-    ServiceRequest::create([
-        'user_id' => $user->id,
-        'problem_description' => 'Performance regression check',
-        'request_status' => 'pending',
-    ]);
 
     DB::enableQueryLog();
 
@@ -35,32 +31,58 @@ test('dashboard query counts stay within a small budget for each portal', functi
     'student' => ['student', 9],
 ]);
 
-test('combined dashboard summaries preserve period totals and private all time status counts', function (string $roleName) {
-    $role = Role::firstOrCreate(['role_name' => $roleName]);
+test('combined dashboard summaries preserve period totals and private all time booking counts', function () {
+    $role = Role::firstOrCreate(['role_name' => 'faculty']);
     $user = User::factory()->create(['role_id' => $role->id]);
     $otherUser = User::factory()->create(['role_id' => $role->id]);
-    $old = ServiceRequest::create([
-        'user_id' => $user->id, 'problem_description' => 'Old pending request', 'request_status' => 'pending',
+    $facility = Facility::create([
+        'facility_name' => 'Perf Lab',
+        'facility_type' => 'computer_lab',
+        'capacity' => 30,
+        'location' => 'Balubal Campus',
+        'availability_status' => 'available',
+    ]);
+
+    $old = Booking::create([
+        'user_id' => $user->id,
+        'facility_id' => $facility->id,
+        'booking_date' => now()->addDays(2)->toDateString(),
+        'start_time' => '08:00',
+        'end_time' => '09:00',
+        'purpose' => 'Old booking',
+        'booking_status' => 'pending',
     ]);
     $old->forceFill(['created_at' => now()->subDays(45)])->save();
-    foreach (['approved', 'completed'] as $status) {
-        ServiceRequest::create([
-            'user_id' => $user->id, 'problem_description' => $status.' request', 'request_status' => $status,
+
+    foreach (['approved', 'rejected'] as $index => $status) {
+        Booking::create([
+            'user_id' => $user->id,
+            'facility_id' => $facility->id,
+            'booking_date' => now()->addDays(5 + $index)->toDateString(),
+            'start_time' => '10:00',
+            'end_time' => '11:00',
+            'purpose' => $status.' booking',
+            'booking_status' => $status,
         ]);
     }
-    ServiceRequest::create([
-        'user_id' => $otherUser->id, 'problem_description' => 'Private request', 'request_status' => 'pending',
+    Booking::create([
+        'user_id' => $otherUser->id,
+        'facility_id' => $facility->id,
+        'booking_date' => now()->addDays(10)->toDateString(),
+        'start_time' => '13:00',
+        'end_time' => '14:00',
+        'purpose' => 'Other booking',
+        'booking_status' => 'pending',
     ]);
 
     $this->actingAs($user)->get(route('dashboard', ['period' => 'month']))
         ->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('overview.serviceRequests.total', 2)
-        ->where('overview.serviceRequests.pending', 1)
-        ->where('overview.serviceRequests.approved', 1)
-        ->where('overview.serviceRequests.completed', 1)
-        ->where('stats.myRequests', 3)
-        ->where('stats.pendingRequests', 1));
-})->with(['faculty', 'student']);
+        ->where('overview.bookings.total', 2)
+        ->where('overview.bookings.pending', 1)
+        ->where('overview.bookings.approved', 1)
+        ->where('stats.myBookings', 3)
+        ->where('stats.pendingBookings', 1));
+});
 
 test('production pages preload shared javascript dependencies and resolve current font assets', function () {
     Storage::fake('page-assets');

@@ -175,7 +175,7 @@ export default function UsersIndex({
                 <div className="relative flex flex-1 flex-col gap-6 overflow-hidden p-4 md:p-6 lg:p-8">
                     <PageHeader
                         title="User Management"
-                        description="Approve registrations, deactivate accounts, and manage technicians."
+                        description="Approve registrations and manage active or deactivated accounts."
                         icon={Users}
                         actions={
                             <Link

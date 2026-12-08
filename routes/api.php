@@ -6,10 +6,8 @@ use App\Http\Controllers\Api\V1\BookingController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\IncidentReportController;
 use App\Http\Controllers\Api\V1\InventoryItemController;
-use App\Http\Controllers\Api\V1\JobOrderController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\ReportController;
-use App\Http\Controllers\Api\V1\ServiceRequestController;
 use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,18 +22,6 @@ Route::name('api.v1.')->prefix('v1')->group(function () {
 
     Route::middleware(['auth:api', 'approved'])->group(function () {
         Route::get('dashboard', DashboardController::class);
-
-        Route::get('requests', [ServiceRequestController::class, 'index']);
-        Route::post('requests', [ServiceRequestController::class, 'store']);
-        Route::get('requests/{id}', [ServiceRequestController::class, 'show']);
-        Route::put('requests/{id}', [ServiceRequestController::class, 'update']);
-
-        Route::get('job-orders', [JobOrderController::class, 'index']);
-        Route::get('job-orders/{id}', [JobOrderController::class, 'show']);
-        Route::put('job-orders/{id}', [JobOrderController::class, 'update']);
-        Route::post('job-orders/{id}/responses', [JobOrderController::class, 'addResponse']);
-        Route::post('job-orders/{id}/rate', [JobOrderController::class, 'rate']);
-        Route::post('job-orders/{id}/verify', [JobOrderController::class, 'verify']);
 
         Route::get('bookings', [BookingController::class, 'index']);
         Route::post('bookings', [BookingController::class, 'store']);

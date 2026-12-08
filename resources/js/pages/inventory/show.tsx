@@ -18,7 +18,6 @@ import {
     ShieldCheck,
     KeyRound,
     Lock,
-    FileText,
     ArrowUpRight,
     Trash2,
     Shield,
@@ -27,7 +26,6 @@ import {
     Building2,
     BadgeCheck,
     StickyNote,
-    ClipboardList,
     Wrench,
     Pencil,
     LocateFixed,
@@ -39,32 +37,11 @@ import { Button } from '@/components/ui/button';
 
 /* ---------- Types ---------- */
 
-type RequestItemRecord = {
-    id: number;
-    issue_description: string | null;
-    serviceRequest?: {
-        id: number;
-        form_number: string;
-        request_status: string;
-        problem_description: string | null;
-        user?: { name: string } | null;
-    } | null;
-};
-
-type JobOrderRecord = {
-    id: number;
-    job_order_number: string;
-    status: string;
-    priority_level: string | null;
-    serviceRequest?: { form_number: string } | null;
-};
-
 type DefectiveRecord = {
     id: number;
     damage_description: string;
     repair_status: string;
     date_reported: string | null;
-    jobOrder?: JobOrderRecord | null;
 };
 
 type IncidentRecord = {
@@ -123,7 +100,6 @@ type InventoryItemData = {
     supplier: string | null;
     transfer_to: string | null;
     shelf_life: string | null;
-    request_items?: RequestItemRecord[];
     defective_records?: DefectiveRecord[];
     incident_reports?: IncidentRecord[];
     audit_logs?: AuditLogRecord[];
@@ -303,23 +279,6 @@ const validationConfig: Record<string, string> = {
     pending: 'border-slate-200 bg-slate-50 text-slate-500',
 };
 
-const requestStatusConfig: Record<string, string> = {
-    pending: 'border-amber-200 bg-amber-50 text-amber-700',
-    approved: 'border-sky-200 bg-sky-50 text-sky-700',
-    rejected: 'border-red-200 bg-red-50 text-red-600',
-    in_progress: 'border-sky-200 bg-sky-50 text-sky-700',
-    completed: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-    cancelled: 'border-slate-200 bg-slate-50 text-slate-500',
-};
-
-const jobOrderStatusConfig: Record<string, string> = {
-    pending: 'border-amber-200 bg-amber-50 text-amber-700',
-    in_progress: 'border-sky-200 bg-sky-50 text-sky-700',
-    completed: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-    closed: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-    cancelled: 'border-slate-200 bg-slate-50 text-slate-500',
-};
-
 /* ---------- Helpers ---------- */
 
 const expiryConfig: Record<
@@ -443,7 +402,6 @@ export default function InventoryShow({ item }: Props) {
     const cc = conditionConfig[item.condition] ?? conditionConfig.working;
     const expiry = expiryState(item.expiration_date);
 
-    const requestItems = item.request_items ?? [];
     const defectiveRecords = item.defective_records ?? [];
     const incidentReports = item.incident_reports ?? [];
     const auditLogs = item.audit_logs ?? [];
@@ -454,14 +412,6 @@ export default function InventoryShow({ item }: Props) {
     const [repairProcessingId, setRepairProcessingId] = useState<number | null>(
         null,
     );
-
-    const jobOrderMap = new Map<number, JobOrderRecord>();
-    defectiveRecords.forEach((record) => {
-        if (record.jobOrder) {
-            jobOrderMap.set(record.jobOrder.id, record.jobOrder);
-        }
-    });
-    const jobOrders = Array.from(jobOrderMap.values());
 
     const locationParts = [item.campus, item.building, item.room]
         .filter(Boolean)
@@ -1028,165 +978,6 @@ export default function InventoryShow({ item }: Props) {
                                 </div>
                             ) : null}
 
-                            {/* Service Requests */}
-                            {requestItems.length > 0 && (
-                                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                                    <div className="flex items-center gap-3 border-b border-slate-200 bg-sky-50/50 px-5 py-4 md:px-6">
-                                        <div>
-                                            <h3 className="text-sm font-semibold text-slate-800">
-                                                Service Requests
-                                            </h3>
-                                            <p className="text-[11px] text-slate-400">
-                                                {requestItems.length} linked
-                                                request
-                                                {requestItems.length !== 1
-                                                    ? 's'
-                                                    : ''}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="divide-y divide-slate-200">
-                                        {requestItems.map((ri) => {
-                                            const sr = ri.serviceRequest;
-
-                                            return (
-                                                <div
-                                                    key={ri.id}
-                                                    className="px-5 py-4 md:px-6"
-                                                >
-                                                    {sr ? (
-                                                        <>
-                                                            <div className="flex items-start justify-between gap-4">
-                                                                <div className="min-w-0 flex-1">
-                                                                    <div className="flex items-center gap-2">
-                                                                        <span className="font-mono text-xs font-semibold text-slate-700">
-                                                                            {
-                                                                                sr.form_number
-                                                                            }
-                                                                        </span>
-                                                                        <Link
-                                                                            href={`/requests/${sr.id}`}
-                                                                            className="flex items-center gap-1 text-xs text-ustp-gold/90 transition-colors hover:text-ustp-gold"
-                                                                        >
-                                                                            <ArrowUpRight className="size-3" />
-                                                                            View
-                                                                            request
-                                                                        </Link>
-                                                                    </div>
-                                                                    <p className="mt-1 text-sm text-slate-800">
-                                                                        {sr.problem_description ??
-                                                                            ri.issue_description ??
-                                                                            'No description provided'}
-                                                                    </p>
-                                                                    <div className="mt-2 flex items-center gap-3 text-xs text-slate-400">
-                                                                        {sr.user
-                                                                            ?.name && (
-                                                                            <span>
-                                                                                by{' '}
-                                                                                {
-                                                                                    sr
-                                                                                        .user
-                                                                                        .name
-                                                                                }
-                                                                            </span>
-                                                                        )}
-                                                                    </div>
-                                                                </div>
-                                                                <span
-                                                                    className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-medium capitalize ${requestStatusConfig[sr.request_status] ?? 'border-slate-200 bg-slate-50 text-slate-500'}`}
-                                                                >
-                                                                    {
-                                                                        sr.request_status
-                                                                    }
-                                                                </span>
-                                                            </div>
-                                                        </>
-                                                    ) : (
-                                                        <p className="text-xs text-slate-400">
-                                                            {ri.issue_description ??
-                                                                'Service request record'}
-                                                        </p>
-                                                    )}
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Job Orders */}
-                            {jobOrders.length > 0 && (
-                                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                                    <div className="flex items-center gap-3 border-b border-slate-200 bg-indigo-50/50 px-5 py-4 md:px-6">
-                                        <div>
-                                            <h3 className="text-sm font-semibold text-slate-800">
-                                                Job Orders
-                                            </h3>
-                                            <p className="text-[11px] text-slate-400">
-                                                {jobOrders.length} job order
-                                                {jobOrders.length !== 1
-                                                    ? 's'
-                                                    : ''}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="divide-y divide-slate-200">
-                                        {jobOrders.map((jo) => (
-                                            <div
-                                                key={jo.id}
-                                                className="px-5 py-4 md:px-6"
-                                            >
-                                                <div className="flex items-start justify-between gap-4">
-                                                    <div className="min-w-0 flex-1">
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="font-mono text-xs font-semibold text-slate-700">
-                                                                {jo.job_order_number ??
-                                                                    `JO-${jo.id}`}
-                                                            </span>
-                                                            {jo.serviceRequest && (
-                                                                <span className="text-xs text-slate-400">
-                                                                    from{' '}
-                                                                    {
-                                                                        jo
-                                                                            .serviceRequest
-                                                                            .form_number
-                                                                    }
-                                                                </span>
-                                                            )}
-                                                            <Link
-                                                                href={`/job-orders/${jo.id}`}
-                                                                className="flex items-center gap-1 text-xs text-ustp-gold/90 transition-colors hover:text-ustp-gold"
-                                                            >
-                                                                <ArrowUpRight className="size-3" />
-                                                                View job order
-                                                            </Link>
-                                                        </div>
-                                                        {jo.priority_level && (
-                                                            <p className="mt-1 text-xs text-slate-400">
-                                                                Priority:{' '}
-                                                                {
-                                                                    jo.priority_level
-                                                                }
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                    <span
-                                                        className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-medium capitalize ${jobOrderStatusConfig[jo.status] ?? 'border-slate-200 bg-slate-50 text-slate-500'}`}
-                                                    >
-                                                        {jo.status.replace(
-                                                            '_',
-                                                            ' ',
-                                                        )}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
                             {/* Defective Records */}
                             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                                 <div className="flex flex-col items-start gap-3 border-b border-slate-200 bg-red-50/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6">
@@ -1288,18 +1079,6 @@ export default function InventoryShow({ item }: Props) {
                                                                     record.date_reported,
                                                                 )}
                                                             </span>
-                                                            {record.jobOrder && (
-                                                                <Link
-                                                                    href={`/job-orders/${record.jobOrder.id}`}
-                                                                    className="flex items-center gap-1 text-ustp-gold/90 transition-colors hover:text-ustp-gold"
-                                                                >
-                                                                    <FileText className="size-3" />
-                                                                    {record
-                                                                        .jobOrder
-                                                                        .job_order_number ??
-                                                                        `JO-${record.jobOrder.id}`}
-                                                                </Link>
-                                                            )}
                                                         </div>
 
                                                         {record.repair_status !==
@@ -1551,24 +1330,6 @@ export default function InventoryShow({ item }: Props) {
                                             Related Records
                                         </p>
                                         <div className="mt-1.5 grid grid-cols-2 gap-3 text-sm">
-                                            <div>
-                                                <p className="font-medium text-slate-800">
-                                                    {requestItems.length}
-                                                </p>
-                                                <p className="flex items-center gap-1 text-[10px] text-slate-400">
-                                                    <ClipboardList className="size-3" />
-                                                    Service Req.
-                                                </p>
-                                            </div>
-                                            <div>
-                                                <p className="font-medium text-slate-800">
-                                                    {jobOrders.length}
-                                                </p>
-                                                <p className="flex items-center gap-1 text-[10px] text-slate-400">
-                                                    <Wrench className="size-3" />
-                                                    Job Orders
-                                                </p>
-                                            </div>
                                             <div>
                                                 <p className="font-medium text-slate-800">
                                                     {defectiveRecords.length}

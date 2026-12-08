@@ -14,11 +14,9 @@ export default function PrivacyPolicy() {
                         department.
                     </li>
                     <li>
-                        Submitted content: service requests and facility booking
-                        requests you create, plus job orders, laboratory
-                        incident reports, inventory records, and reports
-                        recorded by the ICT Administrator and authorized ICT
-                        staff.
+                        Submitted content: facility booking requests you create,
+                        plus laboratory incident reports, inventory records, and
+                        reports recorded by the ICT Administrator.
                     </li>
                     <li>
                         Operational data: timestamps, approval actions, and
@@ -36,10 +34,9 @@ export default function PrivacyPolicy() {
                 <ul className="list-disc space-y-1 pl-6">
                     <li>Create, verify, and manage your account.</li>
                     <li>
-                        Process and track service requests, facility bookings,
-                        and incident reports, along with job orders, inventory,
-                        reports, and account approvals managed by the ICT
-                        Administrator.
+                        Process and track facility bookings and incident
+                        reports, along with inventory, reports, and account
+                        approvals managed by the ICT Administrator.
                     </li>
                     <li>
                         Send transactional emails such as verification codes,

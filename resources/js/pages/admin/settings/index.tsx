@@ -2,9 +2,7 @@ import { Head, router, useForm } from '@inertiajs/react';
 import {
     Building2,
     Check,
-    FileCog,
     GraduationCap,
-    Layers,
     Pencil,
     Plus,
     Settings,
@@ -18,34 +16,6 @@ import { PageHeader } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
-
-type DpmSettings = {
-    doc_code: string;
-    revision_no: string;
-    effective_date: string;
-    response_hours: number;
-    work_start_hour: number;
-    work_end_hour: number;
-    working_days: number[];
-    resolution_hours_urgent: number;
-    resolution_hours_high: number;
-    resolution_hours_medium: number;
-    resolution_hours_low: number;
-    replacement_threshold_days: number;
-    high_virus_keywords: string;
-    high_non_operational_keywords: string;
-    medium_intermittent_keywords: string;
-    low_routine_keywords: string;
-};
 
 type CampusItem = {
     id: number;
@@ -55,24 +25,7 @@ type CampusItem = {
     is_default: boolean;
     users_count: number;
     facilities_count: number;
-    service_requests_count: number;
     inventory_items_count: number;
-};
-
-type ServiceTypeItem = {
-    id: number;
-    category_id: number;
-    service_name: string;
-    default_action: string | null;
-    request_services_count: number;
-};
-
-type ServiceCategoryItem = {
-    id: number;
-    category_name: string;
-    description: string | null;
-    service_types_count: number;
-    service_types: ServiceTypeItem[];
 };
 
 type ProgramItem = {
@@ -90,38 +43,20 @@ type DepartmentItem = {
 };
 
 type Props = {
-    dpmSettings: DpmSettings;
     campuses: CampusItem[];
-    serviceCategories: ServiceCategoryItem[];
     programs: ProgramItem[];
     departments: DepartmentItem[];
 };
 
-type TabKey = 'dpm' | 'campuses' | 'catalog' | 'academics';
-
-const DAYS = [
-    { value: 1, label: 'Mon' },
-    { value: 2, label: 'Tue' },
-    { value: 3, label: 'Wed' },
-    { value: 4, label: 'Thu' },
-    { value: 5, label: 'Fri' },
-    { value: 6, label: 'Sat' },
-    { value: 7, label: 'Sun' },
-];
+type TabKey = 'campuses' | 'academics';
 
 export default function AdminSystemSettings({
-    dpmSettings,
     campuses,
-    serviceCategories,
     programs,
     departments,
 }: Props) {
-    const [tab, setTab] = useState<TabKey>('dpm');
+    const [tab, setTab] = useState<TabKey>('campuses');
     const [actionError, setActionError] = useState<string | null>(null);
-
-    const dpmForm = useForm<DpmSettings>({
-        ...dpmSettings,
-    });
 
     const newCampusForm = useForm({
         code: '',
@@ -138,32 +73,6 @@ export default function AdminSystemSettings({
         is_default: false,
     });
 
-    const newCategoryForm = useForm({
-        category_name: '',
-        description: '',
-    });
-    const [editingCategoryId, setEditingCategoryId] = useState<number | null>(
-        null,
-    );
-    const editCategoryForm = useForm({
-        category_name: '',
-        description: '',
-    });
-
-    const newTypeForm = useForm({
-        category_id: serviceCategories[0]
-            ? String(serviceCategories[0].id)
-            : '',
-        service_name: '',
-        default_action: '',
-    });
-    const [editingTypeId, setEditingTypeId] = useState<number | null>(null);
-    const editTypeForm = useForm({
-        category_id: '',
-        service_name: '',
-        default_action: '',
-    });
-
     const newProgramForm = useForm({ code: '', name: '' });
     const [editingProgramId, setEditingProgramId] = useState<number | null>(
         null,
@@ -175,20 +84,6 @@ export default function AdminSystemSettings({
         number | null
     >(null);
     const editDepartmentForm = useForm({ name: '' });
-
-    function toggleWorkingDay(day: number) {
-        const exists = dpmForm.data.working_days.includes(day);
-        const updated = exists
-            ? dpmForm.data.working_days.filter((item) => item !== day)
-            : [...dpmForm.data.working_days, day].sort((a, b) => a - b);
-        dpmForm.setData('working_days', updated);
-    }
-
-    function submitDpm(e: React.FormEvent) {
-        e.preventDefault();
-        setActionError(null);
-        dpmForm.put('/admin/settings/dpm', { preserveScroll: true });
-    }
 
     function handleDelete(url: string) {
         setActionError(null);
@@ -204,17 +99,11 @@ export default function AdminSystemSettings({
         });
     }
 
-    const tabs: { key: TabKey; label: string; icon: typeof FileCog }[] = [
-        { key: 'dpm', label: 'DPM & SLA Rules', icon: FileCog },
+    const tabs: { key: TabKey; label: string; icon: typeof Building2 }[] = [
         {
             key: 'campuses',
             label: `Campuses (${campuses.length})`,
             icon: Building2,
-        },
-        {
-            key: 'catalog',
-            label: `Service Catalog (${serviceCategories.length})`,
-            icon: Layers,
         },
         {
             key: 'academics',
@@ -225,12 +114,12 @@ export default function AdminSystemSettings({
 
     return (
         <>
-            <Head title="DPM & Catalog Settings" />
+            <Head title="Campuses & Academics" />
 
             <div className="flex flex-1 flex-col gap-6 bg-slate-50 p-4 text-slate-800 md:p-6 lg:p-8">
                 <PageHeader
-                    title="DPM & Catalog Settings"
-                    description="Configure DPM-USTP-ICT-001 metadata, SLA working hours, priority rules, USTP campuses, and service catalog lookups."
+                    title="Campuses & Academics"
+                    description="Configure USTP campuses, academic programs, and campus departments."
                     icon={Settings}
                 />
 
@@ -263,361 +152,6 @@ export default function AdminSystemSettings({
                     >
                         {actionError}
                     </div>
-                )}
-
-                {tab === 'dpm' && (
-                    <form onSubmit={submitDpm} className="space-y-6">
-                        <FormErrorSummary errors={dpmForm.errors} />
-
-                        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
-                            <h2 className="text-sm font-semibold text-ustp-navy">
-                                Document Control Metadata (FM-USTP-ICT-001)
-                            </h2>
-                            <p className="mt-1 text-xs text-slate-500">
-                                Printed dynamically on every official ICT Job
-                                Request Form.
-                            </p>
-
-                            <div className="mt-4 grid gap-4 md:grid-cols-3">
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="doc_code">
-                                        Document Code No.
-                                    </Label>
-                                    <Input
-                                        id="doc_code"
-                                        value={dpmForm.data.doc_code}
-                                        onChange={(e) =>
-                                            dpmForm.setData(
-                                                'doc_code',
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="revision_no">
-                                        Revision No.
-                                    </Label>
-                                    <Input
-                                        id="revision_no"
-                                        value={dpmForm.data.revision_no}
-                                        onChange={(e) =>
-                                            dpmForm.setData(
-                                                'revision_no',
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="effective_date">
-                                        Effective Date
-                                    </Label>
-                                    <Input
-                                        id="effective_date"
-                                        value={dpmForm.data.effective_date}
-                                        onChange={(e) =>
-                                            dpmForm.setData(
-                                                'effective_date',
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                            </div>
-                        </section>
-
-                        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
-                            <h2 className="text-sm font-semibold text-ustp-navy">
-                                SLA Working Schedule &amp; Targets
-                            </h2>
-
-                            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="response_hours">
-                                        Initial Response (Working Hrs)
-                                    </Label>
-                                    <Input
-                                        id="response_hours"
-                                        type="number"
-                                        min={1}
-                                        value={dpmForm.data.response_hours}
-                                        onChange={(e) =>
-                                            dpmForm.setData(
-                                                'response_hours',
-                                                Number(e.target.value),
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="work_start_hour">
-                                        Workday Start Hour (0-23)
-                                    </Label>
-                                    <Input
-                                        id="work_start_hour"
-                                        type="number"
-                                        min={0}
-                                        max={22}
-                                        value={dpmForm.data.work_start_hour}
-                                        onChange={(e) =>
-                                            dpmForm.setData(
-                                                'work_start_hour',
-                                                Number(e.target.value),
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="work_end_hour">
-                                        Workday End Hour (1-24)
-                                    </Label>
-                                    <Input
-                                        id="work_end_hour"
-                                        type="number"
-                                        min={1}
-                                        max={24}
-                                        value={dpmForm.data.work_end_hour}
-                                        onChange={(e) =>
-                                            dpmForm.setData(
-                                                'work_end_hour',
-                                                Number(e.target.value),
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="replacement_threshold_days">
-                                        Replacement Threshold (Days)
-                                    </Label>
-                                    <Input
-                                        id="replacement_threshold_days"
-                                        type="number"
-                                        min={1}
-                                        value={
-                                            dpmForm.data
-                                                .replacement_threshold_days
-                                        }
-                                        onChange={(e) =>
-                                            dpmForm.setData(
-                                                'replacement_threshold_days',
-                                                Number(e.target.value),
-                                            )
-                                        }
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="mt-4">
-                                <Label>Working Days</Label>
-                                <div className="mt-2 flex flex-wrap gap-2">
-                                    {DAYS.map((day) => {
-                                        const active =
-                                            dpmForm.data.working_days.includes(
-                                                day.value,
-                                            );
-
-                                        return (
-                                            <Button
-                                                key={day.value}
-                                                type="button"
-                                                size="sm"
-                                                variant={
-                                                    active
-                                                        ? 'default'
-                                                        : 'outline'
-                                                }
-                                                onClick={() =>
-                                                    toggleWorkingDay(day.value)
-                                                }
-                                                className={
-                                                    active
-                                                        ? 'bg-ustp-navy text-white'
-                                                        : 'bg-white text-slate-700'
-                                                }
-                                            >
-                                                {day.label}
-                                            </Button>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-
-                            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="resolution_hours_urgent">
-                                        Urgent Resolution (Hrs)
-                                    </Label>
-                                    <Input
-                                        id="resolution_hours_urgent"
-                                        type="number"
-                                        min={1}
-                                        value={
-                                            dpmForm.data.resolution_hours_urgent
-                                        }
-                                        onChange={(e) =>
-                                            dpmForm.setData(
-                                                'resolution_hours_urgent',
-                                                Number(e.target.value),
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="resolution_hours_high">
-                                        High Resolution (Hrs)
-                                    </Label>
-                                    <Input
-                                        id="resolution_hours_high"
-                                        type="number"
-                                        min={1}
-                                        value={
-                                            dpmForm.data.resolution_hours_high
-                                        }
-                                        onChange={(e) =>
-                                            dpmForm.setData(
-                                                'resolution_hours_high',
-                                                Number(e.target.value),
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="resolution_hours_medium">
-                                        Medium Resolution (Hrs)
-                                    </Label>
-                                    <Input
-                                        id="resolution_hours_medium"
-                                        type="number"
-                                        min={1}
-                                        value={
-                                            dpmForm.data.resolution_hours_medium
-                                        }
-                                        onChange={(e) =>
-                                            dpmForm.setData(
-                                                'resolution_hours_medium',
-                                                Number(e.target.value),
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="resolution_hours_low">
-                                        Low Resolution (Hrs)
-                                    </Label>
-                                    <Input
-                                        id="resolution_hours_low"
-                                        type="number"
-                                        min={1}
-                                        value={
-                                            dpmForm.data.resolution_hours_low
-                                        }
-                                        onChange={(e) =>
-                                            dpmForm.setData(
-                                                'resolution_hours_low',
-                                                Number(e.target.value),
-                                            )
-                                        }
-                                    />
-                                </div>
-                            </div>
-                        </section>
-
-                        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
-                            <h2 className="text-sm font-semibold text-ustp-navy">
-                                Priority Auto-Classification Keywords
-                            </h2>
-                            <p className="mt-1 text-xs text-slate-500">
-                                Comma-separated keywords used when scoring
-                                submitted service requests.
-                            </p>
-
-                            <div className="mt-4 grid gap-4 md:grid-cols-2">
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="high_virus_keywords">
-                                        High: Virus &amp; Security Keywords
-                                    </Label>
-                                    <Textarea
-                                        id="high_virus_keywords"
-                                        rows={2}
-                                        value={dpmForm.data.high_virus_keywords}
-                                        onChange={(e) =>
-                                            dpmForm.setData(
-                                                'high_virus_keywords',
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="high_non_operational_keywords">
-                                        High: Non-Operational Equipment Keywords
-                                    </Label>
-                                    <Textarea
-                                        id="high_non_operational_keywords"
-                                        rows={2}
-                                        value={
-                                            dpmForm.data
-                                                .high_non_operational_keywords
-                                        }
-                                        onChange={(e) =>
-                                            dpmForm.setData(
-                                                'high_non_operational_keywords',
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="medium_intermittent_keywords">
-                                        Medium: Intermittent Issue Keywords
-                                    </Label>
-                                    <Textarea
-                                        id="medium_intermittent_keywords"
-                                        rows={2}
-                                        value={
-                                            dpmForm.data
-                                                .medium_intermittent_keywords
-                                        }
-                                        onChange={(e) =>
-                                            dpmForm.setData(
-                                                'medium_intermittent_keywords',
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                                <div className="grid gap-1.5">
-                                    <Label htmlFor="low_routine_keywords">
-                                        Low: Routine / Inquiry Keywords
-                                    </Label>
-                                    <Textarea
-                                        id="low_routine_keywords"
-                                        rows={2}
-                                        value={
-                                            dpmForm.data.low_routine_keywords
-                                        }
-                                        onChange={(e) =>
-                                            dpmForm.setData(
-                                                'low_routine_keywords',
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="mt-5 flex justify-end">
-                                <Button
-                                    type="submit"
-                                    disabled={dpmForm.processing}
-                                    className="bg-ustp-gold text-ustp-navy hover:bg-ustp-gold-dark hover:text-white"
-                                >
-                                    Save DPM &amp; SLA Settings
-                                </Button>
-                            </div>
-                        </section>
-                    </form>
                 )}
 
                 {tab === 'campuses' && (
@@ -695,7 +229,6 @@ export default function AdminSystemSettings({
                                     const linkedCount =
                                         campus.users_count +
                                         campus.facilities_count +
-                                        campus.service_requests_count +
                                         campus.inventory_items_count;
                                     const isEditing =
                                         editingCampusId === campus.id;
@@ -885,413 +418,6 @@ export default function AdminSystemSettings({
                                 })}
                             </div>
                         </section>
-                    </div>
-                )}
-
-                {tab === 'catalog' && (
-                    <div className="space-y-6">
-                        <FormErrorSummary
-                            errors={{
-                                ...newCategoryForm.errors,
-                                ...editCategoryForm.errors,
-                                ...newTypeForm.errors,
-                                ...editTypeForm.errors,
-                            }}
-                        />
-                        <div className="grid gap-6 lg:grid-cols-2">
-                            <form
-                                onSubmit={(e) => {
-                                    e.preventDefault();
-                                    newCategoryForm.post(
-                                        '/admin/settings/service-categories',
-                                        {
-                                            preserveScroll: true,
-                                            onSuccess: () =>
-                                                newCategoryForm.reset(),
-                                        },
-                                    );
-                                }}
-                                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-                            >
-                                <h2 className="text-sm font-semibold text-ustp-navy">
-                                    Add Service Category
-                                </h2>
-                                <div className="mt-3 space-y-3">
-                                    <Input
-                                        placeholder="Category name"
-                                        value={
-                                            newCategoryForm.data.category_name
-                                        }
-                                        onChange={(e) =>
-                                            newCategoryForm.setData(
-                                                'category_name',
-                                                e.target.value,
-                                            )
-                                        }
-                                        required
-                                    />
-                                    <Input
-                                        placeholder="Description (optional)"
-                                        value={newCategoryForm.data.description}
-                                        onChange={(e) =>
-                                            newCategoryForm.setData(
-                                                'description',
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                    <Button
-                                        type="submit"
-                                        className="bg-ustp-gold text-ustp-navy hover:bg-ustp-gold-dark hover:text-white"
-                                    >
-                                        <Plus className="size-4" />
-                                        Add Category
-                                    </Button>
-                                </div>
-                            </form>
-
-                            <form
-                                onSubmit={(e) => {
-                                    e.preventDefault();
-                                    newTypeForm.post(
-                                        '/admin/settings/service-types',
-                                        {
-                                            preserveScroll: true,
-                                            onSuccess: () =>
-                                                newTypeForm.setData({
-                                                    ...newTypeForm.data,
-                                                    service_name: '',
-                                                    default_action: '',
-                                                }),
-                                        },
-                                    );
-                                }}
-                                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-                            >
-                                <h2 className="text-sm font-semibold text-ustp-navy">
-                                    Add Service Type
-                                </h2>
-                                <div className="mt-3 space-y-3">
-                                    <Select
-                                        value={newTypeForm.data.category_id}
-                                        onValueChange={(value) =>
-                                            newTypeForm.setData(
-                                                'category_id',
-                                                value,
-                                            )
-                                        }
-                                    >
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Select category" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {serviceCategories.map((cat) => (
-                                                <SelectItem
-                                                    key={cat.id}
-                                                    value={String(cat.id)}
-                                                >
-                                                    {cat.category_name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <Input
-                                        placeholder="Service name"
-                                        value={newTypeForm.data.service_name}
-                                        onChange={(e) =>
-                                            newTypeForm.setData(
-                                                'service_name',
-                                                e.target.value,
-                                            )
-                                        }
-                                        required
-                                    />
-                                    <Input
-                                        placeholder="Default action (e.g. Installation, Troubleshoot)"
-                                        value={newTypeForm.data.default_action}
-                                        onChange={(e) =>
-                                            newTypeForm.setData(
-                                                'default_action',
-                                                e.target.value,
-                                            )
-                                        }
-                                    />
-                                    <Button
-                                        type="submit"
-                                        className="bg-ustp-gold text-ustp-navy hover:bg-ustp-gold-dark hover:text-white"
-                                    >
-                                        <Plus className="size-4" />
-                                        Add Service Type
-                                    </Button>
-                                </div>
-                            </form>
-                        </div>
-
-                        <div className="space-y-4">
-                            {serviceCategories.map((cat) => (
-                                <section
-                                    key={cat.id}
-                                    className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
-                                >
-                                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3.5">
-                                        {editingCategoryId === cat.id ? (
-                                            <form
-                                                onSubmit={(e) => {
-                                                    e.preventDefault();
-                                                    editCategoryForm.put(
-                                                        `/admin/settings/service-categories/${cat.id}`,
-                                                        {
-                                                            preserveScroll: true,
-                                                            onSuccess: () =>
-                                                                setEditingCategoryId(
-                                                                    null,
-                                                                ),
-                                                        },
-                                                    );
-                                                }}
-                                                className="flex flex-1 flex-wrap items-center gap-2"
-                                            >
-                                                <Input
-                                                    className="w-56"
-                                                    value={
-                                                        editCategoryForm.data
-                                                            .category_name
-                                                    }
-                                                    onChange={(e) =>
-                                                        editCategoryForm.setData(
-                                                            'category_name',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                    required
-                                                />
-                                                <Input
-                                                    className="w-64"
-                                                    value={
-                                                        editCategoryForm.data
-                                                            .description
-                                                    }
-                                                    onChange={(e) =>
-                                                        editCategoryForm.setData(
-                                                            'description',
-                                                            e.target.value,
-                                                        )
-                                                    }
-                                                />
-                                                <Button type="submit" size="sm">
-                                                    Save
-                                                </Button>
-                                                <Button
-                                                    type="button"
-                                                    size="sm"
-                                                    variant="ghost"
-                                                    onClick={() =>
-                                                        setEditingCategoryId(
-                                                            null,
-                                                        )
-                                                    }
-                                                >
-                                                    Cancel
-                                                </Button>
-                                            </form>
-                                        ) : (
-                                            <>
-                                                <div>
-                                                    <p className="text-sm font-semibold text-ustp-navy">
-                                                        {cat.category_name}
-                                                    </p>
-                                                    {cat.description && (
-                                                        <p className="text-xs text-slate-500">
-                                                            {cat.description}
-                                                        </p>
-                                                    )}
-                                                </div>
-                                                <div className="flex gap-1">
-                                                    <Button
-                                                        type="button"
-                                                        size="sm"
-                                                        variant="ghost"
-                                                        onClick={() => {
-                                                            setEditingCategoryId(
-                                                                cat.id,
-                                                            );
-                                                            editCategoryForm.setData(
-                                                                {
-                                                                    category_name:
-                                                                        cat.category_name,
-                                                                    description:
-                                                                        cat.description ??
-                                                                        '',
-                                                                },
-                                                            );
-                                                        }}
-                                                    >
-                                                        <Pencil className="size-3.5" />
-                                                    </Button>
-                                                    <Button
-                                                        type="button"
-                                                        size="sm"
-                                                        variant="ghost"
-                                                        className="text-red-600"
-                                                        onClick={() =>
-                                                            handleDelete(
-                                                                `/admin/settings/service-categories/${cat.id}`,
-                                                            )
-                                                        }
-                                                    >
-                                                        <Trash2 className="size-3.5" />
-                                                    </Button>
-                                                </div>
-                                            </>
-                                        )}
-                                    </div>
-
-                                    <div className="divide-y divide-slate-100">
-                                        {cat.service_types.map((type) => (
-                                            <div
-                                                key={type.id}
-                                                className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm"
-                                            >
-                                                {editingTypeId === type.id ? (
-                                                    <form
-                                                        onSubmit={(e) => {
-                                                            e.preventDefault();
-                                                            editTypeForm.put(
-                                                                `/admin/settings/service-types/${type.id}`,
-                                                                {
-                                                                    preserveScroll: true,
-                                                                    onSuccess:
-                                                                        () =>
-                                                                            setEditingTypeId(
-                                                                                null,
-                                                                            ),
-                                                                },
-                                                            );
-                                                        }}
-                                                        className="flex flex-1 flex-wrap items-center gap-2"
-                                                    >
-                                                        <Input
-                                                            className="w-52"
-                                                            value={
-                                                                editTypeForm
-                                                                    .data
-                                                                    .service_name
-                                                            }
-                                                            onChange={(e) =>
-                                                                editTypeForm.setData(
-                                                                    'service_name',
-                                                                    e.target
-                                                                        .value,
-                                                                )
-                                                            }
-                                                            required
-                                                        />
-                                                        <Input
-                                                            className="w-44"
-                                                            placeholder="Default action"
-                                                            value={
-                                                                editTypeForm
-                                                                    .data
-                                                                    .default_action
-                                                            }
-                                                            onChange={(e) =>
-                                                                editTypeForm.setData(
-                                                                    'default_action',
-                                                                    e.target
-                                                                        .value,
-                                                                )
-                                                            }
-                                                        />
-                                                        <Button
-                                                            type="submit"
-                                                            size="sm"
-                                                        >
-                                                            Save
-                                                        </Button>
-                                                        <Button
-                                                            type="button"
-                                                            size="sm"
-                                                            variant="ghost"
-                                                            onClick={() =>
-                                                                setEditingTypeId(
-                                                                    null,
-                                                                )
-                                                            }
-                                                        >
-                                                            Cancel
-                                                        </Button>
-                                                    </form>
-                                                ) : (
-                                                    <>
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="font-medium text-slate-700">
-                                                                {
-                                                                    type.service_name
-                                                                }
-                                                            </span>
-                                                            {type.default_action && (
-                                                                <Badge variant="outline">
-                                                                    {
-                                                                        type.default_action
-                                                                    }
-                                                                </Badge>
-                                                            )}
-                                                            <span className="text-xs text-slate-400">
-                                                                (
-                                                                {
-                                                                    type.request_services_count
-                                                                }{' '}
-                                                                requests)
-                                                            </span>
-                                                        </div>
-                                                        <div className="flex gap-1">
-                                                            <Button
-                                                                type="button"
-                                                                size="sm"
-                                                                variant="ghost"
-                                                                onClick={() => {
-                                                                    setEditingTypeId(
-                                                                        type.id,
-                                                                    );
-                                                                    editTypeForm.setData(
-                                                                        {
-                                                                            category_id:
-                                                                                String(
-                                                                                    type.category_id,
-                                                                                ),
-                                                                            service_name:
-                                                                                type.service_name,
-                                                                            default_action:
-                                                                                type.default_action ??
-                                                                                '',
-                                                                        },
-                                                                    );
-                                                                }}
-                                                            >
-                                                                <Pencil className="size-3.5" />
-                                                            </Button>
-                                                            <Button
-                                                                type="button"
-                                                                size="sm"
-                                                                variant="ghost"
-                                                                className="text-red-600"
-                                                                onClick={() =>
-                                                                    handleDelete(
-                                                                        `/admin/settings/service-types/${type.id}`,
-                                                                    )
-                                                                }
-                                                            >
-                                                                <Trash2 className="size-3.5" />
-                                                            </Button>
-                                                        </div>
-                                                    </>
-                                                )}
-                                            </div>
-                                        ))}
-                                    </div>
-                                </section>
-                            ))}
-                        </div>
                     </div>
                 )}
 

@@ -1,20 +1,17 @@
 <?php
 
 use App\Http\Controllers\Admin\SystemSettingsController;
-use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\IncidentReportController;
 use App\Http\Controllers\InventoryItemController;
-use App\Http\Controllers\JobOrderController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RegisterOtpController;
 use App\Http\Controllers\RegistrationValidationController;
 use App\Http\Controllers\ReportController;
-use App\Http\Controllers\ServiceRequestController;
 use App\Http\Controllers\StudentApprovalController;
 use App\Http\Controllers\StudentLoginController;
 use App\Http\Controllers\StudentPasswordResetLinkController;
@@ -73,17 +70,6 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::post('push-subscriptions', [PushSubscriptionController::class, 'store'])->middleware('throttle:20,1')->name('push-subscriptions.store');
     Route::delete('push-subscriptions', [PushSubscriptionController::class, 'destroy'])->middleware('throttle:20,1')->name('push-subscriptions.destroy');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
-    Route::get('requests/approvals', [ServiceRequestController::class, 'approvals'])->name('requests.approvals');
-    Route::post('requests/{serviceRequest}/resubmit', [ServiceRequestController::class, 'resubmit'])->name('requests.resubmit');
-    Route::get('job-orders/assignments', [JobOrderController::class, 'assignments'])->name('job-orders.assignments');
-    Route::get('job-orders/progress', [JobOrderController::class, 'progress'])->name('job-orders.progress');
-    Route::put('job-orders/{jobOrder}/assign', [JobOrderController::class, 'assign'])->name('job-orders.assign');
-    Route::resource('requests', ServiceRequestController::class)->except(['edit', 'destroy']);
-    Route::resource('job-orders', JobOrderController::class)->only(['index', 'show', 'update']);
-    Route::get('job-orders/{jobOrder}/print', [JobOrderController::class, 'print'])->name('job-orders.print');
-    Route::post('job-orders/{jobOrder}/responses', [JobOrderController::class, 'addResponse'])->name('job-orders.responses.store');
-    Route::post('job-orders/{jobOrder}/rate', [JobOrderController::class, 'rate'])->name('job-orders.rate');
-    Route::post('job-orders/{jobOrder}/verify', [JobOrderController::class, 'verify'])->name('job-orders.verify');
     Route::get('bookings/approvals', [BookingController::class, 'approvals'])->name('bookings.approvals');
     Route::resource('bookings', BookingController::class)->except(['edit', 'destroy']);
     Route::resource('facilities', FacilityController::class)->except(['show']);
@@ -100,7 +86,6 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::get('incidents/{incident}/attachments/{attachment}', [IncidentReportController::class, 'downloadAttachment'])->name('incidents.attachments.download');
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');
-    Route::get('attachments/{attachment}/download', [AttachmentController::class, 'download'])->name('attachments.download');
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
@@ -112,20 +97,12 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::patch('users/{user}/reject', [UserController::class, 'reject'])->name('users.reject');
     Route::patch('users/{user}/revoke-approval', [UserController::class, 'revokeApproval'])->name('users.revoke-approval');
     Route::resource('users', UserController::class)->only(['index', 'update']);
-    Route::post('technicians', [UserController::class, 'storeTechnician'])->name('technicians.store');
 
     Route::prefix('admin/settings')->name('admin.settings.')->group(function () {
         Route::get('/', [SystemSettingsController::class, 'index'])->name('index');
-        Route::put('dpm', [SystemSettingsController::class, 'updateDpm'])->name('dpm.update');
         Route::post('campuses', [SystemSettingsController::class, 'storeCampus'])->name('campuses.store');
         Route::put('campuses/{campus}', [SystemSettingsController::class, 'updateCampus'])->name('campuses.update');
         Route::delete('campuses/{campus}', [SystemSettingsController::class, 'destroyCampus'])->name('campuses.destroy');
-        Route::post('service-categories', [SystemSettingsController::class, 'storeServiceCategory'])->name('service-categories.store');
-        Route::put('service-categories/{serviceCategory}', [SystemSettingsController::class, 'updateServiceCategory'])->name('service-categories.update');
-        Route::delete('service-categories/{serviceCategory}', [SystemSettingsController::class, 'destroyServiceCategory'])->name('service-categories.destroy');
-        Route::post('service-types', [SystemSettingsController::class, 'storeServiceType'])->name('service-types.store');
-        Route::put('service-types/{serviceType}', [SystemSettingsController::class, 'updateServiceType'])->name('service-types.update');
-        Route::delete('service-types/{serviceType}', [SystemSettingsController::class, 'destroyServiceType'])->name('service-types.destroy');
         Route::post('programs', [SystemSettingsController::class, 'storeProgram'])->name('programs.store');
         Route::put('programs/{program}', [SystemSettingsController::class, 'updateProgram'])->name('programs.update');
         Route::delete('programs/{program}', [SystemSettingsController::class, 'destroyProgram'])->name('programs.destroy');

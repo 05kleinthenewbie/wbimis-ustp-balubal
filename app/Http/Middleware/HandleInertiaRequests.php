@@ -3,8 +3,6 @@
 namespace App\Http\Middleware;
 
 use App\Models\Booking;
-use App\Models\JobOrder;
-use App\Models\ServiceRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -67,17 +65,8 @@ class HandleInertiaRequests extends Middleware
                     ->where('id', '!=', $user->id)
                     ->count()
                 : 0,
-            'pendingServiceRequestsCount' => fn () => $user?->isAdministrator()
-                ? ServiceRequest::query()->where('request_status', 'pending')->count()
-                : 0,
             'pendingBookingsCount' => fn () => $user?->isAdministrator()
                 ? Booking::query()->where('booking_status', 'pending')->count()
-                : 0,
-            'unassignedJobOrdersCount' => fn () => $user?->isAdministrator()
-                ? JobOrder::query()->whereNull('assigned_to')->count()
-                : 0,
-            'assignedJobOrdersCount' => fn () => $user?->isDesignatedTechnician()
-                ? JobOrder::query()->where('assigned_to', $user->id)->whereIn('status', ['open', 'in_progress'])->count()
                 : 0,
             'notifications' => fn () => $user
                 ? $user->systemNotifications()->latest()->limit(20)->get()

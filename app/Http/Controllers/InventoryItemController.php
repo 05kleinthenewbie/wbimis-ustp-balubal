@@ -250,9 +250,8 @@ class InventoryItemController extends Controller
         $this->ensureAdmin();
 
         $item = InventoryItem::with([
-            'defectiveRecords.jobOrder.serviceRequest.user',
+            'defectiveRecords',
             'incidentReports.reporter',
-            'requestItems.serviceRequest.user',
             'auditLogs.adminUser',
         ])->findOrFail($id);
 
@@ -359,7 +358,6 @@ class InventoryItemController extends Controller
 
         $validated = $request->validate([
             'damage_description' => ['required', 'string', 'max:1000'],
-            'job_order_id' => ['nullable', 'exists:job_orders,id'],
         ]);
 
         $item->defectiveRecords()->create([

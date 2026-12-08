@@ -97,12 +97,6 @@ class Campus extends Model
         return $this->hasMany(Facility::class);
     }
 
-    /** @return HasMany<ServiceRequest, $this> */
-    public function serviceRequests(): HasMany
-    {
-        return $this->hasMany(ServiceRequest::class);
-    }
-
     /** @return HasMany<InventoryItem, $this> */
     public function inventoryItems(): HasMany
     {

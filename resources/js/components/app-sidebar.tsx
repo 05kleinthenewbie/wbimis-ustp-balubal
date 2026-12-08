@@ -1,10 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     LayoutDashboard,
-    FileText,
-    FilePlus2,
-    ClipboardList,
-    ListChecks,
     Package,
     Calendar,
     CalendarCheck,
@@ -16,9 +12,7 @@ import {
     BarChart3,
     Users,
     UserCheck,
-    Wrench,
     Hammer,
-    Clock,
     Bell,
     Settings,
     Shield,
@@ -40,7 +34,6 @@ import {
 import { edit as appearanceEdit } from '@/routes/appearance';
 import { index as notificationsIndex } from '@/routes/notifications';
 import { edit as profileEdit } from '@/routes/profile';
-import { create as requestCreate } from '@/routes/requests';
 import { edit as securityEdit } from '@/routes/security';
 import type { NavItem } from '@/types';
 
@@ -50,53 +43,15 @@ export function AppSidebar() {
         auth,
         unreadNotificationsCount,
         pendingApprovalsCount,
-        pendingServiceRequestsCount,
         pendingBookingsCount,
-        unassignedJobOrdersCount,
-        assignedJobOrdersCount,
     } = usePage().props as any;
     const roleName = auth?.user?.role?.role_name;
-    const isDesignatedTechnician =
-        roleName === 'faculty' && Boolean(auth?.user?.is_designated_technician);
     const unreadCount = Number(unreadNotificationsCount ?? 0);
     const pendingApprovalCount = Number(pendingApprovalsCount ?? 0);
-    const pendingServiceRequestCount = Number(pendingServiceRequestsCount ?? 0);
     const pendingBookingCount = Number(pendingBookingsCount ?? 0);
-    const unassignedJobOrderCount = Number(unassignedJobOrdersCount ?? 0);
-    const assignedJobOrderCount = Number(assignedJobOrdersCount ?? 0);
 
     const adminNavItems: NavItem[] = [
         { title: 'Dashboard', href: dashboardUrl, icon: LayoutDashboard },
-        {
-            title: 'Service Requests',
-            href: '/requests',
-            icon: FileText,
-            badge: pendingServiceRequestCount,
-        },
-        {
-            title: 'Job Orders',
-            href: '/job-orders',
-            icon: ClipboardList,
-            badge: unassignedJobOrderCount,
-            children: [
-                {
-                    title: 'Job Order List',
-                    href: '/job-orders',
-                    icon: ListChecks,
-                },
-                {
-                    title: 'Technician Assignments',
-                    href: '/job-orders/assignments',
-                    icon: Wrench,
-                    badge: unassignedJobOrderCount,
-                },
-                {
-                    title: 'Active Work Progress',
-                    href: '/job-orders/progress',
-                    icon: Clock,
-                },
-            ],
-        },
         {
             title: 'Inventory',
             href: '/inventory',
@@ -156,11 +111,6 @@ export function AppSidebar() {
         { title: 'Audit Log', href: '/audit-log', icon: History },
         { title: 'Reports', href: '/reports', icon: BarChart3 },
         {
-            title: 'DPM & Catalog Settings',
-            href: '/admin/settings',
-            icon: Settings,
-        },
-        {
             title: 'User Management',
             href: '/users',
             icon: Users,
@@ -179,29 +129,6 @@ export function AppSidebar() {
 
     const facultyNavItems: NavItem[] = [
         { title: 'Dashboard', href: dashboardUrl, icon: LayoutDashboard },
-        ...(isDesignatedTechnician
-            ? [
-                  {
-                      title: 'Assigned Job Orders',
-                      href: '/job-orders',
-                      icon: Wrench,
-                      badge: assignedJobOrderCount,
-                  },
-              ]
-            : []),
-        {
-            title: 'Service Requests',
-            href: '/requests',
-            icon: FileText,
-            children: [
-                {
-                    title: 'New Request',
-                    href: requestCreate().url,
-                    icon: FilePlus2,
-                },
-                { title: 'My Requests', href: '/requests', icon: FileText },
-            ],
-        },
         {
             title: 'Facility Booking',
             href: '/bookings',
@@ -218,19 +145,6 @@ export function AppSidebar() {
 
     const studentNavItems: NavItem[] = [
         { title: 'Dashboard', href: dashboardUrl, icon: LayoutDashboard },
-        {
-            title: 'Service Requests',
-            href: '/requests',
-            icon: FileText,
-            children: [
-                {
-                    title: 'New Request',
-                    href: requestCreate().url,
-                    icon: FilePlus2,
-                },
-                { title: 'My Requests', href: '/requests', icon: FileText },
-            ],
-        },
     ];
 
     let mainNavItems: NavItem[] = facultyNavItems;
@@ -277,6 +191,15 @@ export function AppSidebar() {
                     href: appearanceEdit().url,
                     icon: Palette,
                 },
+                ...(roleName === 'ict_admin'
+                    ? [
+                          {
+                              title: 'Campuses & Academics',
+                              href: '/admin/settings',
+                              icon: Building2,
+                          },
+                      ]
+                    : []),
             ],
         },
     ];

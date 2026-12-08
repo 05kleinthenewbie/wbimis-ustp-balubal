@@ -7,12 +7,9 @@ use App\Models\Booking;
 use App\Models\Facility;
 use App\Models\IncidentReport;
 use App\Models\InventoryItem;
-use App\Models\JobOrder;
 use App\Models\Role;
-use App\Models\ServiceRequest;
 use App\Models\User;
 use App\Models\UserLiability;
-use App\Services\SlaService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -34,26 +31,11 @@ class ReportController extends Controller
         return Inertia::render('reports/index', [
             'overview' => [
                 'facility_bookings' => Booking::count(),
-                'service_requests' => ServiceRequest::count(),
-                'job_orders' => JobOrder::count(),
-                'completed_job_orders' => JobOrder::whereIn('status', ['completed', 'closed'])->count(),
+                'inventory_items' => InventoryItem::count(),
+                'incident_reports' => IncidentReport::count(),
+                'audit_actions' => AuditLog::count(),
             ],
             'monthlyActivity' => $this->monthlyActivity(),
-            'requestStats' => [
-                'total' => ServiceRequest::count(),
-                'by_status' => ServiceRequest::selectRaw('request_status, count(*) as total')
-                    ->groupBy('request_status')
-                    ->pluck('total', 'request_status'),
-            ],
-            'jobOrderStats' => [
-                'total' => JobOrder::count(),
-                'by_status' => JobOrder::selectRaw('status, count(*) as total')
-                    ->groupBy('status')
-                    ->pluck('total', 'status'),
-                'average_rating' => round((float) JobOrder::whereNotNull('rating')->avg('rating'), 1),
-                'rated_count' => JobOrder::whereNotNull('rating')->count(),
-            ],
-            'slaMetrics' => SlaService::getMetrics(),
             'inventoryStats' => array_merge([
                 'total' => InventoryItem::count(),
                 'by_condition' => InventoryItem::selectRaw('`condition`, count(*) as total')
@@ -114,17 +96,6 @@ class ReportController extends Controller
                 $rows[] = [$module, $metric.' - '.$key, (string) $count];
             }
         };
-
-        $appendBreakdown('Service Requests', 'By status', ServiceRequest::selectRaw('request_status, count(*) as total')
-            ->groupBy('request_status')
-            ->pluck('total', 'request_status'));
-
-        $appendBreakdown('Job Orders', 'By status', JobOrder::selectRaw('status, count(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status'));
-
-        $rows[] = ['Job Orders', 'Average rating', (string) round((float) JobOrder::whereNotNull('rating')->avg('rating'), 1)];
-        $rows[] = ['Job Orders', 'Rated count', (string) JobOrder::whereNotNull('rating')->count()];
 
         $appendBreakdown('Inventory', 'By condition', InventoryItem::selectRaw('`condition`, count(*) as total')
             ->groupBy('condition')
@@ -189,7 +160,7 @@ class ReportController extends Controller
     /**
      * Activity totals for the last six months.
      *
-     * @return array<int, array{month: string, bookings: int, service_requests: int, job_orders: int}>
+     * @return array<int, array{month: string, bookings: int, incidents: int}>
      */
     private function monthlyActivity(): array
     {
@@ -202,24 +173,19 @@ class ReportController extends Controller
             Booking::where('booking_date', '>=', $start)->pluck('booking_date')->map(fn ($date) => (string) $date)
         );
 
-        $requests = $countByMonth(
-            ServiceRequest::where('date_requested', '>=', $start)->pluck('date_requested')->map(fn ($date) => (string) $date)
-        );
-
-        $jobOrders = $countByMonth(
-            JobOrder::where('created_at', '>=', $start)->pluck('created_at')->map(fn ($date) => (string) $date)
+        $incidents = $countByMonth(
+            IncidentReport::where('incident_date', '>=', $start)->pluck('incident_date')->map(fn ($date) => (string) $date)
         );
 
         return collect(range(5, 0))
-            ->map(function (int $monthsAgo) use ($bookings, $requests, $jobOrders): array {
+            ->map(function (int $monthsAgo) use ($bookings, $incidents): array {
                 $month = Carbon::now()->subMonths($monthsAgo);
                 $key = $month->format('Y-m');
 
                 return [
                     'month' => $month->format('M'),
                     'bookings' => (int) ($bookings[$key] ?? 0),
-                    'service_requests' => (int) ($requests[$key] ?? 0),
-                    'job_orders' => (int) ($jobOrders[$key] ?? 0),
+                    'incidents' => (int) ($incidents[$key] ?? 0),
                 ];
             })
             ->all();

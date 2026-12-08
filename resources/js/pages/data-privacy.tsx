@@ -35,10 +35,9 @@ export default function DataPrivacy() {
                         designation.
                     </li>
                     <li>
-                        <strong>Operational Records:</strong> Service requests,
-                        hardware/software specifications, computer laboratory
-                        and Audio-Visual Room (AVR) reservation schedules, and
-                        laboratory incident reports.
+                        <strong>Operational Records:</strong> Computer
+                        laboratory and Audio-Visual Room (AVR) reservation
+                        schedules and laboratory incident reports.
                     </li>
                     <li>
                         <strong>Accountability & Liability Records:</strong>{' '}
@@ -63,11 +62,6 @@ export default function DataPrivacy() {
                     <li>
                         Verifying institutional membership during account
                         registration and two-step email OTP verification.
-                    </li>
-                    <li>
-                        Routing, assigning, and fulfilling ICT service requests
-                        and job orders according to established Service Level
-                        Agreements (SLA).
                     </li>
                     <li>
                         Managing scheduling, conflict detection, and approvals

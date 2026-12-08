@@ -196,7 +196,6 @@ it('can logout', function () {
 
 it('cannot access protected endpoints without token', function () {
     $this->getJson('/api/v1/dashboard')->assertUnauthorized();
-    $this->getJson('/api/v1/requests')->assertUnauthorized();
     $this->getJson('/api/v1/bookings')->assertUnauthorized();
 });
 

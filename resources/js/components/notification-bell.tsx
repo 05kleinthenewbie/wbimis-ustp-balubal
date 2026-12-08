@@ -25,11 +25,6 @@ type NotificationItem = {
 };
 
 const typeStyles: Record<string, { icon: typeof Bell; color: string }> = {
-    service_request: {
-        icon: BellRing,
-        color: 'bg-ustp-light-blue/10 text-ustp-light-blue',
-    },
-    job_order: { icon: Bell, color: 'bg-ustp-gold/10 text-ustp-gold-dark' },
     booking: { icon: Bell, color: 'bg-emerald-500/10 text-emerald-600' },
     account_approval: {
         icon: Check,
@@ -40,8 +35,6 @@ const typeStyles: Record<string, { icon: typeof Bell; color: string }> = {
 };
 
 const typeFallbackLinks: Record<string, string> = {
-    service_request: '/requests',
-    job_order: '/job-orders',
     booking: '/bookings',
     account_approval: '/dashboard',
     account_rejection: '/dashboard',

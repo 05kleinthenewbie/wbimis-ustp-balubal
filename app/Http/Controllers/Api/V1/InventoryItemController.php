@@ -82,9 +82,8 @@ class InventoryItemController extends ApiController
         $this->ensureAdmin();
 
         $item = InventoryItem::with([
-            'defectiveRecords.jobOrder.serviceRequest.user',
+            'defectiveRecords',
             'incidentReports.reporter',
-            'requestItems.serviceRequest.user',
             'auditLogs.adminUser',
         ])->findOrFail($id);
 
