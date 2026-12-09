@@ -20,4 +20,10 @@ class Department extends Model
     {
         return $this->hasMany(AssetCustodian::class);
     }
+
+    /** @return HasMany<JobRequest, $this> */
+    public function jobRequests(): HasMany
+    {
+        return $this->hasMany(JobRequest::class);
+    }
 }

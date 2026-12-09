@@ -1,23 +1,30 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
-    LayoutDashboard,
-    Package,
+    AlertTriangle,
+    BarChart3,
+    Bell,
+    Building2,
     Calendar,
     CalendarCheck,
     CalendarClock,
-    Building2,
     CheckCircle2,
-    AlertTriangle,
-    History,
-    BarChart3,
-    Users,
-    UserCheck,
+    ClipboardList,
+    FileCheck2,
+    FilePlus2,
     Hammer,
-    Bell,
+    Headset,
+    History,
+    Inbox,
+    LayoutDashboard,
+    Package,
+    Palette,
     Settings,
     Shield,
-    Palette,
+    SlidersHorizontal,
+    UserCheck,
     UserRound,
+    Users,
+    Wrench,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
@@ -44,14 +51,150 @@ export function AppSidebar() {
         unreadNotificationsCount,
         pendingApprovalsCount,
         pendingBookingsCount,
-    } = usePage().props as any;
+        ictSupportAccess,
+        ictSupportBadges,
+    } = usePage().props as {
+        auth?: { user?: { role?: { role_name?: string } } };
+        unreadNotificationsCount?: number;
+        pendingApprovalsCount?: number;
+        pendingBookingsCount?: number;
+        ictSupportAccess?: {
+            canViewRequests?: boolean;
+            canCreateRequest?: boolean;
+            isIctPersonnel?: boolean;
+            isIctCoordinator?: boolean;
+            isDesignatedTechnician?: boolean;
+        };
+        ictSupportBadges?: {
+            incoming?: number;
+            pendingEvaluation?: number;
+            pendingAssignment?: number;
+            technicalServices?: number;
+        };
+    };
     const roleName = auth?.user?.role?.role_name;
     const unreadCount = Number(unreadNotificationsCount ?? 0);
     const pendingApprovalCount = Number(pendingApprovalsCount ?? 0);
     const pendingBookingCount = Number(pendingBookingsCount ?? 0);
+    const incomingSupportCount = Number(ictSupportBadges?.incoming ?? 0);
+    const pendingEvaluationCount = Number(
+        ictSupportBadges?.pendingEvaluation ?? 0,
+    );
+    const pendingAssignmentCount = Number(
+        ictSupportBadges?.pendingAssignment ?? 0,
+    );
+    const technicalServicesCount = Number(
+        ictSupportBadges?.technicalServices ?? 0,
+    );
+    const canViewIctRequests = ictSupportAccess?.canViewRequests ?? true;
+    const canCreateIctRequest = ictSupportAccess?.canCreateRequest ?? true;
+    const isIctCoordinator =
+        ictSupportAccess?.isIctCoordinator ?? roleName === 'ict_admin';
+    const isDesignatedTechnician =
+        ictSupportAccess?.isDesignatedTechnician ?? false;
+
+    const ictAdminSupportChildren: NavItem[] = [
+        ...(canCreateIctRequest
+            ? [
+                  {
+                      title: 'Submit Job Request',
+                      href: '/ict-support/requests/create',
+                      icon: FilePlus2,
+                  },
+              ]
+            : []),
+        ...(canViewIctRequests
+            ? [
+                  {
+                      title: 'Job Requests',
+                      href: '/ict-support/requests',
+                      icon: ClipboardList,
+                  },
+              ]
+            : []),
+        {
+            title: 'Incoming Requests',
+            href: '/ict-support/incoming',
+            icon: Inbox,
+            badge: incomingSupportCount,
+        },
+        ...(isIctCoordinator
+            ? [
+                  {
+                      title: 'Request Evaluation',
+                      href: '/ict-support/priority-evaluation',
+                      icon: SlidersHorizontal,
+                      badge: pendingEvaluationCount,
+                  },
+                  {
+                      title: 'Staff Assignment',
+                      href: '/ict-support/staff-assignment',
+                      icon: UserCheck,
+                      badge: pendingAssignmentCount,
+                  },
+              ]
+            : []),
+        {
+            title: 'Technical Services',
+            href: '/ict-support/technical-services',
+            icon: Wrench,
+            badge: technicalServicesCount,
+        },
+        {
+            title: 'Technical Reports',
+            href: '/ict-support/technical-reports',
+            icon: FileCheck2,
+        },
+    ];
+
+    const requesterSupportChildren: NavItem[] = [
+        ...(canCreateIctRequest
+            ? [
+                  {
+                      title:
+                          roleName === 'student'
+                              ? 'New Support Request'
+                              : 'Submit Job Request',
+                      href: '/ict-support/requests/create',
+                      icon: FilePlus2,
+                  },
+              ]
+            : []),
+        ...(canViewIctRequests
+            ? [
+                  {
+                      title: 'My Job Requests',
+                      href: '/ict-support/requests',
+                      icon: ClipboardList,
+                  },
+              ]
+            : []),
+        ...(isDesignatedTechnician
+            ? [
+                  {
+                      title: 'Technical Services',
+                      href: '/ict-support/technical-services',
+                      icon: Wrench,
+                      badge: technicalServicesCount,
+                  },
+                  {
+                      title: 'Technical Reports',
+                      href: '/ict-support/technical-reports',
+                      icon: FileCheck2,
+                  },
+              ]
+            : []),
+    ];
 
     const adminNavItems: NavItem[] = [
         { title: 'Dashboard', href: dashboardUrl, icon: LayoutDashboard },
+        {
+            title: 'ICT Technical Support',
+            href: '/ict-support/requests',
+            icon: Headset,
+            badge: incomingSupportCount,
+            children: ictAdminSupportChildren,
+        },
         {
             title: 'Inventory',
             href: '/inventory',
@@ -129,6 +272,16 @@ export function AppSidebar() {
 
     const facultyNavItems: NavItem[] = [
         { title: 'Dashboard', href: dashboardUrl, icon: LayoutDashboard },
+        ...(requesterSupportChildren.length > 0
+            ? [
+                  {
+                      title: 'ICT Technical Support',
+                      href: '/ict-support/requests',
+                      icon: Headset,
+                      children: requesterSupportChildren,
+                  },
+              ]
+            : []),
         {
             title: 'Facility Booking',
             href: '/bookings',
@@ -145,6 +298,16 @@ export function AppSidebar() {
 
     const studentNavItems: NavItem[] = [
         { title: 'Dashboard', href: dashboardUrl, icon: LayoutDashboard },
+        ...(requesterSupportChildren.length > 0
+            ? [
+                  {
+                      title: 'ICT Technical Support',
+                      href: '/ict-support/requests',
+                      icon: Headset,
+                      children: requesterSupportChildren,
+                  },
+              ]
+            : []),
     ];
 
     let mainNavItems: NavItem[] = facultyNavItems;

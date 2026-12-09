@@ -102,4 +102,10 @@ class Campus extends Model
     {
         return $this->hasMany(InventoryItem::class);
     }
+
+    /** @return HasMany<JobRequest, $this> */
+    public function jobRequests(): HasMany
+    {
+        return $this->hasMany(JobRequest::class);
+    }
 }

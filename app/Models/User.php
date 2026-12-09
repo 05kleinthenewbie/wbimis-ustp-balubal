@@ -9,6 +9,7 @@ use App\Services\StudentVerification\StudentVerificationService;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,8 +26,10 @@ use RuntimeException;
 
 /**
  * @property int $id
+ * @property int|null $campus_id
  * @property string $name
  * @property string $email
+ * @property string|null $contact_no
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property bool $is_approved
@@ -49,8 +52,10 @@ use RuntimeException;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $is_technician
+ * @property bool $is_designated_technician
+ * @property string|null $ict_authority_level
  */
-#[Fillable(['name', 'email', 'password', 'role_id', 'campus_id', 'department', 'employment_type', 'id_number', 'educational_level', 'year_level', 'gender', 'birth_date', 'home_address', 'contact_no', 'status', 'avatar', 'position', 'expertise', 'is_technician', 'is_approved', 'approval_status'])]
+#[Fillable(['name', 'email', 'password', 'role_id', 'campus_id', 'department', 'employment_type', 'id_number', 'educational_level', 'year_level', 'gender', 'birth_date', 'home_address', 'contact_no', 'status', 'avatar', 'position', 'expertise', 'is_technician', 'is_designated_technician', 'ict_authority_level', 'is_approved', 'approval_status'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'cor_path', 'employment_document_path', 'cor_verification_details'])]
 class User extends Authenticatable implements JWTSubject
 {
@@ -162,6 +167,7 @@ class User extends Authenticatable implements JWTSubject
             'birth_date' => 'date',
             'password' => 'hashed',
             'is_technician' => 'boolean',
+            'is_designated_technician' => 'boolean',
         ];
     }
 
@@ -240,6 +246,73 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
+     * Registered non-teaching personnel designated to handle assigned ICT job requests.
+     */
+    public function isDesignatedTechnician(): bool
+    {
+        return (bool) $this->is_designated_technician
+            && ! $this->isAdministrator()
+            && ! $this->isStudent()
+            && $this->employment_type === 'non_teaching';
+    }
+
+    /**
+     * ICT Coordinator / Head, TSU authority (DPM Note 2).
+     * ICT administrators without an explicit restricted authority level carry full authority.
+     */
+    public function isIctCoordinator(): bool
+    {
+        return $this->isAdministrator()
+            && in_array($this->ict_authority_level, [null, 'coordinator', 'director'], true);
+    }
+
+    /**
+     * ICT Director / Coordinator authority for repair technical report approvals (DPM Note 4.3).
+     */
+    public function isIctDirector(): bool
+    {
+        return $this->isAdministrator()
+            && in_array($this->ict_authority_level, [null, 'director', 'coordinator'], true);
+    }
+
+    /**
+     * Scope users eligible to be assigned as ICT technical staff (active ICT admins and designated non-teaching staff).
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeAssignableTechnicalStaff(Builder $query): Builder
+    {
+        return $query->where('status', 'active')
+            ->where('is_technician', false)
+            ->where(function (Builder $builder): void {
+                $builder->whereHas('role', fn (Builder $role) => $role->where('role_name', 'ict_admin'))
+                    ->orWhere(function (Builder $nonTeaching): void {
+                        $nonTeaching->where('is_designated_technician', true)
+                            ->where('approval_status', 'approved')
+                            ->whereHas('role', fn (Builder $role) => $role->where('role_name', 'faculty'))
+                            ->whereHas('facultyProfile', fn (Builder $profile) => $profile->where('employment_type', 'non_teaching'));
+                    });
+            });
+    }
+
+    /**
+     * Scope active non-teaching personnel not yet designated as ICT technical staff.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeAvailableNonTeachingStaff(Builder $query): Builder
+    {
+        return $query->where('status', 'active')
+            ->where('approval_status', 'approved')
+            ->where('is_technician', false)
+            ->where('is_designated_technician', false)
+            ->whereHas('role', fn (Builder $role) => $role->where('role_name', 'faculty'))
+            ->whereHas('facultyProfile', fn (Builder $profile) => $profile->where('employment_type', 'non_teaching'));
+    }
+
+    /**
      * ICT Admins manage accounts and approvals; they are never gated by
      * the pending-approval workflow.
      */
@@ -275,6 +348,56 @@ class User extends Authenticatable implements JWTSubject
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
+    }
+
+    /**
+     * Job requests submitted by this user.
+     *
+     * @return HasMany<JobRequest, $this>
+     */
+    public function jobRequests(): HasMany
+    {
+        return $this->hasMany(JobRequest::class, 'requester_id');
+    }
+
+    /**
+     * Job requests assigned to this user as technical staff.
+     *
+     * @return HasMany<JobRequest, $this>
+     */
+    public function assignedJobRequests(): HasMany
+    {
+        return $this->hasMany(JobRequest::class, 'assigned_staff_id');
+    }
+
+    /**
+     * Job requests evaluated by this user as ICT Coordinator / Head, TSU.
+     *
+     * @return HasMany<JobRequest, $this>
+     */
+    public function evaluatedJobRequests(): HasMany
+    {
+        return $this->hasMany(JobRequest::class, 'evaluated_by_id');
+    }
+
+    /**
+     * Repair technical reports submitted by this user.
+     *
+     * @return HasMany<TechnicalReport, $this>
+     */
+    public function submittedTechnicalReports(): HasMany
+    {
+        return $this->hasMany(TechnicalReport::class, 'submitted_by_id');
+    }
+
+    /**
+     * Repair technical reports reviewed by this user as ICT Director / Coordinator.
+     *
+     * @return HasMany<TechnicalReport, $this>
+     */
+    public function reviewedTechnicalReports(): HasMany
+    {
+        return $this->hasMany(TechnicalReport::class, 'approver_id');
     }
 
     /**

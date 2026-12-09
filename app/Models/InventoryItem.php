@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -239,6 +240,48 @@ class InventoryItem extends Model
         'inspection_date' => 'date',
         'sticker_date' => 'date',
     ];
+
+    /**
+     * Job request item links referencing this inventory item.
+     *
+     * @return HasMany<JobRequestItem, $this>
+     */
+    public function jobRequestItems(): HasMany
+    {
+        return $this->hasMany(JobRequestItem::class, 'inventory_item_id');
+    }
+
+    /**
+     * Job requests referencing this inventory item.
+     *
+     * @return BelongsToMany<JobRequest, $this>
+     */
+    public function jobRequests(): BelongsToMany
+    {
+        return $this->belongsToMany(JobRequest::class, 'job_request_items', 'inventory_item_id', 'job_request_id')
+            ->withPivot('reported_issue')
+            ->withTimestamps();
+    }
+
+    /**
+     * Job requests where this inventory item was issued as a temporary replacement (DPM Note 2.1.e).
+     *
+     * @return HasMany<JobRequest, $this>
+     */
+    public function replacementJobRequests(): HasMany
+    {
+        return $this->hasMany(JobRequest::class, 'replacement_inventory_item_id');
+    }
+
+    /**
+     * Repair technical reports evaluating this inventory item.
+     *
+     * @return HasMany<TechnicalReport, $this>
+     */
+    public function technicalReports(): HasMany
+    {
+        return $this->hasMany(TechnicalReport::class, 'inventory_item_id');
+    }
 
     /**
      * Get all defective_equipment records for this item.

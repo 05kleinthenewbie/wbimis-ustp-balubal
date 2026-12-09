@@ -50,6 +50,8 @@ class DatabaseSeeder extends Seeder
         );
 
         $this->call(DemoNonTeachingFacultySeeder::class);
+        $this->call(DpmSettingsSeeder::class);
+        $this->call(IctServiceCatalogSeeder::class);
         $this->call(FacilitySeeder::class);
         $this->call(InventoryItemSeeder::class);
     }

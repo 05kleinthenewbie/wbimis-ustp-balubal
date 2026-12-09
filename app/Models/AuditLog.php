@@ -27,6 +27,8 @@ class AuditLog extends Model
 
     /**
      * Get the admin who performed this action.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function adminUser(): BelongsTo
     {
@@ -46,9 +48,10 @@ class AuditLog extends Model
         ?string $details = null,
         ?array $oldValues = null,
         ?array $newValues = null,
+        ?int $actorId = null,
     ): void {
         static::create([
-            'admin_user_id' => Auth::id() ?? Auth::guard('api')->id(),
+            'admin_user_id' => $actorId ?? Auth::id() ?? Auth::guard('api')->id(),
             'action_taken' => $action,
             'module_name' => $module,
             'record_id' => $recordId,

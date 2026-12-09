@@ -9,6 +9,7 @@ class DefectiveEquipment extends Model
 {
     protected $fillable = [
         'item_id',
+        'job_request_id',
         'damage_description',
         'repair_status',
         'date_reported',
@@ -20,9 +21,21 @@ class DefectiveEquipment extends Model
 
     /**
      * Get the inventory item flagged as defective.
+     *
+     * @return BelongsTo<InventoryItem, $this>
      */
     public function inventoryItem(): BelongsTo
     {
         return $this->belongsTo(InventoryItem::class, 'item_id');
+    }
+
+    /**
+     * Get the job request from which this defect was flagged, if any.
+     *
+     * @return BelongsTo<JobRequest, $this>
+     */
+    public function jobRequest(): BelongsTo
+    {
+        return $this->belongsTo(JobRequest::class, 'job_request_id');
     }
 }

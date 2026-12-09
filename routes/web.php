@@ -5,6 +5,12 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FacilityController;
+use App\Http\Controllers\IctSupport\IncomingRequestController;
+use App\Http\Controllers\IctSupport\JobRequestController;
+use App\Http\Controllers\IctSupport\PriorityEvaluationController;
+use App\Http\Controllers\IctSupport\StaffAssignmentController;
+use App\Http\Controllers\IctSupport\TechnicalReportController;
+use App\Http\Controllers\IctSupport\TechnicalServiceController;
 use App\Http\Controllers\IncidentReportController;
 use App\Http\Controllers\InventoryItemController;
 use App\Http\Controllers\NotificationController;
@@ -70,6 +76,39 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::post('push-subscriptions', [PushSubscriptionController::class, 'store'])->middleware('throttle:20,1')->name('push-subscriptions.store');
     Route::delete('push-subscriptions', [PushSubscriptionController::class, 'destroy'])->middleware('throttle:20,1')->name('push-subscriptions.destroy');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::prefix('ict-support')->name('ict-support.')->group(function () {
+        Route::get('requests', [JobRequestController::class, 'index'])->name('requests.index');
+        Route::get('requests/create', [JobRequestController::class, 'create'])->name('requests.create');
+        Route::post('requests', [JobRequestController::class, 'store'])->name('requests.store');
+        Route::get('requests/{jobRequest}', [JobRequestController::class, 'show'])->name('requests.show');
+        Route::post('requests/{jobRequest}/resubmit', [JobRequestController::class, 'resubmit'])->name('requests.resubmit');
+        Route::patch('requests/{jobRequest}/remote-permission', [JobRequestController::class, 'remotePermission'])->name('requests.remote-permission');
+        Route::get('requests/{jobRequest}/attachments/{attachment}', [JobRequestController::class, 'downloadAttachment'])->name('requests.attachments.download');
+
+        Route::get('incoming', [IncomingRequestController::class, 'index'])->name('incoming.index');
+        Route::post('incoming/{jobRequest}/acknowledge', [IncomingRequestController::class, 'acknowledge'])->name('incoming.acknowledge');
+        Route::post('incoming/{jobRequest}/request-info', [IncomingRequestController::class, 'requestInfo'])->name('incoming.request-info');
+        Route::post('incoming/{jobRequest}/reject', [IncomingRequestController::class, 'reject'])->name('incoming.reject');
+
+        Route::get('priority-evaluation', [PriorityEvaluationController::class, 'index'])->name('priority-evaluation.index');
+        Route::post('priority-evaluation/{jobRequest}', [PriorityEvaluationController::class, 'evaluate'])->name('priority-evaluation.evaluate');
+
+        Route::get('staff-assignment', [StaffAssignmentController::class, 'index'])->name('staff-assignment.index');
+        Route::post('staff-assignment/{jobRequest}', [StaffAssignmentController::class, 'assign'])->name('staff-assignment.assign');
+
+        Route::get('technical-services', [TechnicalServiceController::class, 'index'])->name('technical-services.index');
+        Route::get('technical-services/{jobRequest}', [TechnicalServiceController::class, 'show'])->name('technical-services.show');
+        Route::post('technical-services/{jobRequest}/accept', [TechnicalServiceController::class, 'accept'])->name('technical-services.accept');
+        Route::post('technical-services/{jobRequest}/logs', [TechnicalServiceController::class, 'logService'])->name('technical-services.logs.store');
+        Route::post('technical-services/{jobRequest}/equipment', [TechnicalServiceController::class, 'linkEquipment'])->name('technical-services.equipment.link');
+        Route::patch('technical-services/{jobRequest}/equipment/{inventoryItem}/condition', [TechnicalServiceController::class, 'updateEquipmentCondition'])->name('technical-services.equipment.condition');
+        Route::post('technical-services/{jobRequest}/replacement', [TechnicalServiceController::class, 'issueReplacement'])->name('technical-services.replacement.store');
+        Route::post('technical-services/{jobRequest}/complete', [TechnicalServiceController::class, 'complete'])->name('technical-services.complete');
+
+        Route::get('technical-reports', [TechnicalReportController::class, 'index'])->name('technical-reports.index');
+        Route::get('technical-reports/{technicalReport}', [TechnicalReportController::class, 'show'])->name('technical-reports.show');
+        Route::post('requests/{jobRequest}/technical-reports', [TechnicalReportController::class, 'store'])->name('technical-reports.store');
+    });
     Route::get('bookings/approvals', [BookingController::class, 'approvals'])->name('bookings.approvals');
     Route::resource('bookings', BookingController::class)->except(['edit', 'destroy']);
     Route::resource('facilities', FacilityController::class)->except(['show']);
