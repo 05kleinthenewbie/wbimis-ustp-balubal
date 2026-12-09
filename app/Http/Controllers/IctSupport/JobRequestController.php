@@ -581,6 +581,13 @@ class JobRequestController extends Controller
         abort_unless($attachment->job_request_id === $jobRequest->id, 404);
         abort_unless(Storage::disk('local')->exists($attachment->file_path), 404);
 
-        return Storage::disk('local')->download($attachment->file_path, $attachment->original_name);
+        $safeFilename = basename(str_replace(['\\', '/', "\0"], '_', $attachment->original_name));
+        if ($safeFilename === '' || $safeFilename === '.' || $safeFilename === '..') {
+            $safeFilename = 'attachment-'.$attachment->id;
+        }
+
+        return Storage::disk('local')->download($attachment->file_path, $safeFilename, [
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 }

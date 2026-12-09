@@ -1463,6 +1463,12 @@ class JobRequestWorkflowService
         /** @var TechnicalReport $updated */
         $updated = DB::transaction(function () use ($report, $approver, $decision, $remarks): TechnicalReport {
             $lockedReport = TechnicalReport::query()->lockForUpdate()->findOrFail($report->id);
+            if ($lockedReport->isFinalized()) {
+                throw ValidationException::withMessages([
+                    'approval_status' => "Technical Report {$lockedReport->report_number} has already been finalized ({$lockedReport->approval_status}) and cannot be overwritten.",
+                ]);
+            }
+
             $lockedRequest = JobRequest::query()->lockForUpdate()->findOrFail($lockedReport->job_request_id);
 
             $oldReportValues = $lockedReport->only(['approval_status', 'approver_id', 'approver_remarks']);
@@ -1512,8 +1518,15 @@ class JobRequestWorkflowService
                 $submitter,
                 "Technical Report {$updated->report_number} has been {$decision}.".(filled($remarks) ? " Remarks: {$remarks}" : ''),
                 'technical_report',
-                '/ict-support/technical-reports',
+                '/ict-support/technical-reports/'.$updated->id,
                 $updated->jobRequest,
+            );
+        }
+
+        if ($updated->jobRequest !== null && $updated->jobRequest->requester_id !== $submitter?->id) {
+            $this->notifications->notifyRequester(
+                $updated->jobRequest,
+                "Repair Technical Report {$updated->report_number} for your job request {$updated->jobRequest->form_number} has been ".str_replace('_', ' ', $decision).'.',
             );
         }
 

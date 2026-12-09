@@ -101,13 +101,20 @@ class WorkingHoursSlaService
 
     /**
      * Calculate exact elapsed official working hours between two timestamps.
+     *
+     * @param  array{
+     *   work_start_hour?: int,
+     *   work_end_hour?: int,
+     *   working_days?: list<int>
+     * }|null  $slaConfig
      */
-    public function workingHoursElapsed(CarbonInterface $startAt, ?CarbonInterface $endAt = null): float
+    public function workingHoursElapsed(CarbonInterface $startAt, ?CarbonInterface $endAt = null, ?array $slaConfig = null): float
     {
-        $sla = SystemSetting::slaReference();
-        $workStart = max(0, min(22, (int) $sla['work_start_hour']));
-        $workEnd = max($workStart + 1, min(24, (int) $sla['work_end_hour']));
-        $workingDays = $sla['working_days'] !== [] ? $sla['working_days'] : [1, 2, 3, 4, 5];
+        $sla = $slaConfig ?? SystemSetting::slaReference();
+        $workStart = max(0, min(22, (int) ($sla['work_start_hour'] ?? 8)));
+        $workEnd = max($workStart + 1, min(24, (int) ($sla['work_end_hour'] ?? 17)));
+        $configuredDays = $sla['working_days'] ?? [1, 2, 3, 4, 5];
+        $workingDays = $configuredDays !== [] ? $configuredDays : [1, 2, 3, 4, 5];
 
         $cursor = CarbonImmutable::instance($startAt);
         $end = CarbonImmutable::instance($endAt ?? now());
@@ -209,6 +216,84 @@ class WorkingHoursSlaService
         $cutoff = CarbonImmutable::instance($jobRequest->out_of_commission_since)->addDays($thresholdDays);
 
         return CarbonImmutable::instance($asOf ?? now())->gt($cutoff);
+    }
+
+    /**
+     * Compute real working-hours SLA status, elapsed hours, and remaining hours from official configuration.
+     *
+     * @param  array{
+     *   response_hours?: int,
+     *   work_start_hour?: int,
+     *   work_end_hour?: int,
+     *   working_days?: list<int>
+     * }|null  $slaConfig
+     * @return array{
+     *   status: string,
+     *   sla_target_hours: int,
+     *   elapsed_working_hours: float,
+     *   remaining_working_hours: float,
+     *   is_overdue: bool,
+     *   is_approaching: bool,
+     *   due_at: string|null
+     * }
+     */
+    public function responseSlaSnapshot(JobRequest $jobRequest, ?CarbonInterface $asOf = null, ?array $slaConfig = null): array
+    {
+        $sla = $slaConfig ?? SystemSetting::slaReference();
+        $targetHours = max(1, (int) ($sla['response_hours'] ?? 24));
+        $now = CarbonImmutable::instance($asOf ?? now());
+
+        $startAt = $jobRequest->requested_at ?? $jobRequest->created_at ?? $now;
+        $isClosedOrRejected = in_array($jobRequest->status, [
+            JobRequest::STATUS_CLOSED,
+            JobRequest::STATUS_REJECTED,
+        ], true);
+
+        if ($jobRequest->responded_at !== null) {
+            $elapsed = $this->workingHoursElapsed($startAt, $jobRequest->responded_at, $sla);
+            $remaining = max(0.0, round($targetHours - $elapsed, 2));
+
+            return [
+                'status' => 'responded',
+                'sla_target_hours' => $targetHours,
+                'elapsed_working_hours' => $elapsed,
+                'remaining_working_hours' => $remaining,
+                'is_overdue' => $jobRequest->response_due_at !== null && CarbonImmutable::instance($jobRequest->responded_at)->gt($jobRequest->response_due_at),
+                'is_approaching' => false,
+                'due_at' => $jobRequest->response_due_at?->toIso8601String(),
+            ];
+        }
+
+        if ($isClosedOrRejected) {
+            $endAt = $jobRequest->closed_at ?? $now;
+            $elapsed = $this->workingHoursElapsed($startAt, $endAt, $sla);
+
+            return [
+                'status' => 'closed',
+                'sla_target_hours' => $targetHours,
+                'elapsed_working_hours' => $elapsed,
+                'remaining_working_hours' => 0.0,
+                'is_overdue' => false,
+                'is_approaching' => false,
+                'due_at' => $jobRequest->response_due_at?->toIso8601String(),
+            ];
+        }
+
+        $elapsed = $this->workingHoursElapsed($startAt, $now, $sla);
+        $remaining = max(0.0, round($targetHours - $elapsed, 2));
+        $isOverdue = $this->isResponseOverdue($jobRequest, $now);
+        $approachingWindow = max(2.0, round($targetHours * 0.25, 2));
+        $isApproaching = ! $isOverdue && $remaining <= $approachingWindow;
+
+        return [
+            'status' => $isOverdue ? 'overdue' : ($isApproaching ? 'approaching' : 'on_track'),
+            'sla_target_hours' => $targetHours,
+            'elapsed_working_hours' => $elapsed,
+            'remaining_working_hours' => $remaining,
+            'is_overdue' => $isOverdue,
+            'is_approaching' => $isApproaching,
+            'due_at' => $jobRequest->response_due_at?->toIso8601String(),
+        ];
     }
 
     /**

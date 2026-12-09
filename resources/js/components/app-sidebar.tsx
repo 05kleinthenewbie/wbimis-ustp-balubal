@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     AlertTriangle,
+    Archive,
     BarChart3,
     Bell,
     Building2,
@@ -8,7 +9,9 @@ import {
     CalendarCheck,
     CalendarClock,
     CheckCircle2,
+    ClipboardCheck,
     ClipboardList,
+    FileBarChart2,
     FileCheck2,
     FilePlus2,
     Hammer,
@@ -20,6 +23,7 @@ import {
     Palette,
     Settings,
     Shield,
+    ShieldCheck,
     SlidersHorizontal,
     UserCheck,
     UserRound,
@@ -63,13 +67,17 @@ export function AppSidebar() {
             canCreateRequest?: boolean;
             isIctPersonnel?: boolean;
             isIctCoordinator?: boolean;
+            isIctDirector?: boolean;
             isDesignatedTechnician?: boolean;
+            canViewReports?: boolean;
         };
         ictSupportBadges?: {
             incoming?: number;
             pendingEvaluation?: number;
             pendingAssignment?: number;
             technicalServices?: number;
+            awaitingVerification?: number;
+            repairApprovals?: number;
         };
     };
     const roleName = auth?.user?.role?.role_name;
@@ -86,14 +94,27 @@ export function AppSidebar() {
     const technicalServicesCount = Number(
         ictSupportBadges?.technicalServices ?? 0,
     );
+    const awaitingVerificationCount = Number(
+        ictSupportBadges?.awaitingVerification ?? 0,
+    );
+    const repairApprovalsCount = Number(
+        ictSupportBadges?.repairApprovals ?? 0,
+    );
     const canViewIctRequests = ictSupportAccess?.canViewRequests ?? true;
     const canCreateIctRequest = ictSupportAccess?.canCreateRequest ?? true;
     const isIctCoordinator =
         ictSupportAccess?.isIctCoordinator ?? roleName === 'ict_admin';
+    const isIctDirector = ictSupportAccess?.isIctDirector ?? false;
     const isDesignatedTechnician =
         ictSupportAccess?.isDesignatedTechnician ?? false;
+    const canViewIctReports = ictSupportAccess?.canViewReports ?? false;
 
     const ictAdminSupportChildren: NavItem[] = [
+        {
+            title: 'ICT Dashboard',
+            href: '/ict-support/dashboard',
+            icon: LayoutDashboard,
+        },
         ...(canCreateIctRequest
             ? [
                   {
@@ -145,9 +166,48 @@ export function AppSidebar() {
             href: '/ict-support/technical-reports',
             icon: FileCheck2,
         },
+        ...(isIctDirector
+            ? [
+                  {
+                      title: 'Repair Approvals',
+                      href: '/ict-support/repair-approvals',
+                      icon: ShieldCheck,
+                      badge: repairApprovalsCount,
+                  },
+              ]
+            : []),
+        {
+            title: 'Verification & Feedback',
+            href: '/ict-support/verification-feedback',
+            icon: ClipboardCheck,
+            badge: awaitingVerificationCount,
+        },
+        {
+            title: 'Closed Requests',
+            href: '/ict-support/closed',
+            icon: Archive,
+        },
+        ...(canViewIctReports
+            ? [
+                  {
+                      title: 'ICT Support Reports',
+                      href: '/ict-support/reports',
+                      icon: FileBarChart2,
+                  },
+              ]
+            : []),
     ];
 
     const requesterSupportChildren: NavItem[] = [
+        ...(canViewIctRequests
+            ? [
+                  {
+                      title: 'ICT Dashboard',
+                      href: '/ict-support/dashboard',
+                      icon: LayoutDashboard,
+                  },
+              ]
+            : []),
         ...(canCreateIctRequest
             ? [
                   {
@@ -181,6 +241,29 @@ export function AppSidebar() {
                       title: 'Technical Reports',
                       href: '/ict-support/technical-reports',
                       icon: FileCheck2,
+                  },
+                  ...(canViewIctReports
+                      ? [
+                            {
+                                title: 'ICT Support Reports',
+                                href: '/ict-support/reports',
+                                icon: FileBarChart2,
+                            },
+                        ]
+                      : []),
+              ]
+            : []),
+        ...(canViewIctRequests
+            ? [
+                  {
+                      title: 'Verification & Feedback',
+                      href: '/ict-support/verification-feedback',
+                      icon: ClipboardCheck,
+                  },
+                  {
+                      title: 'Closed Requests',
+                      href: '/ict-support/closed',
+                      icon: Archive,
                   },
               ]
             : []),

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\Booking;
 use App\Models\JobRequest;
+use App\Models\TechnicalReport;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -74,13 +75,17 @@ class HandleInertiaRequests extends Middleware
                 'canCreateRequest' => $user->can('create', JobRequest::class),
                 'isIctPersonnel' => $user->isAdministrator(),
                 'isIctCoordinator' => $user->isIctCoordinator(),
+                'isIctDirector' => $user->isIctDirector(),
                 'isDesignatedTechnician' => $user->isDesignatedTechnician(),
+                'canViewReports' => $user->isAdministrator() || $user->isDesignatedTechnician(),
             ] : [
                 'canViewRequests' => false,
                 'canCreateRequest' => false,
                 'isIctPersonnel' => false,
                 'isIctCoordinator' => false,
+                'isIctDirector' => false,
                 'isDesignatedTechnician' => false,
+                'canViewReports' => false,
             ],
             'ictSupportBadges' => function () use ($user): array {
                 if (! $user) {
@@ -89,6 +94,8 @@ class HandleInertiaRequests extends Middleware
                         'pendingEvaluation' => 0,
                         'pendingAssignment' => 0,
                         'technicalServices' => 0,
+                        'awaitingVerification' => 0,
+                        'repairApprovals' => 0,
                     ];
                 }
 
@@ -101,6 +108,8 @@ class HandleInertiaRequests extends Middleware
                         'pendingEvaluation' => 0,
                         'pendingAssignment' => 0,
                         'technicalServices' => 0,
+                        'awaitingVerification' => 0,
+                        'repairApprovals' => 0,
                     ];
                 }
 
@@ -112,6 +121,8 @@ class HandleInertiaRequests extends Middleware
                             JobRequest::STATUS_EVALUATED,
                             JobRequest::STATUS_ASSIGNED,
                             JobRequest::STATUS_IN_PROGRESS,
+                            JobRequest::STATUS_COMPLETED,
+                            JobRequest::STATUS_PENDING_VERIFICATION,
                             JobRequest::STATUS_REOPENED,
                         ])
                         ->toBase()
@@ -119,13 +130,20 @@ class HandleInertiaRequests extends Middleware
                         ->selectRaw("COALESCE(SUM(CASE WHEN status = 'incoming' THEN 1 ELSE 0 END), 0) as pending_evaluation")
                         ->selectRaw("COALESCE(SUM(CASE WHEN status = 'evaluated' THEN 1 ELSE 0 END), 0) as pending_assignment")
                         ->selectRaw("COALESCE(SUM(CASE WHEN assigned_staff_id IS NOT NULL AND status IN ('assigned', 'in_progress', 'reopened') THEN 1 ELSE 0 END), 0) as technical_services")
+                        ->selectRaw("COALESCE(SUM(CASE WHEN status IN ('completed', 'pending_verification') THEN 1 ELSE 0 END), 0) as awaiting_verification")
                         ->first();
+
+                    $repairApprovals = $user->isIctDirector()
+                        ? TechnicalReport::query()->where('approval_status', TechnicalReport::APPROVAL_PENDING)->count()
+                        : 0;
 
                     return [
                         'incoming' => (int) ($counts->incoming ?? 0),
                         'pendingEvaluation' => $user->isIctCoordinator() ? (int) ($counts->pending_evaluation ?? 0) : 0,
                         'pendingAssignment' => $user->isIctCoordinator() ? (int) ($counts->pending_assignment ?? 0) : 0,
                         'technicalServices' => (int) ($counts->technical_services ?? 0),
+                        'awaitingVerification' => (int) ($counts->awaiting_verification ?? 0),
+                        'repairApprovals' => $repairApprovals,
                     ];
                 }
 
@@ -143,6 +161,8 @@ class HandleInertiaRequests extends Middleware
                     'pendingEvaluation' => 0,
                     'pendingAssignment' => 0,
                     'technicalServices' => $assignedCount,
+                    'awaitingVerification' => 0,
+                    'repairApprovals' => 0,
                 ];
             },
             'notifications' => fn () => $user

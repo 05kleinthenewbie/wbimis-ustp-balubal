@@ -5,12 +5,17 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FacilityController;
+use App\Http\Controllers\IctSupport\ClosedRequestController;
+use App\Http\Controllers\IctSupport\IctDashboardController;
+use App\Http\Controllers\IctSupport\IctSupportReportController;
 use App\Http\Controllers\IctSupport\IncomingRequestController;
 use App\Http\Controllers\IctSupport\JobRequestController;
 use App\Http\Controllers\IctSupport\PriorityEvaluationController;
+use App\Http\Controllers\IctSupport\RepairApprovalController;
 use App\Http\Controllers\IctSupport\StaffAssignmentController;
 use App\Http\Controllers\IctSupport\TechnicalReportController;
 use App\Http\Controllers\IctSupport\TechnicalServiceController;
+use App\Http\Controllers\IctSupport\VerificationFeedbackController;
 use App\Http\Controllers\IncidentReportController;
 use App\Http\Controllers\InventoryItemController;
 use App\Http\Controllers\NotificationController;
@@ -77,9 +82,11 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::delete('push-subscriptions', [PushSubscriptionController::class, 'destroy'])->middleware('throttle:20,1')->name('push-subscriptions.destroy');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::prefix('ict-support')->name('ict-support.')->group(function () {
+        Route::get('dashboard', IctDashboardController::class)->name('dashboard');
+
         Route::get('requests', [JobRequestController::class, 'index'])->name('requests.index');
         Route::get('requests/create', [JobRequestController::class, 'create'])->name('requests.create');
-        Route::post('requests', [JobRequestController::class, 'store'])->name('requests.store');
+        Route::post('requests', [JobRequestController::class, 'store'])->middleware('throttle:60,1')->name('requests.store');
         Route::get('requests/{jobRequest}', [JobRequestController::class, 'show'])->name('requests.show');
         Route::post('requests/{jobRequest}/resubmit', [JobRequestController::class, 'resubmit'])->name('requests.resubmit');
         Route::patch('requests/{jobRequest}/remote-permission', [JobRequestController::class, 'remotePermission'])->name('requests.remote-permission');
@@ -108,6 +115,19 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
         Route::get('technical-reports', [TechnicalReportController::class, 'index'])->name('technical-reports.index');
         Route::get('technical-reports/{technicalReport}', [TechnicalReportController::class, 'show'])->name('technical-reports.show');
         Route::post('requests/{jobRequest}/technical-reports', [TechnicalReportController::class, 'store'])->name('technical-reports.store');
+
+        Route::get('repair-approvals', [RepairApprovalController::class, 'index'])->name('repair-approvals.index');
+        Route::post('repair-approvals/{technicalReport}/review', [RepairApprovalController::class, 'review'])->name('repair-approvals.review');
+
+        Route::get('verification-feedback', [VerificationFeedbackController::class, 'index'])->name('verification-feedback.index');
+        Route::post('verification-feedback/{jobRequest}', [VerificationFeedbackController::class, 'verify'])->name('verification-feedback.verify');
+        Route::post('requests/{jobRequest}/close', [VerificationFeedbackController::class, 'close'])->name('requests.close');
+
+        Route::get('closed', [ClosedRequestController::class, 'index'])->name('closed.index');
+
+        Route::get('reports', [IctSupportReportController::class, 'index'])->name('reports.index');
+        Route::get('reports/export', [IctSupportReportController::class, 'export'])->middleware('throttle:30,1')->name('reports.export');
+        Route::get('reports/print', [IctSupportReportController::class, 'print'])->middleware('throttle:30,1')->name('reports.print');
     });
     Route::get('bookings/approvals', [BookingController::class, 'approvals'])->name('bookings.approvals');
     Route::resource('bookings', BookingController::class)->except(['edit', 'destroy']);

@@ -562,3 +562,252 @@ export type TechnicalReportDetail = {
         action_date: string | null;
     }[];
 };
+
+export type IctDashboardKpis = {
+    total_requests: number;
+    pending_requests: number;
+    awaiting_evaluation: number;
+    awaiting_assignment: number;
+    in_progress: number;
+    awaiting_verification: number;
+    completed_requests: number;
+    closed_requests: number;
+    repair_approval_pending: number;
+    overdue_requests: number;
+    approaching_sla: number;
+    equipment_under_repair: number;
+    defective_linked_equipment: number;
+};
+
+export type IctDashboardWatchlistItem = {
+    id: number;
+    form_number: string;
+    status: string;
+    priority_level: string | null;
+    requester_name: string;
+    department_name: string | null;
+    sla_status: string;
+    elapsed_working_hours: number;
+    remaining_working_hours: number;
+    is_overdue: boolean;
+    is_approaching: boolean;
+    needs_temp_replacement: boolean;
+    due_at: string | null;
+};
+
+export type IctDashboardProps = {
+    roleScope: 'admin' | 'technician' | 'requester';
+    kpis: IctDashboardKpis;
+    charts: {
+        byStatus: { status: string; count: number }[];
+        byCategory: { name: string; count: number }[];
+        byDepartment: { name: string; count: number }[];
+        monthlyTrends: {
+            month: string;
+            submitted: number;
+            completed: number;
+            closed: number;
+        }[];
+        technicianWorkload: {
+            id: number;
+            name: string;
+            expertise: string | null;
+            active: number;
+            completed: number;
+        }[];
+    };
+    slaWatchlist: IctDashboardWatchlistItem[];
+    can: {
+        viewIncoming: boolean;
+        evaluatePriority: boolean;
+        assignStaff: boolean;
+        approveRepairs: boolean;
+        viewTechnicalServices: boolean;
+        viewReports: boolean;
+    };
+};
+
+export type RepairApprovalItem = {
+    id: number;
+    report_number: string;
+    revision_no: number;
+    service_dates: string | null;
+    diagnostic_summary: string;
+    work_performed: string | null;
+    parts_used: string | null;
+    equipment_condition: string | null;
+    recommendation: string;
+    repair_outcome: string;
+    approval_status: string;
+    approver_remarks: string | null;
+    is_finalized: boolean;
+    submitted_at: string | null;
+    reviewed_at: string | null;
+    submitted_by: {
+        id: number;
+        name: string;
+        expertise: string | null;
+    } | null;
+    approver: { name: string } | null;
+    previous_report: {
+        id: number;
+        report_number: string;
+        revision_no: number;
+        approval_status: string;
+    } | null;
+    inventory_item: {
+        id: number;
+        property_no: string;
+        item_name: string;
+        brand: string | null;
+        model: string | null;
+        serial_no: string | null;
+        condition: string;
+    } | null;
+    job_request: {
+        id: number;
+        form_number: string;
+        status: string;
+        requester_name: string | null;
+        department_name: string | null;
+        defective_records: {
+            id: number;
+            damage_description: string;
+            repair_status: string;
+        }[];
+    } | null;
+    attachments: JobRequestAttachmentEntry[];
+    can: {
+        approve: boolean;
+    };
+};
+
+export type VerificationFeedbackItem = {
+    id: number;
+    form_number: string;
+    status: string;
+    is_repair_request: boolean;
+    has_approved_report: boolean;
+    problem_description: string;
+    staff_findings: string | null;
+    recommendation: string | null;
+    completed_at: string | null;
+    requester_verified: boolean | null;
+    verified_at: string | null;
+    verification_remarks: string | null;
+    rating: number | null;
+    feedback_comment: string | null;
+    closed_at: string | null;
+    requester: { id: number; name: string } | null;
+    department: { name: string } | null;
+    assigned_staff: {
+        id: number;
+        name: string;
+        expertise: string | null;
+    } | null;
+    closed_by: { name: string } | null;
+    verification_history: {
+        id: number;
+        log_type: string;
+        from_status: string | null;
+        to_status: string | null;
+        remarks: string | null;
+        actor_name: string;
+        created_at: string | null;
+    }[];
+    can: {
+        verifyAndRate: boolean;
+        close: boolean;
+    };
+};
+
+export type ClosedRequestItem = {
+    id: number;
+    form_number: string;
+    status: string;
+    priority_level: string | null;
+    problem_description: string;
+    rating: number | null;
+    feedback_comment: string | null;
+    requested_at: string | null;
+    closed_at: string | null;
+    requester: { name: string } | null;
+    department: { name: string } | null;
+    assigned_staff: { name: string } | null;
+    closed_by: { name: string } | null;
+    services: {
+        id: number;
+        service_type_name: string | null;
+    }[];
+};
+
+export type IctSupportReportData = {
+    generatedAt: string;
+    filters: {
+        date_from: string;
+        date_to: string;
+        category_id: string;
+        department_id: string;
+        status: string;
+    };
+    summary: {
+        total_requests: number;
+        closed_requests: number;
+        repair_requests: number;
+        sla_compliance_rate: number;
+        sla_within: number;
+        sla_overdue: number;
+        sla_approaching: number;
+        avg_response_working_hours: number;
+        average_rating: number | null;
+        rated_count: number;
+        temp_replacements: number;
+    };
+    breakdowns: {
+        byStatus: { label: string; count: number }[];
+        byDepartment: { label: string; count: number }[];
+        byCategory: { label: string; count: number }[];
+    };
+    technicianWorkload: {
+        name: string;
+        assigned: number;
+        active: number;
+        completed: number;
+    }[];
+    defectiveSummary: {
+        id: number;
+        form_number: string | null;
+        property_no: string | null;
+        item_name: string | null;
+        condition: string | null;
+        repair_status: string;
+        damage_description: string;
+        date_reported: string | null;
+    }[];
+    repairApprovalHistory: {
+        id: number;
+        report_number: string;
+        revision_no: number;
+        form_number: string | null;
+        equipment: string;
+        repair_outcome: string;
+        approval_status: string;
+        submitted_by: string;
+        approver: string | null;
+        submitted_at: string | null;
+        reviewed_at: string | null;
+    }[];
+    monthlyStats: {
+        period: string;
+        submitted: number;
+        completed: number;
+        closed: number;
+    }[];
+    annualStats: {
+        year: string;
+        submitted: number;
+        completed: number;
+        closed: number;
+    }[];
+    isAdmin: boolean;
+};

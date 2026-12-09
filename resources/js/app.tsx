@@ -27,6 +27,7 @@ createInertiaApp({
             case name === 'privacy-policy':
             case name === 'data-privacy':
             case name === 'acceptable-use':
+            case name === 'ict-support/reports/print':
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;
