@@ -198,6 +198,7 @@ class SystemSetting extends Model
     }
 
     /**
+     * @param  list<int>  $default
      * @return list<int>
      */
     public static function getIntList(string $key, array $default = []): array

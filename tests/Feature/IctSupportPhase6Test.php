@@ -15,8 +15,10 @@ use Database\Seeders\DpmSettingsSeeder;
 use Database\Seeders\IctServiceCatalogSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
@@ -351,4 +353,66 @@ test('ict dashboard and reports scale in O(1) queries without n+1 loops under mu
         ->and($loadedReportQueries)->toBeLessThanOrEqual($baselineReportQueries)
         ->and($loadedDashboardQueries)->toBeLessThanOrEqual(40)
         ->and($loadedReportQueries)->toBeLessThanOrEqual(40);
+});
+
+test('all ict support pages render cleanly per authorized role and module migrations roll back cleanly', function () {
+    $director = phase6User('ict_admin', ['ict_authority_level' => 'director']);
+    $tech = phase6User('faculty', ['employment_type' => 'non_teaching', 'is_designated_technician' => true]);
+    $faculty = phase6User('faculty');
+    $student = phase6User('student');
+
+    foreach ([
+        'ict-support.dashboard',
+        'ict-support.requests.index',
+        'ict-support.requests.create',
+        'ict-support.incoming.index',
+        'ict-support.priority-evaluation.index',
+        'ict-support.staff-assignment.index',
+        'ict-support.technical-services.index',
+        'ict-support.technical-reports.index',
+        'ict-support.repair-approvals.index',
+        'ict-support.verification-feedback.index',
+        'ict-support.closed.index',
+        'ict-support.reports.index',
+        'ict-support.reports.print',
+    ] as $routeName) {
+        $this->actingAs($director)->get(route($routeName))->assertOk();
+    }
+
+    foreach ([
+        'ict-support.dashboard',
+        'ict-support.requests.index',
+        'ict-support.requests.create',
+        'ict-support.technical-services.index',
+        'ict-support.technical-reports.index',
+        'ict-support.verification-feedback.index',
+        'ict-support.closed.index',
+        'ict-support.reports.index',
+    ] as $techRoute) {
+        $this->actingAs($tech)->get(route($techRoute))->assertOk();
+    }
+
+    foreach ([$faculty, $student] as $requester) {
+        foreach ([
+            'ict-support.dashboard',
+            'ict-support.requests.index',
+            'ict-support.requests.create',
+            'ict-support.verification-feedback.index',
+            'ict-support.closed.index',
+        ] as $requesterRoute) {
+            $this->actingAs($requester)->get(route($requesterRoute))->assertOk();
+        }
+    }
+
+    // Verify clean rollback and re-migration of all 4 ICT Support migrations on isolated test connection
+    Artisan::call('migrate:rollback', ['--step' => 4, '--force' => true]);
+    expect(Schema::hasTable('job_requests'))->toBeFalse()
+        ->and(Schema::hasTable('technical_reports'))->toBeFalse()
+        ->and(Schema::hasTable('ict_service_categories'))->toBeFalse();
+
+    Artisan::call('migrate', ['--force' => true]);
+    expect(Schema::hasTable('job_requests'))->toBeTrue()
+        ->and(Schema::hasTable('technical_reports'))->toBeTrue()
+        ->and(Schema::hasTable('ict_service_categories'))->toBeTrue()
+        ->and(Schema::hasColumn('users', 'ict_authority_level'))->toBeTrue();
 });
