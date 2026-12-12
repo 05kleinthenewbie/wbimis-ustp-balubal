@@ -364,7 +364,7 @@ class TechnicalServiceController extends Controller
                     'email' => $jobRequest->requester->email,
                     'contact' => $jobRequest->requester_contact,
                     'department' => $jobRequest->department->name
-                        ?? $jobRequest->requester->facultyProfile->department->name
+                        ?? $jobRequest->requester->facultyProfile?->department->name
                         ?? $jobRequest->requester->studentProfile?->program?->name,
                 ] : null,
                 'campus' => $jobRequest->campus ? ['name' => $jobRequest->campus->name] : null,

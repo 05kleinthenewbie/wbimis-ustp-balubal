@@ -330,7 +330,7 @@ export function AppSidebar() {
             ],
         },
         {
-            title: 'Laboratory Incident Reports',
+            title: 'Laboratory Incident Recording',
             href: '/incidents',
             icon: AlertTriangle,
         },

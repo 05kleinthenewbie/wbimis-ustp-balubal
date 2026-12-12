@@ -96,7 +96,7 @@ test('admin can export the report summary as csv', function () {
         ->toContain('Facility Utilization')
         ->toContain('Computer Laboratory - Total bookings')
         ->toContain('Incidents')
-        ->toContain('Liabilities');
+        ->not->toContain('Liabilities');
 });
 
 test('reports page includes the overview and six month activity summary', function () {

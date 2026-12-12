@@ -141,7 +141,12 @@ class JobRequestWorkflowService
      */
     public function submit(User $requester, array $data): JobRequest
     {
-        if ($requester->status !== 'active' || $requester->approval_status !== 'approved' || $requester->isTechnician()) {
+        $isApprovedRequester = $requester->isAdministrator()
+            || ($requester->isStudent()
+                ? $requester->approval_status === 'approved'
+                : ($requester->is_approved || $requester->approval_status === 'approved'));
+
+        if ($requester->status !== 'active' || ! $isApprovedRequester || $requester->isTechnician()) {
             throw new AuthorizationException('Only approved active users may submit job requests.');
         }
 
@@ -162,6 +167,12 @@ class JobRequestWorkflowService
         }
 
         if ($requester->isStudent()) {
+            if (($data['items'] ?? []) !== []) {
+                throw ValidationException::withMessages([
+                    'items' => 'Students may only submit E-mail and Microsoft 365 service requests without inventory equipment.',
+                ]);
+            }
+
             foreach ($serviceTypes as $type) {
                 if (! $type->student_eligible) {
                     throw ValidationException::withMessages([

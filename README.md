@@ -7,7 +7,7 @@ Web-based ICT Management and Information System (`wbimis-ustp-balubal`) for the 
 - **ICT Technical Support & Services (`DPM-USTP-ICT-001 Rev 00` / `FM-USTP-ICT-001 Rev 00`):** Digital Job Request submission, intake triage, rule-assisted priority evaluation, coordinator dispatch, technical service logging, inventory/defective equipment integration, repair technical reports, director/coordinator repair approvals, requestor verification & feedback, formal request closure, role-scoped SLA dashboard, and privacy-safe CSV/Excel/printable PDF reporting.
 - **Inventory Management:** Equipment registry, shelf-life monitoring, defective and under-repair tracking, and QR code labeling.
 - **Facility Booking:** Computer laboratory and AV room reservations, calendar view, and booking approvals.
-- **Laboratory Incident Reports:** Laboratory incident logging and tracking.
+- **Laboratory Incident Recording:** Laboratory incident logging and tracking.
 - **Administration & Communications:** Role-based user management, student/account verification approvals, configurable DPM/SLA settings, system audit logs, email notifications (SMTP/Brevo), and Web Push notifications.
 
 ## Documentation

@@ -39,9 +39,9 @@ const modules = [
     },
     {
         icon: Shield,
-        title: 'Laboratory Incident Reports',
+        title: 'Laboratory Incident Recording',
         description:
-            'ICT Administrator-managed module for documenting laboratory incidents and assigning user equipment liabilities.',
+            'ICT Administrator-managed module for documenting laboratory incidents and tracking resolution.',
     },
     {
         icon: Mail,
@@ -82,7 +82,7 @@ const roles = [
         icon: Shield,
         role: 'ICT Administrator',
         description:
-            'Oversee campus ICT operations including managing inventory, approving facility bookings, reviewing student accounts, and recording laboratory incidents and liabilities.',
+            'Oversee campus ICT operations including managing inventory, approving facility bookings, reviewing student accounts, and recording laboratory incidents.',
         features: [
             'Approve Accounts & Bookings',
             'Monitor Inventory',
@@ -378,10 +378,9 @@ export default function Welcome() {
                                 </h1>
                                 <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/70 sm:mt-7 sm:text-lg">
                                     A centralized platform for managing ICT
-                                    inventory, defective equipment, incident
-                                    reporting with user liability, facility
-                                    bookings, and notifications across the
-                                    Balubal Campus.
+                                    inventory, defective equipment, laboratory
+                                    incident recording, facility bookings, and
+                                    notifications across the Balubal Campus.
                                 </p>
                                 <div className="mt-7 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:gap-4">
                                     {auth.user ? (
@@ -556,7 +555,7 @@ export default function Welcome() {
                                             {
                                                 icon: Shield,
                                                 title: 'Accountability',
-                                                text: 'Incidents, liabilities, and audit logs keep every action traceable.',
+                                                text: 'Incident records and audit logs keep every action traceable.',
                                             },
                                             {
                                                 icon: Users,
@@ -647,8 +646,8 @@ export default function Welcome() {
                                         {
                                             title: 'Accountability',
                                             items: [
-                                                'Laboratory incident reporting',
-                                                'Liability assignment and settlement',
+                                                'Laboratory incident recording',
+                                                'Incident resolution tracking',
                                                 'Activity and audit trail',
                                             ],
                                         },
@@ -1080,7 +1079,7 @@ export default function Welcome() {
                                             href="#modules"
                                             className="transition-colors hover:text-ustp-gold"
                                         >
-                                            Liability Settlement
+                                            Incident Recording
                                         </a>
                                     </li>
                                     <li>

@@ -284,9 +284,7 @@ class JobRequestController extends Controller
                 'id_number' => $isStudent
                     ? ($user->studentProfile->id_number ?? '')
                     : ($user->facultyProfile->id_number ?? $user->employee_id_number ?? ''),
-                'role_label' => $user->isAdministrator()
-                    ? 'ICT Personnel'
-                    : ($isStudent ? 'Student' : 'Faculty / Non-Teaching'),
+                'role_label' => $this->resolveRequesterRoleLabel($user),
             ],
         ]);
     }
@@ -426,9 +424,7 @@ class JobRequestController extends Controller
                     'name' => $jobRequest->requester->name,
                     'email' => $isAdmin || $isRequester ? $jobRequest->requester->email : null,
                     'contact' => $jobRequest->requester_contact,
-                    'role_label' => $jobRequest->requester->isStudent()
-                        ? 'Student'
-                        : ($jobRequest->requester->isAdministrator() ? 'ICT Personnel' : 'Faculty / Non-Teaching'),
+                    'role_label' => $this->resolveRequesterRoleLabel($jobRequest->requester),
                     'program_or_department' => $jobRequest->requester->isStudent()
                         ? $jobRequest->requester->studentProfile?->program?->name
                         : ($jobRequest->department->name ?? $jobRequest->requester->facultyProfile?->department?->name),
@@ -570,6 +566,21 @@ class JobRequestController extends Controller
                     ? 'Remote support access permission granted for this job request.'
                     : 'Remote support access permission revoked.'
             );
+    }
+
+    private function resolveRequesterRoleLabel(User $user): string
+    {
+        if ($user->isAdministrator()) {
+            return 'ICT Admin';
+        }
+
+        if ($user->isStudent()) {
+            return 'Student';
+        }
+
+        return $user->employment_type === 'non_teaching'
+            ? 'Non-Teaching'
+            : 'Faculty';
     }
 
     /**

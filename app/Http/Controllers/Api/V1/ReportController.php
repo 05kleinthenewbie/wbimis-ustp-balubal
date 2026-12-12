@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\V1;
 use App\Models\Booking;
 use App\Models\IncidentReport;
 use App\Models\InventoryItem;
-use App\Models\UserLiability;
 use Illuminate\Http\JsonResponse;
 
 class ReportController extends ApiController
@@ -47,8 +46,6 @@ class ReportController extends ApiController
                 'by_type' => IncidentReport::selectRaw('incident_type, count(*) as total')
                     ->groupBy('incident_type')
                     ->pluck('total', 'incident_type'),
-                'liabilities_assigned' => UserLiability::count(),
-                'liabilities_settled' => UserLiability::where('liability_status', 'settled')->count(),
             ],
         ]);
     }

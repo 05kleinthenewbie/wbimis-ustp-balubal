@@ -16,7 +16,7 @@ class IncidentReportController extends ApiController
     {
         $this->ensureAdmin();
 
-        $query = IncidentReport::with(['reporter', 'inventoryItem', 'userLiabilities'])->latest();
+        $query = IncidentReport::with(['reporter', 'inventoryItem'])->latest();
 
         return response()->json([
             'data' => $query->get(),
@@ -46,7 +46,7 @@ class IncidentReportController extends ApiController
 
         return response()->json([
             'message' => 'Incident report submitted successfully.',
-            'incident' => $incident->load(['reporter', 'inventoryItem', 'userLiabilities']),
+            'incident' => $incident->load(['reporter', 'inventoryItem']),
         ], 201);
     }
 
@@ -58,7 +58,7 @@ class IncidentReportController extends ApiController
         $this->ensureAdmin();
 
         $incident = IncidentReport::with([
-            'reporter', 'inventoryItem', 'userLiabilities.user',
+            'reporter', 'inventoryItem',
         ])->findOrFail($id);
 
         return response()->json(['incident' => $incident]);
@@ -73,27 +73,14 @@ class IncidentReportController extends ApiController
 
         $validated = $request->validate([
             'status' => ['required', 'in:open,under_review,resolved'],
-            'liability_user_id' => ['nullable', 'exists:users,id'],
-            'liability_description' => ['nullable', 'string'],
-            'liability_amount' => ['nullable', 'required_with:liability_user_id', 'numeric', 'min:0', 'max:9999999999.99'],
         ]);
 
         $incident = IncidentReport::findOrFail($id);
         $incident->update(['status' => $validated['status']]);
 
-        if (! empty($validated['liability_user_id'])) {
-            $incident->userLiabilities()->create([
-                'user_id' => $validated['liability_user_id'],
-                'liability_description' => $validated['liability_description'] ?? null,
-                'liability_amount' => $validated['liability_amount'] ?? null,
-                'liability_status' => 'pending',
-                'date_assigned' => now(),
-            ]);
-        }
-
         return response()->json([
             'message' => 'Incident updated successfully.',
-            'incident' => $incident->load(['reporter', 'inventoryItem', 'userLiabilities.user']),
+            'incident' => $incident->load(['reporter', 'inventoryItem']),
         ]);
     }
 }

@@ -28,7 +28,7 @@ test('students are blocked from the facility booking pages', function () {
     ])->assertForbidden();
 });
 
-test('students are blocked from laboratory incident pages and liabilities route is removed', function () {
+test('students are blocked from laboratory incident pages and liabilities routes are removed', function () {
     $student = accessUser('student');
     $admin = accessUser('ict_admin');
     $incident = IncidentReport::create([
@@ -36,12 +36,6 @@ test('students are blocked from laboratory incident pages and liabilities route 
         'incident_type' => 'Theft or loss',
         'incident_description' => 'Admin recorded incident',
         'status' => 'open',
-    ]);
-    $liability = $incident->userLiabilities()->create([
-        'user_id' => $student->id,
-        'liability_description' => 'Keyboard damage',
-        'liability_status' => 'pending',
-        'date_assigned' => now(),
     ]);
 
     $this->actingAs($student)->get(route('incidents.index'))->assertForbidden();
@@ -53,9 +47,9 @@ test('students are blocked from laboratory incident pages and liabilities route 
     ])->assertForbidden();
     $this->actingAs($student)->get(route('incidents.show', $incident))->assertForbidden();
     $this->actingAs($student)->put(route('incidents.update', $incident), ['status' => 'closed'])->assertForbidden();
-    $this->actingAs($student)->post(route('incidents.liabilities.resolve', [$incident, $liability]), ['liability_status' => 'waived'])->assertForbidden();
 
     $this->actingAs($student)->get('/liabilities')->assertNotFound();
+    $this->actingAs($admin)->post("/incidents/{$incident->id}/liabilities/1/resolve", ['liability_status' => 'waived'])->assertNotFound();
 });
 
 test('students are blocked from booking api endpoints', function () {

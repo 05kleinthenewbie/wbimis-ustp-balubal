@@ -214,7 +214,7 @@ export default function IncidentsCreate({ inventoryItems }: Props) {
 
     return (
         <>
-            <Head title="Report Laboratory Incident" />
+            <Head title="Record Laboratory Incident" />
 
             <div className="relative min-h-full flex-1 overflow-hidden bg-slate-50 px-4 py-6 text-slate-800 sm:px-6 lg:px-8">
                 <div className="relative mx-auto max-w-3xl space-y-6">
@@ -624,9 +624,9 @@ export default function IncidentsCreate({ inventoryItems }: Props) {
 
                         {/* Notice */}
                         <div className="rounded-xl border border-ustp-gold/20 bg-ustp-gold/4 p-3 text-xs leading-5 text-slate-500">
-                            After review, the ICT Administrator may assign
-                            liability to involved parties. You'll be notified of
-                            any resulting action.
+                            Recorded laboratory incidents are logged for campus
+                            ICT review, resolution tracking, and evidence
+                            archival.
                         </div>
 
                         {/* Submit */}

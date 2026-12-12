@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\IncidentReport;
 use App\Models\InventoryItem;
 use App\Models\Notification;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -40,7 +39,7 @@ class IncidentReportController extends Controller
     {
         $this->ensureAdmin();
 
-        $incidents = IncidentReport::with(['reporter', 'inventoryItem', 'userLiabilities'])
+        $incidents = IncidentReport::with(['reporter', 'inventoryItem'])
             ->latest()
             ->get();
 
@@ -108,13 +107,12 @@ class IncidentReportController extends Controller
         $this->ensureAdmin();
 
         $incident = IncidentReport::with([
-            'reporter', 'inventoryItem', 'userLiabilities.user', 'attachments',
+            'reporter', 'inventoryItem', 'attachments',
         ])->findOrFail($id);
 
         return Inertia::render('incidents/show', [
             'incident' => $incident,
             'isAdmin' => true,
-            'users' => User::query()->orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -127,9 +125,8 @@ class IncidentReportController extends Controller
         $user = Auth::user();
         $isAdmin = $user->role->role_name === 'ict_admin';
         $isReporter = $incidentReport->reported_by === $user->id;
-        $isLiable = $incidentReport->userLiabilities()->where('user_id', $user->id)->exists();
 
-        abort_unless($isAdmin || $isReporter || $isLiable, 403, 'You cannot access this attachment.');
+        abort_unless($isAdmin || $isReporter, 403, 'You cannot access this attachment.');
 
         $record = $incidentReport->attachments()->findOrFail($attachment);
 
@@ -160,12 +157,9 @@ class IncidentReportController extends Controller
         $validated = $request->validate([
             'status' => ['required', 'in:open,under_review,resolved,closed'],
             'resolution_notes' => ['nullable', 'string', 'max:2000', 'required_if:status,resolved,closed'],
-            'liability_user_id' => ['nullable', 'exists:users,id'],
-            'liability_description' => ['nullable', 'string'],
-            'liability_amount' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
         ]);
 
-        $incident = IncidentReport::with('userLiabilities')->findOrFail($id);
+        $incident = IncidentReport::findOrFail($id);
         $oldStatus = $incident->status;
         $newStatus = $validated['status'];
 
@@ -176,30 +170,12 @@ class IncidentReportController extends Controller
                         .' to '.str_replace('_', ' ', $newStatus).'.',
                 ]);
             }
-
-            if (in_array($newStatus, ['resolved', 'closed'], true)
-                && $incident->userLiabilities()->where('liability_status', 'pending')->exists()) {
-                throw ValidationException::withMessages([
-                    'status' => 'Settle or waive pending liabilities before resolving or closing this incident.',
-                ]);
-            }
         }
 
         $incident->update([
             'status' => $newStatus,
             'resolution_notes' => $validated['resolution_notes'] ?? $incident->resolution_notes,
         ]);
-
-        if (! empty($validated['liability_user_id'])) {
-            $liability = $incident->userLiabilities()->create([
-                'user_id' => $validated['liability_user_id'],
-                'liability_description' => $validated['liability_description'] ?? null,
-                'liability_amount' => $validated['liability_amount'] ?? null,
-                'liability_status' => 'pending',
-                'date_assigned' => now(),
-            ]);
-
-        }
 
         if ($newStatus !== $oldStatus && $incident->reported_by !== Auth::id() && $incident->reporter?->isAdministrator()) {
             Notification::create([
@@ -213,31 +189,6 @@ class IncidentReportController extends Controller
         }
 
         return redirect()->back()->with('status', 'Incident updated successfully.');
-    }
-
-    /**
-     * Settle or waive a liability assigned from this incident.
-     */
-    public function resolveLiability(Request $request, string $incident, string $liability)
-    {
-        $this->ensureAdmin();
-
-        $validated = $request->validate([
-            'liability_status' => ['required', 'in:settled,waived'],
-        ]);
-
-        $incidentReport = IncidentReport::findOrFail($incident);
-        $liabilityRecord = $incidentReport->userLiabilities()->findOrFail($liability);
-
-        $liabilityRecord->update([
-            'liability_status' => $validated['liability_status'],
-            'date_settled' => now(),
-        ]);
-
-        return redirect()->back()->with(
-            'status',
-            'Liability marked as '.$validated['liability_status'].'.',
-        );
     }
 
     /**

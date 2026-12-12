@@ -10,7 +10,6 @@ import { toast } from 'sonner';
 import { BackButton } from '@/components/back-button';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
     Select,
@@ -22,15 +21,6 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
-type Liability = {
-    id: number;
-    liability_description: string | null;
-    liability_amount: string | null;
-    liability_status: string;
-    acknowledged_at: string | null;
-    user: { name: string };
-};
-
 type IncidentDetail = {
     id: number;
     incident_type: string;
@@ -40,7 +30,6 @@ type IncidentDetail = {
     resolution_notes: string | null;
     reporter: { name: string };
     inventory_item: { item_name: string; property_no: string } | null;
-    user_liabilities: Liability[];
     attachments: {
         id: number;
         file_name: string;
@@ -48,15 +37,9 @@ type IncidentDetail = {
     }[];
 };
 
-type UserOption = {
-    id: number;
-    name: string;
-};
-
 type Props = {
     incident: IncidentDetail;
     isAdmin: boolean;
-    users?: UserOption[];
 };
 
 const statusConfig: Record<
@@ -106,14 +89,6 @@ const statusSteps = [
     { key: 'closed', label: 'Closed' },
 ];
 
-const liabilityStatusConfig: Record<string, string> = {
-    pending: 'border-amber-200 bg-amber-50 text-amber-700',
-    settled: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-    waived: 'border-slate-200 bg-slate-50 text-slate-500',
-};
-
-const NONE_VALUE = '__none__';
-
 function formatDate(value: string | null): string {
     if (!value) {
         return 'Not specified';
@@ -124,17 +99,6 @@ function formatDate(value: string | null): string {
         day: 'numeric',
         year: 'numeric',
     });
-}
-
-function formatAmount(value: string | null): string | null {
-    if (value === null || value === '') {
-        return null;
-    }
-
-    return `₱${Number(value).toLocaleString('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    })}`;
 }
 
 function StatusStepper({ current }: { current: string }) {
@@ -201,49 +165,22 @@ function StatusStepper({ current }: { current: string }) {
     );
 }
 
-export default function IncidentsShow({
-    incident,
-    isAdmin,
-    users = [],
-}: Props) {
+export default function IncidentsShow({ incident, isAdmin }: Props) {
     const [status, setStatus] = useState(incident.status);
     const [resolutionNotes, setResolutionNotes] = useState(
         incident.resolution_notes ?? '',
     );
-    const [liabilityUserId, setLiabilityUserId] = useState('');
-    const [liabilityUserSearch, setLiabilityUserSearch] = useState('');
-    const [liabilityDescription, setLiabilityDescription] = useState('');
-    const [liabilityAmount, setLiabilityAmount] = useState('');
     const [processing, setProcessing] = useState(false);
-    const [resolvingId, setResolvingId] = useState<number | null>(null);
     const { errors } = usePage<{ errors: Record<string, string> }>().props;
 
     const displayStatus = status;
     const statusCfg = statusConfig[displayStatus] ?? statusConfig.open;
     const statusChanged = status !== incident.status;
-    const filteredLiabilityUsers = users.filter((user) =>
-        user.name
-            .toLowerCase()
-            .includes(liabilityUserSearch.trim().toLowerCase()),
-    );
     const dirty =
-        statusChanged ||
-        resolutionNotes !== (incident.resolution_notes ?? '') ||
-        (liabilityUserId !== '' && liabilityUserId !== NONE_VALUE) ||
-        liabilityDescription.trim() !== '' ||
-        liabilityAmount.trim() !== '';
+        statusChanged || resolutionNotes !== (incident.resolution_notes ?? '');
 
     function handleSave() {
         if (!dirty) {
-            return;
-        }
-
-        const hasAssignee =
-            liabilityUserId !== '' && liabilityUserId !== NONE_VALUE;
-
-        if (!hasAssignee && liabilityAmount.trim() !== '') {
-            toast.error('Select a user before entering a liability amount.');
-
             return;
         }
 
@@ -253,21 +190,11 @@ export default function IncidentsShow({
             {
                 status,
                 resolution_notes: resolutionNotes || null,
-                liability_user_id: hasAssignee ? liabilityUserId : null,
-                liability_description: liabilityDescription || null,
-                liability_amount:
-                    liabilityAmount.trim() === ''
-                        ? null
-                        : liabilityAmount.trim(),
             },
             {
                 onFinish: () => setProcessing(false),
                 onSuccess: () => {
                     toast.success('Laboratory incident updated successfully.');
-                    setLiabilityUserId('');
-                    setLiabilityUserSearch('');
-                    setLiabilityDescription('');
-                    setLiabilityAmount('');
                 },
                 onError: (validationErrors) => {
                     const firstError = Object.values(validationErrors)[0];
@@ -284,32 +211,6 @@ export default function IncidentsShow({
     function handleReset() {
         setStatus(incident.status);
         setResolutionNotes(incident.resolution_notes ?? '');
-        setLiabilityUserId('');
-        setLiabilityUserSearch('');
-        setLiabilityDescription('');
-        setLiabilityAmount('');
-    }
-
-    function handleResolveLiability(
-        liabilityId: number,
-        liabilityStatus: 'settled' | 'waived',
-    ) {
-        setResolvingId(liabilityId);
-        router.post(
-            `/incidents/${incident.id}/liabilities/${liabilityId}/resolve`,
-            { liability_status: liabilityStatus },
-            {
-                onFinish: () => setResolvingId(null),
-                onSuccess: () => {
-                    toast.success(`Liability marked as ${liabilityStatus}.`);
-                },
-                onError: () => {
-                    toast.error(
-                        'Could not update the liability. Please try again.',
-                    );
-                },
-            },
-        );
     }
 
     return (
@@ -493,126 +394,6 @@ export default function IncidentsShow({
                                     </ul>
                                 </section>
                             )}
-
-                            {/* Liability records */}
-                            {incident.user_liabilities.length > 0 && (
-                                <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                                    <div className="flex items-center gap-3 border-b border-slate-200 bg-ustp-gold/4 px-5 py-4 md:px-6">
-                                        <div>
-                                            <p className="text-sm font-semibold text-slate-800">
-                                                Liability records
-                                            </p>
-                                            <p className="mt-0.5 text-[11px] text-slate-400">
-                                                {
-                                                    incident.user_liabilities
-                                                        .length
-                                                }{' '}
-                                                record
-                                                {incident.user_liabilities
-                                                    .length !== 1
-                                                    ? 's'
-                                                    : ''}{' '}
-                                                assigned
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="divide-y divide-slate-200">
-                                        {incident.user_liabilities.map(
-                                            (liability) => (
-                                                <div
-                                                    key={liability.id}
-                                                    className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6"
-                                                >
-                                                    <div>
-                                                        <p className="text-sm font-medium text-slate-800">
-                                                            {
-                                                                liability.user
-                                                                    .name
-                                                            }
-                                                        </p>
-                                                        {liability.liability_description && (
-                                                            <p className="mt-1 text-xs text-slate-400">
-                                                                {
-                                                                    liability.liability_description
-                                                                }
-                                                            </p>
-                                                        )}
-
-                                                        {formatAmount(
-                                                            liability.liability_amount,
-                                                        ) && (
-                                                            <p className="mt-1 text-xs font-medium text-slate-600">
-                                                                {formatAmount(
-                                                                    liability.liability_amount,
-                                                                )}
-                                                            </p>
-                                                        )}
-                                                        <p className="mt-1 text-xs text-slate-500">
-                                                            {liability.acknowledged_at
-                                                                ? `Acknowledged ${new Date(liability.acknowledged_at).toLocaleString()}`
-                                                                : 'Not yet acknowledged'}
-                                                        </p>
-                                                    </div>
-
-                                                    <div className="flex items-center gap-2">
-                                                        <span
-                                                            className={`w-fit rounded-full border px-2.5 py-0.5 text-[11px] font-medium capitalize ${liabilityStatusConfig[liability.liability_status] ?? 'border-slate-200 bg-slate-50 text-slate-500'}`}
-                                                        >
-                                                            {
-                                                                liability.liability_status
-                                                            }
-                                                        </span>
-
-                                                        {isAdmin &&
-                                                            liability.liability_status ===
-                                                                'pending' && (
-                                                                <div className="flex gap-1.5">
-                                                                    <Button
-                                                                        type="button"
-                                                                        variant="ghost"
-                                                                        disabled={
-                                                                            resolvingId ===
-                                                                            liability.id
-                                                                        }
-                                                                        className="h-7 border border-emerald-200 bg-emerald-50 px-2.5 text-[11px] font-medium text-emerald-700 hover:bg-emerald-100"
-                                                                        onClick={() =>
-                                                                            handleResolveLiability(
-                                                                                liability.id,
-                                                                                'settled',
-                                                                            )
-                                                                        }
-                                                                    >
-                                                                        <CheckCircle2 className="size-3" />
-                                                                        Settle
-                                                                    </Button>
-
-                                                                    <Button
-                                                                        type="button"
-                                                                        variant="ghost"
-                                                                        disabled={
-                                                                            resolvingId ===
-                                                                            liability.id
-                                                                        }
-                                                                        className="h-7 border border-slate-200 bg-slate-50 px-2.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100"
-                                                                        onClick={() =>
-                                                                            handleResolveLiability(
-                                                                                liability.id,
-                                                                                'waived',
-                                                                            )
-                                                                        }
-                                                                    >
-                                                                        Waive
-                                                                    </Button>
-                                                                </div>
-                                                            )}
-                                                    </div>
-                                                </div>
-                                            ),
-                                        )}
-                                    </div>
-                                </section>
-                            )}
                         </div>
 
                         {/* Admin review sidebar */}
@@ -624,7 +405,8 @@ export default function IncidentsShow({
                                             Review incident
                                         </p>
                                         <p className="mt-0.5 text-[11px] text-slate-400">
-                                            Update status and assign liability
+                                            Update incident status and resolution
+                                            notes
                                         </p>
                                     </div>
                                 </div>
@@ -693,165 +475,6 @@ export default function IncidentsShow({
                                         {errors.resolution_notes && (
                                             <p className="text-[11px] text-red-600">
                                                 {errors.resolution_notes}
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    <div className="grid gap-2">
-                                        <Label className="text-xs font-medium text-slate-600">
-                                            Assign liability{' '}
-                                            <span className="font-normal text-slate-400">
-                                                (optional)
-                                            </span>
-                                        </Label>
-                                        <Input
-                                            value={liabilityUserSearch}
-                                            onChange={(event) =>
-                                                setLiabilityUserSearch(
-                                                    event.target.value,
-                                                )
-                                            }
-                                            placeholder="Type a name to search..."
-                                            className="h-10 border-slate-300 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus-visible:border-ustp-gold/40 focus-visible:ring-1 focus-visible:ring-ustp-gold/20"
-                                        />
-
-                                        <div className="max-h-48 overflow-y-auto rounded-lg border border-slate-200 bg-white">
-                                            {liabilityUserId && (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => {
-                                                        setLiabilityUserId('');
-                                                        setLiabilityUserSearch(
-                                                            '',
-                                                        );
-                                                    }}
-                                                    className="flex w-full items-center justify-between border-b border-slate-100 px-3 py-2 text-left text-xs text-slate-500 transition-colors hover:bg-slate-50"
-                                                >
-                                                    Clear selection
-                                                    <span className="text-[10px] text-slate-400">
-                                                        {
-                                                            users.find(
-                                                                (user) =>
-                                                                    String(
-                                                                        user.id,
-                                                                    ) ===
-                                                                    liabilityUserId,
-                                                            )?.name
-                                                        }
-                                                    </span>
-                                                </button>
-                                            )}
-
-                                            {filteredLiabilityUsers.length ===
-                                            0 ? (
-                                                <p className="px-3 py-3 text-xs text-slate-400">
-                                                    No users match “
-                                                    {liabilityUserSearch}”.
-                                                </p>
-                                            ) : (
-                                                filteredLiabilityUsers.map(
-                                                    (user) => {
-                                                        const selected =
-                                                            liabilityUserId ===
-                                                            String(user.id);
-
-                                                        return (
-                                                            <button
-                                                                key={user.id}
-                                                                type="button"
-                                                                onClick={() => {
-                                                                    setLiabilityUserId(
-                                                                        String(
-                                                                            user.id,
-                                                                        ),
-                                                                    );
-                                                                    setLiabilityUserSearch(
-                                                                        user.name,
-                                                                    );
-                                                                }}
-                                                                className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors ${
-                                                                    selected
-                                                                        ? 'bg-ustp-gold/10 font-medium text-ustp-navy'
-                                                                        : 'text-slate-600 hover:bg-slate-50'
-                                                                }`}
-                                                            >
-                                                                {user.name}
-                                                                {selected && (
-                                                                    <CheckCircle2 className="size-3.5 text-ustp-gold" />
-                                                                )}
-                                                            </button>
-                                                        );
-                                                    },
-                                                )
-                                            )}
-                                        </div>
-
-                                        {users.length === 0 && (
-                                            <p className="text-[11px] text-slate-400">
-                                                No users available for
-                                                assignment.
-                                            </p>
-                                        )}
-                                        {errors.liability_user_id && (
-                                            <p className="text-[11px] text-red-600">
-                                                {errors.liability_user_id}
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    <div className="grid gap-2">
-                                        <Label className="text-xs font-medium text-slate-600">
-                                            Liability amount{' '}
-                                            <span className="font-normal text-slate-400">
-                                                (optional)
-                                            </span>
-                                        </Label>
-                                        <Input
-                                            type="number"
-                                            min="0"
-                                            step="0.01"
-                                            inputMode="decimal"
-                                            placeholder="0.00"
-                                            value={liabilityAmount}
-                                            onChange={(
-                                                e: React.ChangeEvent<HTMLInputElement>,
-                                            ) =>
-                                                setLiabilityAmount(
-                                                    e.target.value,
-                                                )
-                                            }
-                                            className="border-slate-300 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus-visible:border-ustp-gold/40 focus-visible:ring-1 focus-visible:ring-ustp-gold/20"
-                                        />
-                                        {errors.liability_amount && (
-                                            <p className="text-[11px] text-red-600">
-                                                {errors.liability_amount}
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    <div className="grid gap-2">
-                                        <Label className="text-xs font-medium text-slate-600">
-                                            Notes{' '}
-                                            <span className="font-normal text-slate-400">
-                                                (optional)
-                                            </span>
-                                        </Label>
-                                        <Textarea
-                                            rows={3}
-                                            placeholder="Reason for liability or review notes..."
-                                            value={liabilityDescription}
-                                            onChange={(
-                                                e: React.ChangeEvent<HTMLTextAreaElement>,
-                                            ) =>
-                                                setLiabilityDescription(
-                                                    e.target.value,
-                                                )
-                                            }
-                                            className="border-slate-300 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus-visible:border-ustp-gold/40 focus-visible:ring-1 focus-visible:ring-ustp-gold/20"
-                                        />
-                                        {errors.liability_description && (
-                                            <p className="text-[11px] text-red-600">
-                                                {errors.liability_description}
                                             </p>
                                         )}
                                     </div>

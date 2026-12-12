@@ -9,7 +9,6 @@ use App\Models\IncidentReport;
 use App\Models\InventoryItem;
 use App\Models\Role;
 use App\Models\User;
-use App\Models\UserLiability;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -58,8 +57,6 @@ class ReportController extends Controller
                 'by_type' => IncidentReport::selectRaw('incident_type, count(*) as total')
                     ->groupBy('incident_type')
                     ->pluck('total', 'incident_type'),
-                'liabilities_assigned' => UserLiability::count(),
-                'liabilities_settled' => UserLiability::where('liability_status', 'settled')->count(),
             ],
             'userStats' => [
                 'total' => User::count(),
@@ -127,11 +124,6 @@ class ReportController extends Controller
         $appendBreakdown('Incidents', 'By type', IncidentReport::selectRaw('incident_type, count(*) as total')
             ->groupBy('incident_type')
             ->pluck('total', 'incident_type'));
-
-        $rows[] = ['Liabilities', 'Assigned', (string) UserLiability::count()];
-        $rows[] = ['Liabilities', 'Settled', (string) UserLiability::where('liability_status', 'settled')->count()];
-        $rows[] = ['Liabilities', 'Waived', (string) UserLiability::where('liability_status', 'waived')->count()];
-        $rows[] = ['Liabilities', 'Pending', (string) UserLiability::where('liability_status', 'pending')->count()];
 
         $appendBreakdown('User Accounts', 'By role', Role::withCount('users')->get()->pluck('users_count', 'role_name'));
         $rows[] = ['User Accounts', 'Total', (string) User::count()];

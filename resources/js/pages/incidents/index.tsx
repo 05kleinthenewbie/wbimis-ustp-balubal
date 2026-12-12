@@ -1,7 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { AlertTriangle, ArrowUpRight, Search, X } from 'lucide-react';
 import { useState } from 'react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -12,7 +11,6 @@ type IncidentItem = {
     status: string;
     reporter: { name: string };
     inventory_item: { item_name: string; property_no: string } | null;
-    user_liabilities: { id: number }[];
 };
 
 type Props = {
@@ -77,7 +75,7 @@ export default function IncidentsIndex({ incidents }: Props) {
 
     return (
         <>
-            <Head title="Laboratory Incident Reports" />
+            <Head title="Laboratory Incident Recording" />
 
             <div className="relative min-h-full flex-1 overflow-hidden bg-slate-50 px-4 py-6 text-slate-800 sm:px-6 lg:px-8">
                 <div className="relative mx-auto max-w-7xl space-y-6">
@@ -87,7 +85,7 @@ export default function IncidentsIndex({ incidents }: Props) {
                             className="h-11 w-full bg-ustp-gold px-5 text-sm font-semibold text-ustp-navy shadow-lg shadow-ustp-gold/10 transition-all hover:bg-ustp-gold-dark hover:text-white sm:w-auto"
                         >
                             <Link href="/incidents/create">
-                                Report Laboratory Incident
+                                Record Laboratory Incident
                             </Link>
                         </Button>
                     </div>
@@ -288,19 +286,6 @@ export default function IncidentsIndex({ incidents }: Props) {
                                                                         incident.incident_type
                                                                     }
                                                                 </p>
-
-                                                                {incident
-                                                                    .user_liabilities
-                                                                    .length >
-                                                                    0 && (
-                                                                    <Badge
-                                                                        variant="outline"
-                                                                        className="mt-1.5 border-red-200 bg-red-50 text-[10px] text-red-600"
-                                                                    >
-                                                                        Liability
-                                                                        assigned
-                                                                    </Badge>
-                                                                )}
                                                             </div>
                                                         </div>
                                                     </td>
@@ -432,19 +417,7 @@ export default function IncidentsIndex({ incidents }: Props) {
                                                 </span>
                                             </div>
 
-                                            <div className="mt-2 flex items-center justify-between">
-                                                {incident.user_liabilities
-                                                    .length > 0 ? (
-                                                    <Badge
-                                                        variant="outline"
-                                                        className="border-red-200 bg-red-50 text-[10px] text-red-600"
-                                                    >
-                                                        Liability assigned
-                                                    </Badge>
-                                                ) : (
-                                                    <span />
-                                                )}
-
+                                            <div className="mt-2 flex items-center justify-end">
                                                 <ArrowUpRight className="size-4 text-slate-300" />
                                             </div>
                                         </div>

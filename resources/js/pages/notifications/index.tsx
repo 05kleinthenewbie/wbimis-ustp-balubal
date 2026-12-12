@@ -56,7 +56,7 @@ export default function Notifications({
             <div className="flex flex-1 flex-col gap-5 p-4 md:p-6 lg:p-8">
                 <PageHeader
                     title="Notifications"
-                    description="Updates on requests, job orders, incidents, liabilities, and bookings."
+                    description="Updates on job requests, technical reports, incidents, and bookings."
                     icon={Bell}
                     actions={
                         <Button

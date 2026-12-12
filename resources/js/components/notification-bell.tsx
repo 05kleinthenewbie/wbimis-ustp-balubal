@@ -1,5 +1,12 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { Bell, BellRing, Check, Trash2 } from 'lucide-react';
+import {
+    Bell,
+    BellRing,
+    Check,
+    ClipboardList,
+    FileCheck2,
+    Trash2,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -24,7 +31,20 @@ type NotificationItem = {
     created_at: string;
 };
 
+const defaultTypeStyle = {
+    icon: Bell,
+    color: 'bg-[#1a1851]/10 text-[#1a1851] dark:bg-[#fcb315]/15 dark:text-[#fcb315]',
+};
+
 const typeStyles: Record<string, { icon: typeof Bell; color: string }> = {
+    job_request: {
+        icon: ClipboardList,
+        color: 'bg-[#1a1851]/10 text-[#1a1851] dark:bg-[#fcb315]/15 dark:text-[#fcb315]',
+    },
+    technical_report: {
+        icon: FileCheck2,
+        color: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
+    },
     booking: { icon: Bell, color: 'bg-emerald-500/10 text-emerald-600' },
     account_approval: {
         icon: Check,
@@ -35,6 +55,8 @@ const typeStyles: Record<string, { icon: typeof Bell; color: string }> = {
 };
 
 const typeFallbackLinks: Record<string, string> = {
+    job_request: '/ict-support/requests',
+    technical_report: '/ict-support/technical-reports',
     booking: '/bookings',
     account_approval: '/dashboard',
     account_rejection: '/dashboard',
@@ -93,7 +115,7 @@ export function NotificationBell() {
     function typeIcon(notification: NotificationItem) {
         const style = typeStyles[notification.notification_type ?? ''];
 
-        return style ?? typeStyles.job_order;
+        return style ?? defaultTypeStyle;
     }
 
     return (
@@ -154,8 +176,8 @@ export function NotificationBell() {
                             No notifications yet
                         </p>
                         <p className="mt-1 text-xs text-ustp-navy/50 dark:text-white/50">
-                            You'll be notified here about requests, job orders,
-                            and bookings.
+                            You'll be notified here about job requests,
+                            technical reports, and bookings.
                         </p>
                     </div>
                 ) : (

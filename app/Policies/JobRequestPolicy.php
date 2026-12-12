@@ -9,9 +9,7 @@ class JobRequestPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->status === 'active'
-            && ($user->isAdministrator() || $user->is_approved || $user->isStudent() && $user->approval_status === 'approved')
-            && ! $user->isTechnician();
+        return $this->isEligiblePortalUser($user);
     }
 
     public function view(User $user, JobRequest $jobRequest): bool
@@ -29,9 +27,24 @@ class JobRequestPolicy
 
     public function create(User $user): bool
     {
-        return $user->status === 'active'
-            && $user->approval_status === 'approved'
-            && ! $user->isTechnician();
+        return $this->isEligiblePortalUser($user);
+    }
+
+    private function isEligiblePortalUser(User $user): bool
+    {
+        if ($user->status !== 'active' || $user->isTechnician()) {
+            return false;
+        }
+
+        if ($user->isAdministrator()) {
+            return true;
+        }
+
+        if ($user->isStudent()) {
+            return $user->approval_status === 'approved';
+        }
+
+        return $user->is_approved || $user->approval_status === 'approved';
     }
 
     public function acknowledge(User $user, JobRequest $jobRequest): bool

@@ -40,9 +40,9 @@ export default function DataPrivacy() {
                         schedules and laboratory incident reports.
                     </li>
                     <li>
-                        <strong>Accountability & Liability Records:</strong>{' '}
-                        Incident investigations, equipment damage assessments,
-                        assigned liabilities, and settlement statuses.
+                        <strong>Incident Review Records:</strong> Incident
+                        investigations, equipment damage assessments, and
+                        resolution statuses.
                     </li>
                     <li>
                         <strong>Technical & Session Logs:</strong> System audit

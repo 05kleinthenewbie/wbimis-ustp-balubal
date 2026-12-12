@@ -105,7 +105,7 @@ export default function AcceptableUse() {
                 </ul>
             </LegalSection>
 
-            <LegalSection title="5. Laboratory Incident Reporting & Liability">
+            <LegalSection title="5. Laboratory Incident Recording">
                 <p>In accordance with campus accountability guidelines:</p>
                 <ul className="list-disc space-y-1.5 pl-6">
                     <li>
@@ -113,14 +113,12 @@ export default function AcceptableUse() {
                         malfunction, theft, or safety hazard observed in
                         computer laboratories must be promptly reported to the
                         campus ICT Office so the ICT Administrator can document
-                        it in the Laboratory Incident Reports module.
+                        it in the Laboratory Incident Recording module.
                     </li>
                     <li>
-                        Where negligence, deliberate misuse, or unauthorized
-                        handling causes equipment damage, assessed liabilities
-                        will be recorded in WBIMIS by the ICT Administrator and
-                        evaluated by the ICT Administration and University
-                        Disciplinary Committee.
+                        All recorded incidents, supporting evidence, and
+                        resolution notes are archived in WBIMIS for review by
+                        the ICT Administration and University authorities.
                     </li>
                 </ul>
             </LegalSection>

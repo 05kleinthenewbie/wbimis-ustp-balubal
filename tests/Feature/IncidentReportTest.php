@@ -147,17 +147,13 @@ test('non admins cannot update an incident', function () {
     ]);
 });
 
-test('admin can update an incident status and assign liability', function () {
+test('admin can update an incident status', function () {
     $admin = incidentAdmin();
     $faculty = incidentFaculty();
-    $liable = incidentFaculty();
     $incident = makeIncident($faculty);
 
     $response = $this->actingAs($admin)->put(route('incidents.update', $incident), [
         'status' => 'under_review',
-        'liability_user_id' => $liable->id,
-        'liability_description' => 'Admitted unauthorised use.',
-        'liability_amount' => '1500.50',
     ]);
 
     $response->assertRedirect();
@@ -166,13 +162,6 @@ test('admin can update an incident status and assign liability', function () {
     $this->assertDatabaseHas('incident_reports', [
         'id' => $incident->id,
         'status' => 'under_review',
-    ]);
-
-    $this->assertDatabaseHas('user_liabilities', [
-        'incident_id' => $incident->id,
-        'user_id' => $liable->id,
-        'liability_status' => 'pending',
-        'liability_amount' => 1500.50,
     ]);
 });
 
@@ -205,27 +194,6 @@ test('admin can close an incident', function () {
     ]);
 });
 
-test('liability amount is optional when assigning a liability', function () {
-    $admin = incidentAdmin();
-    $liable = incidentFaculty();
-    $incident = makeIncident(incidentFaculty());
-
-    $this->actingAs($admin)
-        ->put(route('incidents.update', $incident), [
-            'status' => 'under_review',
-            'liability_user_id' => $liable->id,
-        ])
-        ->assertRedirect()
-        ->assertSessionHasNoErrors();
-
-    $this->assertDatabaseHas('user_liabilities', [
-        'incident_id' => $incident->id,
-        'user_id' => $liable->id,
-        'liability_status' => 'pending',
-        'liability_amount' => null,
-    ]);
-});
-
 test('faculty cannot view an incident reported by someone else', function () {
     $faculty = incidentFaculty();
     $incident = makeIncident(incidentFaculty());
@@ -244,7 +212,7 @@ test('admins can view any incident', function () {
         ->assertOk();
 });
 
-test('admin show page includes selectable users', function () {
+test('admin show page renders incident details cleanly', function () {
     $admin = incidentAdmin();
     $faculty = incidentFaculty();
     $incident = makeIncident($faculty);
@@ -255,8 +223,7 @@ test('admin show page includes selectable users', function () {
     $response->assertInertia(fn (Assert $page) => $page
         ->component('incidents/show')
         ->where('isAdmin', true)
-        ->has('users')
-        ->where('users', fn ($users) => $users->count() >= 2)
+        ->missing('users')
         ->where('incident.id', $incident->id),
     );
 });
@@ -310,25 +277,6 @@ test('resolving or closing an incident requires resolution notes', function () {
     expect($incident->fresh()->resolution_notes)->toBe('Replaced the cracked monitor.');
 });
 
-test('an incident with pending liabilities cannot be closed', function () {
-    $admin = incidentAdmin();
-    $faculty = incidentFaculty();
-    $incident = makeIncident($faculty, ['status' => 'under_review']);
-    $incident->userLiabilities()->create([
-        'user_id' => $faculty->id,
-        'liability_description' => 'Cracked monitor',
-        'liability_status' => 'pending',
-        'date_assigned' => now(),
-    ]);
-
-    $this->actingAs($admin)
-        ->put(route('incidents.update', $incident), [
-            'status' => 'resolved',
-            'resolution_notes' => 'Reviewed.',
-        ])
-        ->assertSessionHasErrors('status');
-});
-
 test('another admin reporter is notified when the incident status changes and non-admin legacy reporters are skipped', function () {
     $reviewingAdmin = incidentAdmin();
     $reportingAdmin = incidentAdmin();
@@ -357,29 +305,27 @@ test('another admin reporter is notified when the incident status changes and no
     ]);
 });
 
-test('assigning a liability notifies the liable user', function () {
+test('updating an incident ignores liability payload and only records incident status and resolution notes', function () {
     $admin = incidentAdmin();
     $faculty = incidentFaculty();
     $incident = makeIncident($faculty, ['status' => 'under_review']);
 
     $this->actingAs($admin)->put(route('incidents.update', $incident), [
-        'status' => 'under_review',
+        'status' => 'resolved',
+        'resolution_notes' => 'Issue resolved and equipment inspected.',
         'liability_user_id' => $faculty->id,
-        'liability_description' => 'Damaged monitor',
+        'liability_description' => 'Should be ignored',
         'liability_amount' => '1500',
     ])->assertSessionHasNoErrors();
 
-    $this->assertDatabaseHas('notifications', [
-        'user_id' => $faculty->id,
-        'notification_type' => 'liability',
-    ]);
+    expect($incident->fresh()->status)->toBe('resolved')
+        ->and($incident->userLiabilities()->count())->toBe(0);
 });
 
-test('incident evidence files can be uploaded by admin and downloaded by admin or liable user', function () {
+test('incident evidence files can be uploaded and downloaded by admin', function () {
     Storage::fake('local');
 
     $admin = incidentAdmin();
-    $liable = incidentFaculty();
     $other = incidentFaculty();
 
     $item = InventoryItem::factory()->create();
@@ -395,19 +341,9 @@ test('incident evidence files can be uploaded by admin and downloaded by admin o
     ])->assertRedirect(route('incidents.index'));
 
     $incident = IncidentReport::where('reported_by', $admin->id)->sole();
-    $incident->userLiabilities()->create([
-        'user_id' => $liable->id,
-        'liability_description' => 'Monitor replacement',
-        'liability_status' => 'pending',
-        'date_assigned' => now(),
-    ]);
     $attachment = $incident->attachments()->sole();
 
     Storage::disk('local')->assertExists($attachment->file_path);
-
-    $this->actingAs($liable)
-        ->get(route('incidents.attachments.download', [$incident, $attachment]))
-        ->assertOk();
 
     $this->actingAs($admin)
         ->get(route('incidents.attachments.download', [$incident, $attachment]))

@@ -56,8 +56,6 @@ type Props = {
         total: number;
         by_status: StatusCounts;
         by_type: StatusCounts;
-        liabilities_assigned: number;
-        liabilities_settled: number;
     };
     userStats: {
         total: number;
@@ -462,25 +460,6 @@ export default function ReportsIndex({
                                 Laboratory Incidents by Status
                             </p>
                             <BreakdownList data={incidentStats.by_status} />
-                        </div>
-
-                        {/* Liability Records */}
-                        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                            <p className="mb-3 text-sm font-medium text-slate-600">
-                                Liability Records
-                            </p>
-                            <div className="flex items-center justify-between text-sm">
-                                <span className="text-slate-400">Assigned</span>
-                                <span className="font-medium text-slate-600">
-                                    {incidentStats.liabilities_assigned}
-                                </span>
-                            </div>
-                            <div className="mt-2 flex items-center justify-between text-sm">
-                                <span className="text-slate-400">Settled</span>
-                                <span className="font-medium text-slate-600">
-                                    {incidentStats.liabilities_settled}
-                                </span>
-                            </div>
                         </div>
 
                         {/* User Accounts */}

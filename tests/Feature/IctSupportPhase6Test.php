@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Inertia\Testing\AssertableInertia as Assert;
 
 function phase6User(string $roleName, array $attributes = []): User
 {
@@ -353,6 +354,109 @@ test('ict dashboard and reports scale in O(1) queries without n+1 loops under mu
         ->and($loadedReportQueries)->toBeLessThanOrEqual($baselineReportQueries)
         ->and($loadedDashboardQueries)->toBeLessThanOrEqual(40)
         ->and($loadedReportQueries)->toBeLessThanOrEqual(40);
+});
+
+test('non-teaching, faculty, and admin can request full services while students are scoped strictly to email and microsoft 365', function () {
+    $facultyRole = Role::firstOrCreate(['role_name' => 'faculty']);
+    $adminRole = Role::firstOrCreate(['role_name' => 'ict_admin']);
+    $studentRole = Role::firstOrCreate(['role_name' => 'student']);
+
+    $nonTeaching = User::factory()->create([
+        'role_id' => $facultyRole->id,
+        'employment_type' => 'non_teaching',
+        'status' => 'active',
+        'is_approved' => true,
+    ]);
+
+    $faculty = User::factory()->create([
+        'role_id' => $facultyRole->id,
+        'employment_type' => 'teaching',
+        'status' => 'active',
+        'is_approved' => true,
+    ]);
+
+    $admin = User::factory()->create([
+        'role_id' => $adminRole->id,
+        'status' => 'active',
+        'is_approved' => false,
+        'approval_status' => null,
+    ]);
+
+    $student = User::factory()->create([
+        'role_id' => $studentRole->id,
+        'status' => 'active',
+        'is_approved' => false,
+        'approval_status' => 'approved',
+        'email_verified_at' => now(),
+    ]);
+
+    $item = InventoryItem::factory()->create(['status' => 'active', 'condition' => 'working']);
+    $hardwareType = IctServiceType::where('name', 'Computer/Laptop')->firstOrFail();
+    $emailType = IctServiceType::where('name', 'E-mail')->firstOrFail();
+    $m365Type = IctServiceType::where('name', 'Microsoft 365')->firstOrFail();
+
+    foreach ([
+        ['user' => $nonTeaching, 'label' => 'Non-Teaching'],
+        ['user' => $faculty, 'label' => 'Faculty'],
+        ['user' => $admin, 'label' => 'ICT Admin'],
+    ] as $entry) {
+        $this->actingAs($entry['user'])
+            ->get(route('ict-support.requests.create'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('isStudent', false)
+                ->where('defaults.role_label', $entry['label'])
+                ->has('categories', 4)
+                ->has('inventoryItems', 1)
+            );
+
+        $this->actingAs($entry['user'])
+            ->post(route('ict-support.requests.store'), [
+                'problem_description' => "{$entry['label']} hardware request verification.",
+                'services' => [['service_type_id' => $hardwareType->id, 'quantity' => 1]],
+                'items' => [['inventory_item_id' => $item->id, 'reported_issue' => 'Monitor flicker']],
+            ])
+            ->assertRedirect();
+    }
+
+    // Student sees only E-mail and Microsoft 365 under Information System Services
+    $this->actingAs($student)
+        ->get(route('ict-support.requests.create'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('isStudent', true)
+            ->where('defaults.role_label', 'Student')
+            ->has('categories', 1)
+            ->has('categories.0.service_types', 2)
+            ->has('inventoryItems', 0)
+        );
+
+    // Student can request E-mail and Microsoft 365
+    $this->actingAs($student)
+        ->post(route('ict-support.requests.store'), [
+            'problem_description' => 'Need USTP student E-mail and Microsoft 365 activation.',
+            'services' => [
+                ['service_type_id' => $emailType->id, 'quantity' => 1],
+                ['service_type_id' => $m365Type->id, 'quantity' => 1],
+            ],
+        ])
+        ->assertRedirect();
+
+    // Student cannot request hardware/non-student services or attach inventory items
+    $this->actingAs($student)
+        ->post(route('ict-support.requests.store'), [
+            'problem_description' => 'Student trying to request lab PC repair.',
+            'services' => [['service_type_id' => $hardwareType->id, 'quantity' => 1]],
+        ])
+        ->assertSessionHasErrors('services');
+
+    $this->actingAs($student)
+        ->post(route('ict-support.requests.store'), [
+            'problem_description' => 'Student attempting to pass inventory item.',
+            'services' => [['service_type_id' => $emailType->id, 'quantity' => 1]],
+            'items' => [['inventory_item_id' => $item->id]],
+        ])
+        ->assertSessionHasErrors('items');
 });
 
 test('all ict support pages render cleanly per authorized role and module migrations roll back cleanly', function () {
