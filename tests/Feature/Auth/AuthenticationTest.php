@@ -2,6 +2,7 @@
 
 use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\DemoNonTeachingFacultySeeder;
 use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Testing\AssertableInertia as Assert;
 use Laravel\Fortify\Features;
@@ -199,4 +200,31 @@ test('users are rate limited', function () {
     ]);
 
     $response->assertTooManyRequests();
+});
+
+test('non-teaching demo accounts can authenticate and match their ict roles', function () {
+    $this->seed(DemoNonTeachingFacultySeeder::class);
+
+    $requestor = User::where('email', 'nonteaching@ustp.edu.ph')->firstOrFail();
+    $technician = User::where('email', 'ict.technician@ustp.edu.ph')->firstOrFail();
+
+    expect($requestor->employment_type)->toBe('non_teaching')
+        ->and($requestor->isTechnician())->toBeFalse()
+        ->and($requestor->isDesignatedTechnician())->toBeFalse()
+        ->and(User::availableNonTeachingStaff()->pluck('id'))->toContain($requestor->id)
+        ->and($technician->employment_type)->toBe('non_teaching')
+        ->and($technician->isTechnician())->toBeFalse()
+        ->and($technician->isDesignatedTechnician())->toBeTrue()
+        ->and(User::assignableTechnicalStaff()->pluck('id'))->toContain($technician->id);
+
+    foreach ([$requestor, $technician] as $account) {
+        $this->post(route('login.store'), [
+            'email' => $account->email,
+            'password' => 'password123',
+            'portal' => 'faculty',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($account);
+        $this->post(route('logout'))->assertRedirect(route('home'));
+    }
 });

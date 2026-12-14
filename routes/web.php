@@ -88,6 +88,7 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
         Route::get('requests/create', [JobRequestController::class, 'create'])->name('requests.create');
         Route::post('requests', [JobRequestController::class, 'store'])->middleware('throttle:60,1')->name('requests.store');
         Route::get('requests/{jobRequest}', [JobRequestController::class, 'show'])->name('requests.show');
+        Route::get('requests/{jobRequest}/print', [JobRequestController::class, 'print'])->name('requests.print');
         Route::post('requests/{jobRequest}/resubmit', [JobRequestController::class, 'resubmit'])->name('requests.resubmit');
         Route::patch('requests/{jobRequest}/remote-permission', [JobRequestController::class, 'remotePermission'])->name('requests.remote-permission');
         Route::get('requests/{jobRequest}/attachments/{attachment}', [JobRequestController::class, 'downloadAttachment'])->name('requests.attachments.download');

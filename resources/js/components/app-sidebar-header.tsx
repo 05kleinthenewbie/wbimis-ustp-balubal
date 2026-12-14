@@ -1,7 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { Moon, Sun } from 'lucide-react';
 import { NotificationBell } from '@/components/notification-bell';
-import { PushNotificationButton } from '@/components/push-notification-button';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { useAppearance } from '@/hooks/use-appearance';
@@ -62,7 +61,6 @@ export function AppSidebarHeader({
                 </h1>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
-                <PushNotificationButton />
                 <NotificationBell />
                 <Button
                     type="button"

@@ -12,6 +12,7 @@ use App\Models\InventoryItem;
 use App\Models\JobRequest;
 use App\Models\JobRequestAttachment;
 use App\Models\SystemSetting;
+use App\Models\TechnicalReport;
 use App\Models\User;
 use App\Services\IctSupport\JobRequestWorkflowService;
 use App\Services\IctSupport\WorkingHoursSlaService;
@@ -521,6 +522,118 @@ class JobRequestController extends Controller
                 'officialPriority' => $canSeeOfficialPriority,
                 'assignment' => $canSeeAssignment,
             ],
+        ]);
+    }
+
+    /**
+     * Display a faithful printable copy of the official FM-USTP-ICT-001 Job Request Form.
+     */
+    public function print(Request $request, JobRequest $jobRequest): Response
+    {
+        Gate::authorize('view', $jobRequest);
+
+        $jobRequest->loadMissing([
+            'requester.role',
+            'requester.facultyProfile.department',
+            'requester.studentProfile.program',
+            'campus:id,code,name',
+            'department:id,name',
+            'evaluatedBy:id,name,role_id,ict_authority_level',
+            'assignedStaff:id,name',
+            'closedBy:id,name,role_id,ict_authority_level',
+            'services.serviceType.category:id,name',
+            'attachments:id,job_request_id',
+            'technicalReports:id,job_request_id,repair_outcome,approval_status',
+        ]);
+
+        $requester = $jobRequest->requester;
+        $requesterDesignation = $requester !== null
+            ? ($requester->isStudent()
+                ? ($requester->studentProfile?->program->name ?? 'Student')
+                : ($jobRequest->department->name
+                    ?? $requester->facultyProfile?->department->name
+                    ?? $this->resolveRequesterRoleLabel($requester)))
+            : '';
+
+        $assignedStaff = $jobRequest->assignedStaff;
+
+        /** @var User|null $viewer */
+        $viewer = $request->user();
+        $supervisor = ($jobRequest->closedBy?->isAdministrator() ? $jobRequest->closedBy : null)
+            ?? ($jobRequest->evaluatedBy?->isAdministrator() ? $jobRequest->evaluatedBy : null)
+            ?? ($viewer?->isAdministrator() ? $viewer : null)
+            ?? User::query()
+                ->where('status', 'active')
+                ->whereHas('role', fn (Builder $q) => $q->where('role_name', 'ict_admin'))
+                ->orderBy('id')
+                ->first();
+
+        $finalRemark = null;
+        if ($jobRequest->technicalReports->contains('repair_outcome', TechnicalReport::OUTCOME_BEYOND_REPAIR)) {
+            $finalRemark = 'disposal';
+        } elseif ($jobRequest->technicalReports->contains('repair_outcome', TechnicalReport::OUTCOME_FOR_PARTS)) {
+            $finalRemark = 'outsource_repair';
+        } elseif ($jobRequest->needs_temp_replacement || $jobRequest->replacement_inventory_item_id !== null) {
+            $finalRemark = 'replacement';
+        } elseif (in_array($jobRequest->status, [
+            JobRequest::STATUS_COMPLETED,
+            JobRequest::STATUS_PENDING_VERIFICATION,
+            JobRequest::STATUS_VERIFIED,
+            JobRequest::STATUS_REPAIR_APPROVED,
+            JobRequest::STATUS_CLOSED,
+        ], true)) {
+            $finalRemark = 'task_completed';
+        }
+
+        $officeDivisionParts = array_values(array_filter([
+            $jobRequest->campus?->name,
+            $jobRequest->department?->name,
+            $jobRequest->location,
+        ]));
+
+        return Inertia::render('ict-support/requests/print', [
+            'jobRequest' => [
+                'id' => $jobRequest->id,
+                'form_number' => $jobRequest->form_number,
+                'doc_code' => $jobRequest->doc_code,
+                'revision_no' => $jobRequest->revision_no,
+                'effective_date' => $jobRequest->effective_date,
+                'requested_at' => $jobRequest->requested_at?->toIso8601String(),
+                'responded_at' => ($jobRequest->responded_at ?? $jobRequest->assigned_at)?->toIso8601String(),
+                'resolved_at' => ($jobRequest->completed_at ?? $jobRequest->closed_at)?->toIso8601String(),
+                'office_division' => implode(' - ', $officeDivisionParts),
+                'problem_description' => $jobRequest->problem_description,
+                'staff_findings' => $jobRequest->staff_findings,
+                'recommendation' => $jobRequest->recommendation,
+                'remote_support_requested' => $jobRequest->remote_support_requested,
+                'remote_support_permitted' => $jobRequest->remote_support_permitted,
+                'requester' => $requester ? [
+                    'name' => $requester->name,
+                    'designation' => $requesterDesignation,
+                    'contact' => $jobRequest->requester_contact ?: ($requester->contact_no ?? $requester->email),
+                ] : null,
+                'assigned_staff' => $assignedStaff ? [
+                    'name' => $assignedStaff->name,
+                    'designation' => '',
+                ] : null,
+                'services' => $jobRequest->services->map(fn ($line): array => [
+                    'id' => $line->id,
+                    'category_name' => $line->serviceType?->category?->name,
+                    'service_name' => $line->serviceType?->name,
+                    'action_requested' => $line->action_requested,
+                    'quantity' => $line->quantity,
+                    'other_specification' => $line->other_specification,
+                ])->values()->all(),
+            ],
+            'hasAttachment' => $jobRequest->attachments->isNotEmpty(),
+            'supervisor' => $supervisor ? [
+                'name' => $supervisor->name,
+                'designation' => '',
+            ] : null,
+            'checkedAt' => ($jobRequest->closed_at ?? $jobRequest->evaluated_at)?->toIso8601String(),
+            'finalRemark' => $finalRemark,
+            'campuses' => Campus::activeNames(),
+            'dpmMetadata' => SystemSetting::dpmFormMetadata(),
         ]);
     }
 

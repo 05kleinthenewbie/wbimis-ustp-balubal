@@ -12,6 +12,7 @@ import {
     Paperclip,
     PlayCircle,
     Plus,
+    Printer,
     ShieldAlert,
     ShieldCheck,
     Trash2,
@@ -420,6 +421,21 @@ export default function TechnicalServiceShow({
                                         Accept & Start Servicing
                                     </Button>
                                 )}
+                                <Button
+                                    asChild
+                                    variant="outline"
+                                    size="sm"
+                                    className="h-9 border-slate-200 bg-white text-xs"
+                                >
+                                    <a
+                                        href={`/ict-support/requests/${jobRequest.id}/print`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <Printer className="mr-1.5 size-3.5" />
+                                        Print Form
+                                    </a>
+                                </Button>
                                 <Button
                                     asChild
                                     variant="outline"

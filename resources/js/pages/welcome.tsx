@@ -10,11 +10,13 @@ import {
     ClipboardList,
     FileText,
     Globe,
+    Headset,
     Inbox,
     Mail,
     Shield,
     Users,
     Wifi,
+    Wrench,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import ustpLogo from '@/assets/ustp-logo.png';
@@ -26,10 +28,22 @@ import { login as studentLogin } from '@/routes/student';
 
 const modules = [
     {
+        icon: Headset,
+        title: 'ICT Technical Support',
+        description:
+            'Submit, track, and print FM-USTP-ICT-001 job requests across network, hardware, software, and information system services (E-mail and Microsoft 365 for students).',
+    },
+    {
+        icon: Wrench,
+        title: 'Technical Servicing & SLA',
+        description:
+            'Follow DPM-USTP-ICT-001 workflows from priority evaluation and technician dispatch to technical reports, repair approvals, verification, and SLA monitoring.',
+    },
+    {
         icon: Inbox,
         title: 'Inventory',
         description:
-            'Track ICT equipment, property records, QR asset tags, and monitor defective or expiring items across the campus.',
+            'Track ICT equipment, property records, QR asset tags, shelf life, and monitor defective or under-repair items across the campus.',
     },
     {
         icon: Calendar,
@@ -47,7 +61,7 @@ const modules = [
         icon: Mail,
         title: 'Notifications',
         description:
-            'Receive email and in-app alerts on account approvals, facility bookings, and system updates.',
+            'Receive email and in-app alerts on job request updates, account approvals, facility bookings, and system updates.',
     },
 ];
 
@@ -56,11 +70,12 @@ const roles = [
         icon: Users,
         role: 'Faculty & Non-Teaching',
         description:
-            'Reserve laboratories and ICT facilities, track booking approvals, and receive campus ICT updates.',
+            'Submit ICT job requests, verify completed support, and reserve laboratories and ICT facilities. Designated non-teaching technicians also handle assigned technical servicing.',
         features: [
-            'Book Facilities',
-            'Track Bookings',
-            'Receive Notifications',
+            'Submit & Print Job Requests',
+            'Verify Completed Support',
+            'Reserve Campus Facilities',
+            'Technical Servicing (Designated Staff)',
         ],
         href: facultyLogin().url,
         registerHref: register().url,
@@ -71,8 +86,13 @@ const roles = [
         icon: Wifi,
         role: 'Students',
         description:
-            'Register with your program and year level, upload your Certificate of Registration, and wait for ICT Administrator approval to access student portal updates.',
-        features: ['COR Verification', 'Portal Notifications'],
+            'Register with your program and year level, upload your Certificate of Registration, and wait for ICT Administrator approval to submit E-mail and Microsoft 365 requests.',
+        features: [
+            'COR Verification',
+            'E-mail & Microsoft 365 Requests',
+            'Track & Verify Support Status',
+            'Portal & Email Notifications',
+        ],
         href: studentLogin().url,
         registerHref: register({ query: { role: 'student' } }).url,
         registrationNote:
@@ -82,12 +102,12 @@ const roles = [
         icon: Shield,
         role: 'ICT Administrator',
         description:
-            'Oversee campus ICT operations including managing inventory, approving facility bookings, reviewing student accounts, and recording laboratory incidents.',
+            'Oversee campus ICT operations including request evaluation and dispatch, repair approvals, inventory management, facility bookings, student approvals, and laboratory incident recording.',
         features: [
-            'Approve Accounts & Bookings',
-            'Monitor Inventory',
+            'Evaluate & Assign Job Requests',
+            'Approve Repairs, Bookings & Accounts',
+            'Monitor Inventory & SLA Reports',
             'Record Laboratory Incidents',
-            'Review Audit & Summary Reports',
         ],
         href: adminLogin().url,
         registerHref: null,
@@ -117,9 +137,9 @@ const workflowSteps = [
     },
     {
         step: '4',
-        title: 'Sign In & Manage Operations',
+        title: 'Sign In & Request Support',
         description:
-            'Sign in with your email and password to access the tools available to your role.',
+            'Sign in with your email and password to submit ICT job requests, book facilities, or manage assigned operations for your role.',
     },
 ];
 
@@ -377,8 +397,8 @@ export default function Welcome() {
                                     System
                                 </h1>
                                 <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/70 sm:mt-7 sm:text-lg">
-                                    A centralized platform for managing ICT
-                                    inventory, defective equipment, laboratory
+                                    A centralized platform for ICT technical
+                                    support job requests, inventory, laboratory
                                     incident recording, facility bookings, and
                                     notifications across the Balubal Campus.
                                 </p>
@@ -452,9 +472,9 @@ export default function Welcome() {
                                 <div className="grid grid-cols-2 gap-4">
                                     {[
                                         {
-                                            icon: Calendar,
-                                            label: 'Facility Booking',
-                                            value: 'Reservable',
+                                            icon: Headset,
+                                            label: 'Technical Support',
+                                            value: 'FM-USTP-ICT-001',
                                         },
                                         {
                                             icon: Box,
@@ -462,14 +482,14 @@ export default function Welcome() {
                                             value: 'Tracked',
                                         },
                                         {
+                                            icon: Calendar,
+                                            label: 'Facility Booking',
+                                            value: 'Reservable',
+                                        },
+                                        {
                                             icon: Shield,
                                             label: 'Laboratory Incidents',
                                             value: 'Accountable',
-                                        },
-                                        {
-                                            icon: FileText,
-                                            label: 'Audit Trail',
-                                            value: 'Logged',
                                         },
                                     ].map((stat) => {
                                         const Icon = stat.icon;
@@ -530,9 +550,11 @@ export default function Welcome() {
                                             establish.
                                         </p>
                                         <p>
-                                            WBIMIS brings inventory, facility
-                                            bookings, laboratory incidents, and
-                                            user accounts into one role-based
+                                            WBIMIS brings ICT technical support
+                                            job requests, technician servicing,
+                                            inventory, facility bookings,
+                                            laboratory incidents, and user
+                                            accounts into one role-based
                                             workspace. Each record stays linked
                                             to the people, assets, and approvals
                                             involved, giving the ICT office a
@@ -545,22 +567,22 @@ export default function Welcome() {
                                             {
                                                 icon: FileText,
                                                 title: 'Single source of truth',
-                                                text: 'Assets, bookings, and incidents share one system of record.',
+                                                text: 'Job requests, technical reports, assets, bookings, and incidents share one system of record.',
                                             },
                                             {
                                                 icon: Wifi,
-                                                title: 'Up-to-date visibility',
-                                                text: 'Status changes and notifications keep everyone informed as ICT staff act on each record.',
+                                                title: 'SLA-guided visibility',
+                                                text: 'Working-hours SLA tracking and real-time notifications keep everyone informed at each workflow stage.',
                                             },
                                             {
                                                 icon: Shield,
                                                 title: 'Accountability',
-                                                text: 'Incident records and audit logs keep every action traceable.',
+                                                text: 'Technical logs, repair approvals, incident records, and audit trails keep every action traceable.',
                                             },
                                             {
                                                 icon: Users,
                                                 title: 'Role-based access',
-                                                text: 'Faculty, non-teaching personnel, students, and the ICT Administrator see only the tools they need.',
+                                                text: 'Faculty, non-teaching personnel, designated technicians, students, and the ICT Administrator see only the tools they need.',
                                             },
                                         ].map((pillar) => {
                                             return (
@@ -591,15 +613,15 @@ export default function Welcome() {
                                         {[
                                             {
                                                 role: 'Faculty & Non-Teaching',
-                                                text: 'Book facilities and track reservation approvals and notifications.',
+                                                text: 'Submit job requests, verify completed work, book facilities, and handle assigned servicing as designated technicians.',
                                             },
                                             {
                                                 role: 'Students',
-                                                text: 'Upload your COR for account approval and track portal status updates.',
+                                                text: 'Upload your COR for account approval, submit E-mail and Microsoft 365 support requests, and track updates.',
                                             },
                                             {
                                                 role: 'ICT Administrator',
-                                                text: 'Manage inventory, approve bookings and student accounts, and record laboratory incidents.',
+                                                text: 'Evaluate and assign requests, review repair approvals, manage inventory, approve bookings and students, and record incidents.',
                                             },
                                         ].map((item) => (
                                             <div
@@ -628,27 +650,27 @@ export default function Welcome() {
                                 <div className="mt-6 space-y-6">
                                     {[
                                         {
-                                            title: 'Facility Operations',
+                                            title: 'ICT Technical Support',
                                             items: [
-                                                'Facility booking with conflict checks',
-                                                'Approval queue and status tracking',
-                                                'Email notifications and status updates',
+                                                'Digitized & printable FM-USTP-ICT-001 forms',
+                                                'Priority evaluation, dispatch & SLA tracking',
+                                                'Technical reports, approvals & verification',
                                             ],
                                         },
                                         {
                                             title: 'Assets & Facilities',
                                             items: [
                                                 'ICT inventory and QR asset tagging',
-                                                'Defect, repair, and disposal lifecycle',
+                                                'Defect, repair, and shelf-life tracking',
                                                 'Facility booking with conflict checks',
                                             ],
                                         },
                                         {
-                                            title: 'Accountability',
+                                            title: 'Accountability & Alerts',
                                             items: [
                                                 'Laboratory incident recording',
-                                                'Incident resolution tracking',
                                                 'Activity and audit trail',
+                                                'Email and in-app notifications',
                                             ],
                                         },
                                     ].map((group) => (
@@ -922,8 +944,9 @@ export default function Welcome() {
                                 </h2>
                                 <p className="mx-auto mt-4 max-w-lg text-white/60">
                                     Sign in to the USTP Balubal ICT Portal to
-                                    book facilities and manage campus ICT
-                                    operations all in one place.
+                                    submit job requests, book facilities, and
+                                    manage campus ICT operations all in one
+                                    place.
                                 </p>
                                 <div className="mt-8 flex flex-wrap justify-center gap-4">
                                     {!auth.user && (
@@ -1014,6 +1037,14 @@ export default function Welcome() {
                                             href="#modules"
                                             className="transition-colors hover:text-ustp-gold"
                                         >
+                                            ICT Technical Support
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a
+                                            href="#modules"
+                                            className="transition-colors hover:text-ustp-gold"
+                                        >
                                             Facility Booking
                                         </a>
                                     </li>
@@ -1047,7 +1078,7 @@ export default function Welcome() {
                                             href="#modules"
                                             className="transition-colors hover:text-ustp-gold"
                                         >
-                                            Equipment Inventory
+                                            FM-USTP-ICT-001 Forms
                                         </a>
                                     </li>
                                     <li>
@@ -1055,7 +1086,15 @@ export default function Welcome() {
                                             href="#modules"
                                             className="transition-colors hover:text-ustp-gold"
                                         >
-                                            Defect Lifecycle
+                                            SLA &amp; Repair Approvals
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a
+                                            href="#modules"
+                                            className="transition-colors hover:text-ustp-gold"
+                                        >
+                                            Equipment Inventory
                                         </a>
                                     </li>
                                     <li>
@@ -1071,14 +1110,6 @@ export default function Welcome() {
                                             href="#modules"
                                             className="transition-colors hover:text-ustp-gold"
                                         >
-                                            Schedule Overlaps
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a
-                                            href="#modules"
-                                            className="transition-colors hover:text-ustp-gold"
-                                        >
                                             Incident Recording
                                         </a>
                                     </li>
@@ -1087,7 +1118,7 @@ export default function Welcome() {
                                             href="#modules"
                                             className="transition-colors hover:text-ustp-gold"
                                         >
-                                            Brevo Email Alerts
+                                            Email &amp; In-App Alerts
                                         </a>
                                     </li>
                                 </ul>
@@ -1182,6 +1213,14 @@ export default function Welcome() {
                                             className="transition-colors hover:text-ustp-gold"
                                         >
                                             Role Privileges
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a
+                                            href="#modules"
+                                            className="transition-colors hover:text-ustp-gold"
+                                        >
+                                            Form FM-USTP-ICT-001
                                         </a>
                                     </li>
                                     <li>

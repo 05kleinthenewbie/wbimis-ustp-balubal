@@ -9,6 +9,7 @@ use App\Models\JobRequestAttachment;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\IctSupport\JobRequestWorkflowService;
+use App\Services\IctSupport\PriorityEvaluationService;
 use Database\Seeders\DpmSettingsSeeder;
 use Database\Seeders\IctServiceCatalogSeeder;
 use Illuminate\Http\UploadedFile;
@@ -192,7 +193,10 @@ test('my job requests page scopes visibility, supports search and filters, and r
 });
 
 test('job request detail enforces authorization, secure attachment download, resubmit, and remote consent', function () {
-    $coordinator = portalUser('ict_admin', ['ict_authority_level' => 'coordinator']);
+    $coordinator = portalUser('ict_admin', [
+        'ict_authority_level' => 'coordinator',
+        'position' => 'Head, TSU',
+    ]);
     $requester = portalUser('faculty');
     $stranger = portalUser('faculty');
     $emailType = IctServiceType::where('name', 'E-mail')->firstOrFail();
@@ -257,7 +261,10 @@ test('job request detail enforces authorization, secure attachment download, res
 });
 
 test('incoming requests page is restricted to authorized ict personnel and supports intake actions', function () {
-    $coordinator = portalUser('ict_admin', ['ict_authority_level' => 'coordinator']);
+    $coordinator = portalUser('ict_admin', [
+        'ict_authority_level' => 'coordinator',
+        'position' => 'Head, TSU',
+    ]);
     $faculty = portalUser('faculty');
     $student = portalUser('student');
     $designatedTech = portalUser('faculty', ['employment_type' => 'non_teaching', 'is_designated_technician' => true]);
@@ -309,7 +316,10 @@ test('incoming requests page is restricted to authorized ict personnel and suppo
 });
 
 test('priority evaluation page enforces coordinator policy and records evaluation via workflow service', function () {
-    $coordinator = portalUser('ict_admin', ['ict_authority_level' => 'coordinator']);
+    $coordinator = portalUser('ict_admin', [
+        'ict_authority_level' => 'coordinator',
+        'position' => 'Head, TSU',
+    ]);
     $restrictedStaffAdmin = portalUser('ict_admin', ['ict_authority_level' => 'staff']);
     $faculty = portalUser('faculty');
     $hardwareType = IctServiceType::where('name', 'Computer/Laptop')->firstOrFail();
@@ -358,4 +368,76 @@ test('priority evaluation page enforces coordinator policy and records evaluatio
         ->and($evaluated->priority_level)->toBe(JobRequest::PRIORITY_URGENT)
         ->and($evaluated->evaluated_by_id)->toBe($coordinator->id)
         ->and($evaluated->needs_temp_replacement)->toBeTrue();
+});
+
+test('printable FM-USTP-ICT-001 job request form renders for authorized users and blocks unauthorized access', function () {
+    $faculty = portalUser('faculty');
+    $otherFaculty = portalUser('faculty');
+    $student = portalUser('student');
+    $assignedTech = portalUser('faculty', ['employment_type' => 'non_teaching', 'is_designated_technician' => true, 'expertise' => 'Network Specialist']);
+    $unassignedTech = portalUser('faculty', ['employment_type' => 'non_teaching', 'is_designated_technician' => true]);
+    $coordinator = portalUser('ict_admin', [
+        'ict_authority_level' => 'coordinator',
+        'position' => 'Head, TSU',
+    ]);
+
+    $campus = Campus::firstOrCreate(['name' => 'Balubal'], ['code' => 'BAL', 'is_active' => true]);
+    $hardwareType = IctServiceType::where('name', 'Computer/Laptop')->firstOrFail();
+
+    $workflow = app(JobRequestWorkflowService::class);
+
+    $jobRequest = $workflow->submit($faculty, [
+        'campus_id' => $campus->id,
+        'problem_description' => 'Desktop workstation shuts down unexpectedly.',
+        'requester_contact' => '09171234567',
+        'remote_support_requested' => true,
+        'remote_support_permitted' => true,
+        'services' => [[
+            'service_type_id' => $hardwareType->id,
+            'action_requested' => 'Troubleshoot',
+            'quantity' => 1,
+        ]],
+    ]);
+
+    JobRequestAttachment::create([
+        'job_request_id' => $jobRequest->id,
+        'uploaded_by_id' => $faculty->id,
+        'original_name' => 'photo.png',
+        'file_path' => 'ict-support/attachments/photo.png',
+        'mime_type' => 'image/png',
+        'file_size' => 1024,
+    ]);
+
+    $jobRequest = app(PriorityEvaluationService::class)->evaluate($jobRequest, $coordinator, JobRequest::PRIORITY_MEDIUM, 'Standard repair');
+    $jobRequest = $workflow->assignStaff($jobRequest, $coordinator, $assignedTech);
+    $jobRequest = $workflow->startService($jobRequest, $assignedTech);
+    $jobRequest = $workflow->completeTask($jobRequest, $assignedTech, 'Replaced overheating CPU fan.', 'Monitor thermal performance.');
+
+    $this->get(route('ict-support.requests.print', $jobRequest))
+        ->assertRedirect(route('login'));
+
+    foreach ([$otherFaculty, $student, $unassignedTech] as $unauthorizedUser) {
+        $this->actingAs($unauthorizedUser)
+            ->get(route('ict-support.requests.print', $jobRequest))
+            ->assertForbidden();
+    }
+
+    foreach ([$faculty, $assignedTech, $coordinator] as $authorizedUser) {
+        $this->actingAs($authorizedUser)
+            ->get(route('ict-support.requests.print', $jobRequest))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('ict-support/requests/print')
+                ->where('jobRequest.form_number', $jobRequest->form_number)
+                ->where('jobRequest.assigned_staff.name', $assignedTech->name)
+                ->where('jobRequest.assigned_staff.designation', '')
+                ->where('supervisor.name', $coordinator->name)
+                ->where('supervisor.designation', '')
+                ->where('hasAttachment', true)
+                ->where('finalRemark', 'task_completed')
+                ->where('dpmMetadata.doc_code', 'FM-USTP-ICT-001')
+                ->has('jobRequest.services', 1)
+                ->has('campuses')
+            );
+    }
 });

@@ -9,6 +9,7 @@ import {
     Inbox,
     Laptop,
     Paperclip,
+    Printer,
     ShieldCheck,
     SlidersHorizontal,
     Star,
@@ -152,6 +153,21 @@ export default function JobRequestShow({ jobRequest, can, visibility }: Props) {
                         icon={FileText}
                         actions={
                             <div className="flex flex-wrap gap-2">
+                                <Button
+                                    asChild
+                                    variant="outline"
+                                    size="sm"
+                                    className="border-slate-200 bg-white text-xs"
+                                >
+                                    <a
+                                        href={`/ict-support/requests/${jobRequest.id}/print`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <Printer className="mr-1.5 size-3.5" />
+                                        Print Form
+                                    </a>
+                                </Button>
                                 {can.acknowledge &&
                                     ['incoming', 'needs_info'].includes(
                                         jobRequest.status,
