@@ -1,6 +1,5 @@
 <?php
 
-use App\Jobs\SendPushNotification;
 use App\Mail\IctSupport\JobRequestStatusMail;
 use App\Models\AuditLog;
 use App\Models\DefectiveEquipment;
@@ -19,7 +18,6 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\DpmSettingsSeeder;
 use Database\Seeders\IctServiceCatalogSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
@@ -385,13 +383,7 @@ test('policies enforce strict role-based access and protect historical records f
         ->and($director->can('forceDelete', $report))->toBeFalse();
 });
 
-test('workflow writes audit logs, in-app notifications, push jobs, queued mail, and brevo alerts', function () {
-    Bus::fake([SendPushNotification::class]);
-    config()->set('services.webpush', [
-        'public_key' => 'test-public',
-        'private_key' => 'test-private',
-        'subject' => 'https://example.com',
-    ]);
+test('workflow writes audit logs, in-app notifications, queued mail, and brevo alerts', function () {
     config()->set('services.brevo', [
         'key' => 'brevo-test-key',
         'sender_email' => 'noreply@ustp.edu.ph',
@@ -411,7 +403,6 @@ test('workflow writes audit logs, in-app notifications, push jobs, queued mail, 
     expect(AuditLog::where('module_name', 'job_requests')->where('record_id', $jobRequest->id)->count())->toBe(1)
         ->and(Notification::where('user_id', $coordinator->id)->where('notification_type', 'job_request')->count())->toBe(1);
 
-    Bus::assertDispatched(SendPushNotification::class);
     Mail::assertQueued(JobRequestStatusMail::class, fn (JobRequestStatusMail $mail) => $mail->hasTo($coordinator->email));
     Http::assertSentCount(1);
 });

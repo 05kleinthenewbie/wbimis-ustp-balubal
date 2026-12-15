@@ -193,7 +193,7 @@ it('restricts incident report creation to ict admins', function () {
         ])
         ->assertCreated();
 
-    $this->assertDatabaseHas('incident_reports', ['incident_type' => 'Hardware Damage']);
+    $this->assertDatabaseHas('incident_records', ['incident_type' => 'Hardware Damage']);
 });
 
 it('manages notifications for the authenticated user', function () {

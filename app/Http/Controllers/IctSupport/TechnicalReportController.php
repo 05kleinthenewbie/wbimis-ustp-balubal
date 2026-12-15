@@ -30,18 +30,23 @@ class TechnicalReportController extends Controller
         /** @var User $user */
         $user = $request->user();
         $isAdmin = $user->isAdministrator();
+        $userCampusId = $user->resolvedCampusId();
 
         $search = trim((string) $request->query('search', ''));
         $statusFilter = (string) $request->query('approval_status', 'all');
 
         $query = TechnicalReport::query()
             ->with([
-                'jobRequest:id,form_number,requester_id,assigned_staff_id,status',
+                'jobRequest:id,form_number,campus_id,requester_id,assigned_staff_id,status',
                 'jobRequest.requester:id,name',
                 'submittedBy:id,name',
                 'inventoryItem:id,property_no,item_name,condition',
                 'approver:id,name',
             ])
+            ->when(
+                $userCampusId !== null,
+                fn (Builder $q) => $q->whereHas('jobRequest', fn (Builder $jr) => $jr->where('campus_id', $userCampusId))
+            )
             ->when(! $isAdmin, function (Builder $q) use ($user): void {
                 $q->where(function (Builder $inner) use ($user): void {
                     $inner->where('submitted_by_id', $user->id)
@@ -92,6 +97,7 @@ class TechnicalReportController extends Controller
 
         $eligibleRequests = JobRequest::query()
             ->where('is_repair_request', true)
+            ->when($userCampusId !== null, fn (Builder $q) => $q->where('campus_id', $userCampusId))
             ->whereIn('status', [
                 JobRequest::STATUS_COMPLETED,
                 JobRequest::STATUS_PENDING_VERIFICATION,

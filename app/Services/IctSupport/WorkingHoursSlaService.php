@@ -17,9 +17,9 @@ class WorkingHoursSlaService
     /**
      * Calculate the official 24-working-hour initial response deadline (DPM Note 1.1 & 1.2).
      */
-    public function calculateResponseDueAt(?CarbonInterface $requestedAt = null): CarbonImmutable
+    public function calculateResponseDueAt(?CarbonInterface $requestedAt = null, ?int $campusId = null): CarbonImmutable
     {
-        $sla = SystemSetting::slaReference();
+        $sla = SystemSetting::slaReference($campusId);
         $start = CarbonImmutable::instance($requestedAt ?? now());
 
         return $this->addWorkingHours($start, $sla['response_hours'], $sla);
@@ -28,9 +28,9 @@ class WorkingHoursSlaService
     /**
      * Calculate the working-hour target resolution deadline for an evaluated priority level.
      */
-    public function calculateResolutionDueAt(string $priorityLevel, ?CarbonInterface $evaluatedAt = null): CarbonImmutable
+    public function calculateResolutionDueAt(string $priorityLevel, ?CarbonInterface $evaluatedAt = null, ?int $campusId = null): CarbonImmutable
     {
-        $sla = SystemSetting::slaReference();
+        $sla = SystemSetting::slaReference($campusId);
         $hours = $sla['resolution_hours'][$priorityLevel] ?? $sla['resolution_hours']['medium'];
         $start = CarbonImmutable::instance($evaluatedAt ?? now());
 
@@ -38,12 +38,13 @@ class WorkingHoursSlaService
     }
 
     /**
-     * Add official working hours across configured working days and workday start/end hours.
+     * Add official working hours across configured working days, workday hours, and holidays.
      *
      * @param  array{
      *   work_start_hour?: int,
      *   work_end_hour?: int,
-     *   working_days?: list<int>
+     *   working_days?: list<int>,
+     *   holidays?: list<string>
      * }|null  $slaConfig
      */
     public function addWorkingHours(CarbonInterface $startAt, int $workingHours, ?array $slaConfig = null): CarbonImmutable
@@ -52,6 +53,7 @@ class WorkingHoursSlaService
         $workStart = max(0, min(22, (int) ($sla['work_start_hour'] ?? 8)));
         $workEnd = max($workStart + 1, min(24, (int) ($sla['work_end_hour'] ?? 17)));
         $workingDays = $sla['working_days'] ?? [1, 2, 3, 4, 5];
+        $holidays = $sla['holidays'] ?? [];
 
         if ($workingDays === []) {
             $workingDays = [1, 2, 3, 4, 5];
@@ -64,8 +66,14 @@ class WorkingHoursSlaService
             return $cursor;
         }
 
-        while ($remainingMinutes > 0) {
-            if (! in_array($cursor->dayOfWeekIso, $workingDays, true)) {
+        $iterations = 0;
+        while ($remainingMinutes > 0 && $iterations < 3650) {
+            $iterations++;
+
+            if (
+                ! in_array($cursor->dayOfWeekIso, $workingDays, true)
+                || in_array($cursor->format('Y-m-d'), $holidays, true)
+            ) {
                 $cursor = $cursor->addDay()->setTime($workStart, 0, 0);
 
                 continue;
@@ -105,7 +113,8 @@ class WorkingHoursSlaService
      * @param  array{
      *   work_start_hour?: int,
      *   work_end_hour?: int,
-     *   working_days?: list<int>
+     *   working_days?: list<int>,
+     *   holidays?: list<string>
      * }|null  $slaConfig
      */
     public function workingHoursElapsed(CarbonInterface $startAt, ?CarbonInterface $endAt = null, ?array $slaConfig = null): float
@@ -115,6 +124,7 @@ class WorkingHoursSlaService
         $workEnd = max($workStart + 1, min(24, (int) ($sla['work_end_hour'] ?? 17)));
         $configuredDays = $sla['working_days'] ?? [1, 2, 3, 4, 5];
         $workingDays = $configuredDays !== [] ? $configuredDays : [1, 2, 3, 4, 5];
+        $holidays = $sla['holidays'] ?? [];
 
         $cursor = CarbonImmutable::instance($startAt);
         $end = CarbonImmutable::instance($endAt ?? now());
@@ -124,9 +134,15 @@ class WorkingHoursSlaService
         }
 
         $totalMinutes = 0;
+        $iterations = 0;
 
-        while ($cursor->lt($end)) {
-            if (! in_array($cursor->dayOfWeekIso, $workingDays, true)) {
+        while ($cursor->lt($end) && $iterations < 3650) {
+            $iterations++;
+
+            if (
+                ! in_array($cursor->dayOfWeekIso, $workingDays, true)
+                || in_array($cursor->format('Y-m-d'), $holidays, true)
+            ) {
                 $cursor = $cursor->addDay()->setTime($workStart, 0, 0);
 
                 continue;
@@ -203,7 +219,7 @@ class WorkingHoursSlaService
         ?CarbonInterface $asOf = null,
         ?int $estimatedDowntimeDays = null,
     ): bool {
-        $thresholdDays = (int) SystemSetting::slaReference()['replacement_threshold_days'];
+        $thresholdDays = (int) SystemSetting::slaReference($jobRequest->campus_id)['replacement_threshold_days'];
 
         if ($estimatedDowntimeDays !== null && $estimatedDowntimeDays > $thresholdDays) {
             return true;
@@ -225,7 +241,8 @@ class WorkingHoursSlaService
      *   response_hours?: int,
      *   work_start_hour?: int,
      *   work_end_hour?: int,
-     *   working_days?: list<int>
+     *   working_days?: list<int>,
+     *   holidays?: list<string>
      * }|null  $slaConfig
      * @return array{
      *   status: string,
@@ -239,7 +256,7 @@ class WorkingHoursSlaService
      */
     public function responseSlaSnapshot(JobRequest $jobRequest, ?CarbonInterface $asOf = null, ?array $slaConfig = null): array
     {
-        $sla = $slaConfig ?? SystemSetting::slaReference();
+        $sla = $slaConfig ?? SystemSetting::slaReference($jobRequest->campus_id);
         $targetHours = max(1, (int) ($sla['response_hours'] ?? 24));
         $now = CarbonImmutable::instance($asOf ?? now());
 
@@ -347,6 +364,7 @@ class WorkingHoursSlaService
                 $this->notifications->notifyCoordinators(
                     "Job Request {$jobRequest->form_number} has equipment out of commission beyond the temporary replacement threshold.",
                     route('notifications.index', [], false),
+                    $jobRequest,
                 );
             }
         }

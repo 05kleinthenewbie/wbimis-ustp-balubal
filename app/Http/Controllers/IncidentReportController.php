@@ -28,7 +28,7 @@ class IncidentReportController extends Controller
         abort_unless(
             Auth::user()->isAdministrator(),
             403,
-            'Only the ICT Administrator can access laboratory incident reports.',
+            'Only the ICT Administrator can access laboratory incident records.',
         );
     }
 
@@ -96,7 +96,7 @@ class IncidentReportController extends Controller
         }
 
         return redirect()->route('incidents.index')
-            ->with('status', 'Incident report submitted successfully.');
+            ->with('status', 'Incident record saved successfully.');
     }
 
     /**

@@ -57,6 +57,7 @@ type Props = {
     dpmMetadata: DpmFormMetadata;
     slaReference: SlaReferenceConfig;
     isStudent: boolean;
+    canSelectCampus?: boolean;
     canSelectChannel: boolean;
     channels: string[];
     defaults: {
@@ -98,6 +99,7 @@ export default function JobRequestCreate({
     dpmMetadata,
     slaReference,
     isStudent,
+    canSelectCampus = false,
     canSelectChannel,
     channels,
     defaults,
@@ -430,35 +432,55 @@ export default function JobRequestCreate({
                                     >
                                         USTP Campus
                                     </Label>
-                                    <Select
-                                        value={data.campus_id || NONE_VALUE}
-                                        onValueChange={(val) =>
-                                            setData(
-                                                'campus_id',
-                                                val === NONE_VALUE ? '' : val,
-                                            )
-                                        }
-                                    >
-                                        <SelectTrigger
-                                            id="campus_id"
-                                            className={`mt-1.5 ${fieldClass}`}
+                                    {canSelectCampus || !defaults.campus_id ? (
+                                        <Select
+                                            value={data.campus_id || NONE_VALUE}
+                                            onValueChange={(val) =>
+                                                setData(
+                                                    'campus_id',
+                                                    val === NONE_VALUE
+                                                        ? ''
+                                                        : val,
+                                                )
+                                            }
                                         >
-                                            <SelectValue placeholder="Select campus" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value={NONE_VALUE}>
-                                                Default Campus
-                                            </SelectItem>
-                                            {campuses.map((campus) => (
-                                                <SelectItem
-                                                    key={campus.id}
-                                                    value={String(campus.id)}
-                                                >
-                                                    {campus.name}
+                                            <SelectTrigger
+                                                id="campus_id"
+                                                className={`mt-1.5 ${fieldClass}`}
+                                            >
+                                                <SelectValue placeholder="Select campus" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value={NONE_VALUE}>
+                                                    Default Campus
                                                 </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
+                                                {campuses.map((campus) => (
+                                                    <SelectItem
+                                                        key={campus.id}
+                                                        value={String(
+                                                            campus.id,
+                                                        )}
+                                                    >
+                                                        {campus.name}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                    ) : (
+                                        <Input
+                                            id="campus_id"
+                                            value={
+                                                campuses.find(
+                                                    (c) =>
+                                                        String(c.id) ===
+                                                        data.campus_id,
+                                                )?.name ?? 'Assigned Campus'
+                                            }
+                                            readOnly
+                                            disabled
+                                            className="mt-1.5 bg-slate-50 text-slate-700"
+                                        />
+                                    )}
                                     <InputError
                                         message={errors.campus_id}
                                         className="mt-1"

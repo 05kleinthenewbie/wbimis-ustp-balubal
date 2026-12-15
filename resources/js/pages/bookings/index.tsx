@@ -1,8 +1,16 @@
-import { Head, Link } from '@inertiajs/react';
-import { ArrowUpRight, Calendar, Plus, Search, XCircle } from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import {
+    ArrowUpRight,
+    Calendar,
+    CheckCircle2,
+    Plus,
+    Search,
+    XCircle,
+} from 'lucide-react';
 import { useState } from 'react';
 import { BookingCalendar } from '@/components/booking-calendar';
 import type { CalendarBooking } from '@/components/booking-calendar';
+import { useConfirm } from '@/components/confirm-provider';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -13,7 +21,7 @@ type BookingItem = {
     end_time: string;
     booking_status: string;
     purpose: string | null;
-    user: { name: string };
+    user: { name: string; email?: string };
     facility: {
         facility_name: string;
         facility_type: string;
@@ -23,9 +31,13 @@ type BookingItem = {
 
 type Props = {
     bookings: BookingItem[];
+    isAdmin?: boolean;
+    initialStatus?: string;
+    initialToday?: boolean;
     stats: {
         total: number;
         pending: number;
+        today?: number;
         approved: number;
         rejected: number;
         completed: number;
@@ -53,12 +65,21 @@ const facilityTypeLabel: Record<string, string> = {
 
 export default function BookingsIndex({
     bookings,
+    isAdmin = false,
+    initialStatus = 'all',
+    initialToday = false,
     stats,
     calendarBookings,
     facilities,
 }: Props) {
+    const confirm = useConfirm();
     const [search, setSearch] = useState('');
+    const [processingId, setProcessingId] = useState<number | null>(null);
     const [statusFilter, setStatusFilter] = useState<string>(() => {
+        if (initialStatus && initialStatus !== 'all') {
+            return initialStatus;
+        }
+
         if (typeof window === 'undefined') {
             return 'all';
         }
@@ -68,6 +89,10 @@ export default function BookingsIndex({
         );
     });
     const [todayOnly, setTodayOnly] = useState<boolean>(() => {
+        if (initialToday) {
+            return true;
+        }
+
         if (typeof window === 'undefined') {
             return false;
         }
@@ -75,28 +100,123 @@ export default function BookingsIndex({
         return new URLSearchParams(window.location.search).get('today') === '1';
     });
 
+    async function decide(
+        booking: BookingItem,
+        status: 'approved' | 'rejected',
+    ) {
+        if (status === 'rejected') {
+            const confirmed = await confirm({
+                title: 'Reject booking',
+                description: `Reject the booking for ${booking.facility.facility_name} requested by ${booking.user.name}?`,
+                confirmLabel: 'Reject booking',
+                destructive: true,
+            });
+
+            if (!confirmed) {
+                return;
+            }
+        }
+
+        router.put(
+            `/bookings/${booking.id}`,
+            { booking_status: status },
+            {
+                preserveScroll: true,
+                onStart: () => setProcessingId(booking.id),
+                onFinish: () => setProcessingId(null),
+            },
+        );
+    }
+
     const filtered = bookings.filter((booking) => {
-        const q = search.toLowerCase();
+        const q = search.trim().toLowerCase();
         const matchesSearch =
+            q === '' ||
             booking.facility.facility_name.toLowerCase().includes(q) ||
             booking.user.name.toLowerCase().includes(q) ||
+            (booking.purpose ?? '').toLowerCase().includes(q) ||
             String(booking.id).includes(q);
         const matchesStatus =
             statusFilter === 'all' || booking.booking_status === statusFilter;
         const matchesToday =
             !todayOnly ||
-            booking.booking_date === new Date().toISOString().slice(0, 10);
+            booking.booking_date.slice(0, 10) ===
+                new Date().toISOString().slice(0, 10);
 
         return matchesSearch && matchesStatus && matchesToday;
     });
 
+    const pageTitle = isAdmin ? 'Reservations & Approvals' : 'Reservations';
+
     return (
         <>
-            <Head title="Facility Booking" />
+            <Head title={pageTitle} />
 
             <div className="min-h-full flex-1 bg-slate-50 text-slate-800">
                 <div className="relative flex flex-1 flex-col gap-6 overflow-hidden p-4 md:p-6 lg:p-8">
-                    <div className="flex justify-end">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        {isAdmin ? (
+                            <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setStatusFilter('all');
+                                        setTodayOnly(false);
+                                    }}
+                                    className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                                        statusFilter === 'all' && !todayOnly
+                                            ? 'border-ustp-navy bg-ustp-navy text-white'
+                                            : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                                    }`}
+                                >
+                                    All Reservations ({stats.total})
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setStatusFilter('pending');
+                                        setTodayOnly(false);
+                                    }}
+                                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                                        statusFilter === 'pending' && !todayOnly
+                                            ? 'border-ustp-navy bg-ustp-navy text-white'
+                                            : stats.pending > 0
+                                              ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                                              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                                    }`}
+                                >
+                                    <span>Pending Approvals</span>
+                                    <span
+                                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                                            statusFilter === 'pending' &&
+                                            !todayOnly
+                                                ? 'bg-ustp-gold text-ustp-navy'
+                                                : stats.pending > 0
+                                                  ? 'bg-amber-200/80 text-amber-900'
+                                                  : 'bg-slate-100 text-slate-500'
+                                        }`}
+                                    >
+                                        {stats.pending}
+                                    </span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setTodayOnly((prev) => !prev);
+                                    }}
+                                    className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                                        todayOnly
+                                            ? 'border-ustp-navy bg-ustp-navy text-white'
+                                            : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
+                                    }`}
+                                >
+                                    Scheduled Today ({stats.today ?? 0})
+                                </button>
+                            </div>
+                        ) : (
+                            <div />
+                        )}
+
                         <Button
                             asChild
                             className="h-11 w-full bg-ustp-gold px-5 text-sm font-semibold text-ustp-navy shadow-lg shadow-ustp-gold/10 transition-all hover:bg-ustp-gold-dark hover:text-white sm:w-auto"
@@ -126,9 +246,9 @@ export default function BookingsIndex({
                             advance reservation. Facilities operate Monday to
                             Saturday (closed on Sundays), conflicting time slots
                             are blocked automatically, and bookings require ICT
-                            ICT Administrator approval. Pending or approved
-                            bookings can be cancelled anytime from their booking
-                            detail page.
+                            Administrator approval. Pending or approved bookings
+                            can be cancelled anytime from their booking detail
+                            page.
                         </p>
                     </div>
 
@@ -142,7 +262,9 @@ export default function BookingsIndex({
                             },
                             {
                                 key: 'pending',
-                                label: 'Pending',
+                                label: isAdmin
+                                    ? 'Pending Approvals'
+                                    : 'Pending',
                                 value: stats.pending,
                             },
                             {
@@ -188,6 +310,7 @@ export default function BookingsIndex({
                             </button>
                         ))}
                     </div>
+
                     {/* Toolbar */}
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="relative w-full max-w-sm">
@@ -196,12 +319,13 @@ export default function BookingsIndex({
                             <Input
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Search by facility, requester, or ID..."
+                                placeholder="Search by facility, requester, purpose, or ID..."
                                 className="h-10 border-slate-300 bg-white pl-9 text-sm text-slate-800 placeholder:text-slate-400 focus-visible:border-ustp-gold/40 focus-visible:ring-1 focus-visible:ring-ustp-gold/20"
                             />
 
                             {search && (
                                 <button
+                                    type="button"
                                     onClick={() => setSearch('')}
                                     className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600"
                                 >
@@ -215,6 +339,7 @@ export default function BookingsIndex({
                                 search ||
                                 todayOnly) && (
                                 <button
+                                    type="button"
                                     onClick={() => {
                                         setStatusFilter('all');
                                         setSearch('');
@@ -237,23 +362,39 @@ export default function BookingsIndex({
                     {/* Empty */}
                     {filtered.length === 0 ? (
                         <div className="relative flex min-h-90 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-6 text-center">
-                            <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-ustp-gold/10 text-ustp-gold">
-                                <Calendar className="size-6" />
+                            <div
+                                className={`mb-4 flex size-14 items-center justify-center rounded-2xl ${
+                                    statusFilter === 'pending' && isAdmin
+                                        ? 'bg-emerald-50 text-emerald-600'
+                                        : 'bg-ustp-gold/10 text-ustp-gold'
+                                }`}
+                            >
+                                {statusFilter === 'pending' && isAdmin ? (
+                                    <CheckCircle2 className="size-6" />
+                                ) : (
+                                    <Calendar className="size-6" />
+                                )}
                             </div>
 
                             <h2 className="text-sm font-medium text-slate-800">
-                                {search || statusFilter !== 'all'
-                                    ? 'No matching bookings'
-                                    : 'No bookings yet'}
+                                {statusFilter === 'pending' && isAdmin
+                                    ? 'No pending approvals'
+                                    : search || statusFilter !== 'all' || todayOnly
+                                      ? 'No matching bookings'
+                                      : 'No bookings yet'}
                             </h2>
 
                             <p className="mt-1.5 max-w-sm text-xs leading-5 text-slate-400">
-                                {search || statusFilter !== 'all'
-                                    ? 'Try adjusting your search or filter criteria.'
-                                    : 'Facility booking requests will appear here.'}
+                                {statusFilter === 'pending' && isAdmin
+                                    ? 'All booking requests have been reviewed.'
+                                    : search || statusFilter !== 'all' || todayOnly
+                                      ? 'Try adjusting your search or filter criteria.'
+                                      : 'Facility booking requests will appear here.'}
                             </p>
 
-                            {search || statusFilter !== 'all' ? null : (
+                            {search ||
+                            statusFilter !== 'all' ||
+                            todayOnly ? null : (
                                 <Button
                                     asChild
                                     variant="outline"
@@ -283,9 +424,14 @@ export default function BookingsIndex({
                                                 Date & Time
                                             </th>
                                             <th className="px-5 py-3.5 text-left text-[10px] font-semibold tracking-[0.12em] text-slate-400 uppercase">
+                                                Purpose
+                                            </th>
+                                            <th className="px-5 py-3.5 text-left text-[10px] font-semibold tracking-[0.12em] text-slate-400 uppercase">
                                                 Status
                                             </th>
-                                            <th className="w-16 px-5 py-3.5" />
+                                            <th className="px-5 py-3.5 text-right text-[10px] font-semibold tracking-[0.12em] text-slate-400 uppercase">
+                                                Actions
+                                            </th>
                                         </tr>
                                     </thead>
 
@@ -296,42 +442,43 @@ export default function BookingsIndex({
                                                 className="border-b border-slate-200 transition-colors last:border-0 hover:bg-slate-50"
                                             >
                                                 <td className="px-5 py-4">
-                                                    <div className="flex items-center gap-3">
-                                                        <div>
-                                                            <p className="font-medium text-slate-800">
-                                                                {
-                                                                    booking
-                                                                        .facility
-                                                                        .facility_name
-                                                                }
-                                                            </p>
-                                                            <div className="mt-0.5 flex items-center gap-2">
-                                                                <span className="text-[10px] text-slate-400">
-                                                                    #
-                                                                    {booking.id}
-                                                                </span>
-                                                                <span className="text-[10px] text-slate-300">
-                                                                    ·
-                                                                </span>
-                                                                <span className="text-[10px] text-slate-400 capitalize">
-                                                                    {facilityTypeLabel[
-                                                                        booking
-                                                                            .facility
-                                                                            .facility_type
-                                                                    ] ??
-                                                                        booking
-                                                                            .facility
-                                                                            .facility_type}
-                                                                </span>
-                                                            </div>
-                                                        </div>
+                                                    <p className="font-medium text-slate-800">
+                                                        {
+                                                            booking.facility
+                                                                .facility_name
+                                                        }
+                                                    </p>
+                                                    <div className="mt-0.5 flex items-center gap-2">
+                                                        <span className="text-[10px] text-slate-400">
+                                                            #{booking.id}
+                                                        </span>
+                                                        <span className="text-[10px] text-slate-300">
+                                                            ·
+                                                        </span>
+                                                        <span className="text-[10px] text-slate-400 capitalize">
+                                                            {facilityTypeLabel[
+                                                                booking.facility
+                                                                    .facility_type
+                                                            ] ??
+                                                                booking.facility
+                                                                    .facility_type}
+                                                        </span>
                                                     </div>
                                                 </td>
 
                                                 <td className="px-5 py-4">
-                                                    <span className="text-sm text-slate-600">
+                                                    <p className="text-sm text-slate-700">
                                                         {booking.user.name}
-                                                    </span>
+                                                    </p>
+                                                    {isAdmin &&
+                                                        booking.user.email && (
+                                                            <p className="mt-0.5 text-xs text-slate-400">
+                                                                {
+                                                                    booking.user
+                                                                        .email
+                                                                }
+                                                            </p>
+                                                        )}
                                                 </td>
 
                                                 <td className="px-5 py-4">
@@ -348,8 +495,15 @@ export default function BookingsIndex({
                                                         )}
                                                     </p>
                                                     <p className="mt-0.5 text-xs text-slate-400">
-                                                        {booking.start_time} –{' '}
+                                                        {booking.start_time} -{' '}
                                                         {booking.end_time}
+                                                    </p>
+                                                </td>
+
+                                                <td className="max-w-52 px-5 py-4">
+                                                    <p className="line-clamp-2 text-xs text-slate-500">
+                                                        {booking.purpose ||
+                                                            '-'}
                                                     </p>
                                                 </td>
 
@@ -361,14 +515,62 @@ export default function BookingsIndex({
                                                     </span>
                                                 </td>
 
-                                                <td className="px-5 py-4 text-right">
-                                                    <Link
-                                                        href={`/bookings/${booking.id}`}
-                                                        className="inline-flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-ustp-gold"
-                                                    >
-                                                        View booking
-                                                        <ArrowUpRight className="size-3.5" />
-                                                    </Link>
+                                                <td className="px-5 py-4">
+                                                    <div className="flex items-center justify-end gap-2">
+                                                        {isAdmin &&
+                                                            booking.booking_status ===
+                                                                'pending' && (
+                                                                <>
+                                                                    <Button
+                                                                        type="button"
+                                                                        size="sm"
+                                                                        disabled={
+                                                                            processingId ===
+                                                                            booking.id
+                                                                        }
+                                                                        onClick={() =>
+                                                                            decide(
+                                                                                booking,
+                                                                                'approved',
+                                                                            )
+                                                                        }
+                                                                        className="h-8 bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700"
+                                                                    >
+                                                                        <CheckCircle2 className="size-3.5" />
+                                                                        Approve
+                                                                    </Button>
+
+                                                                    <Button
+                                                                        type="button"
+                                                                        size="sm"
+                                                                        variant="outline"
+                                                                        disabled={
+                                                                            processingId ===
+                                                                            booking.id
+                                                                        }
+                                                                        onClick={() =>
+                                                                            decide(
+                                                                                booking,
+                                                                                'rejected',
+                                                                            )
+                                                                        }
+                                                                        className="h-8 border-rose-200 px-3 text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                                                                    >
+                                                                        <XCircle className="size-3.5" />
+                                                                        Reject
+                                                                    </Button>
+                                                                </>
+                                                            )}
+
+                                                        <Link
+                                                            href={`/bookings/${booking.id}`}
+                                                            aria-label={`View booking #${booking.id}`}
+                                                            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-ustp-navy"
+                                                        >
+                                                            View
+                                                            <ArrowUpRight className="size-3.5" />
+                                                        </Link>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         ))}
@@ -379,14 +581,16 @@ export default function BookingsIndex({
                             {/* Mobile Cards */}
                             <div className="space-y-3 md:hidden">
                                 {filtered.map((booking) => (
-                                    <Link
+                                    <div
                                         key={booking.id}
-                                        href={`/bookings/${booking.id}`}
-                                        className="block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                                        className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
                                     >
                                         <div className="p-4">
-                                            <div className="flex items-start justify-between gap-3">
-                                                <div className="flex min-w-0 gap-3">
+                                            <Link
+                                                href={`/bookings/${booking.id}`}
+                                                className="block"
+                                            >
+                                                <div className="flex items-start justify-between gap-3">
                                                     <div className="min-w-0">
                                                         <p className="truncate font-medium text-slate-800">
                                                             {
@@ -399,37 +603,89 @@ export default function BookingsIndex({
                                                             {booking.user.name}
                                                         </p>
                                                     </div>
+
+                                                    <span
+                                                        className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-medium capitalize ${statusBadge[booking.booking_status] ?? 'border-slate-200 bg-slate-50 text-slate-500'}`}
+                                                    >
+                                                        {booking.booking_status}
+                                                    </span>
                                                 </div>
 
-                                                <span
-                                                    className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-medium capitalize ${statusBadge[booking.booking_status] ?? 'border-slate-200 bg-slate-50 text-slate-500'}`}
-                                                >
-                                                    {booking.booking_status}
-                                                </span>
-                                            </div>
+                                                <div className="mt-3 flex items-center gap-3 text-xs text-slate-500">
+                                                    <span>
+                                                        {new Date(
+                                                            booking.booking_date,
+                                                        ).toLocaleDateString(
+                                                            'en-US',
+                                                            {
+                                                                month: 'short',
+                                                                day: 'numeric',
+                                                                year: 'numeric',
+                                                            },
+                                                        )}
+                                                    </span>
+                                                    <span className="text-slate-300">
+                                                        ·
+                                                    </span>
+                                                    <span>
+                                                        {booking.start_time} -{' '}
+                                                        {booking.end_time}
+                                                    </span>
+                                                </div>
 
-                                            <div className="mt-3 flex items-center gap-4 text-xs text-slate-500">
-                                                <span>
-                                                    {new Date(
-                                                        booking.booking_date,
-                                                    ).toLocaleDateString(
-                                                        'en-US',
-                                                        {
-                                                            month: 'short',
-                                                            day: 'numeric',
-                                                        },
-                                                    )}
-                                                </span>
-                                                <span className="text-slate-300">
-                                                    ·
-                                                </span>
-                                                <span>
-                                                    {booking.start_time} –{' '}
-                                                    {booking.end_time}
-                                                </span>
-                                            </div>
+                                                {booking.purpose && (
+                                                    <p className="mt-2 line-clamp-2 text-xs text-slate-400">
+                                                        {booking.purpose}
+                                                    </p>
+                                                )}
+                                            </Link>
+
+                                            {isAdmin &&
+                                                booking.booking_status ===
+                                                    'pending' && (
+                                                    <div className="mt-4 flex gap-2">
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            disabled={
+                                                                processingId ===
+                                                                booking.id
+                                                            }
+                                                            onClick={() =>
+                                                                decide(
+                                                                    booking,
+                                                                    'approved',
+                                                                )
+                                                            }
+                                                            className="h-9 flex-1 bg-emerald-600 text-xs font-semibold text-white hover:bg-emerald-700"
+                                                        >
+                                                            <CheckCircle2 className="size-3.5" />
+                                                            Approve
+                                                        </Button>
+
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            variant="outline"
+                                                            disabled={
+                                                                processingId ===
+                                                                booking.id
+                                                            }
+                                                            onClick={() =>
+                                                                decide(
+                                                                    booking,
+                                                                    'rejected',
+                                                                )
+                                                            }
+                                                            className="h-9 flex-1 border-rose-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                                                        >
+                                                            <XCircle className="size-3.5" />
+                                                            Reject
+                                                        </Button>
+                                                    </div>
+                                                )}
                                         </div>
-                                    </Link>
+                                    </div>
                                 ))}
                             </div>
                         </>

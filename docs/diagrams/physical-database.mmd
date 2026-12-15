@@ -1,0 +1,386 @@
+erDiagram
+    roles {
+        bigint id PK
+        varchar role_name UK
+        text role_description
+    }
+
+    campuses {
+        bigint id PK
+        varchar code UK
+        varchar name UK
+        tinyint is_active
+        tinyint is_default
+    }
+
+    departments {
+        bigint id PK
+        varchar name UK
+    }
+
+    programs {
+        bigint id PK
+        varchar code UK
+        varchar name
+    }
+
+    system_settings {
+        bigint id PK
+        varchar key UK
+        text value
+        varchar group
+        varchar type
+    }
+
+    users {
+        bigint id PK
+        bigint role_id FK
+        bigint campus_id FK
+        bigint registration_reviewed_by FK
+        varchar name
+        varchar email UK
+        varchar employee_id_number UK
+        varchar status
+        varchar approval_status
+        tinyint is_designated_technician
+        varchar ict_authority_level
+    }
+
+    faculty_profiles {
+        bigint id PK
+        bigint user_id FK
+        bigint department_id FK
+        varchar id_number UK
+        varchar employment_type
+        varchar position
+    }
+
+    student_profiles {
+        bigint id PK
+        bigint user_id FK
+        bigint program_id FK
+        varchar id_number UK
+        varchar educational_level
+        varchar year_level
+    }
+
+    student_verifications {
+        bigint id PK
+        bigint user_id FK
+        bigint reviewed_by FK
+        varchar cor_file_path
+        timestamp reviewed_at
+        timestamp verified_at
+    }
+
+    student_approval_logs {
+        bigint id PK
+        bigint user_id FK
+        bigint admin_user_id FK
+        varchar student_id_number
+        varchar action
+        text reason
+    }
+
+    student_verification_logs {
+        bigint id PK
+        bigint user_id FK
+        bigint admin_user_id FK
+        varchar verification_method
+        varchar result
+        timestamp verified_at
+    }
+
+    student_login_codes {
+        bigint id PK
+        bigint user_id FK
+        varchar token_hash UK
+        timestamp expires_at
+        timestamp used_at
+    }
+
+    student_rosters {
+        bigint id PK
+        bigint user_id FK
+        varchar id_number UK
+        varchar name
+        varchar program
+        varchar email
+    }
+
+    student_roster_enrollments {
+        bigint id PK
+        bigint student_roster_id FK
+        varchar year_level
+        varchar registration_number
+        varchar academic_year
+        varchar semester
+        varchar status
+    }
+
+    ict_service_categories {
+        bigint id PK
+        varchar name UK
+        varchar slug UK
+        int sort_order
+        tinyint is_active
+    }
+
+    ict_service_types {
+        bigint id PK
+        bigint category_id FK
+        varchar name
+        varchar default_action
+        tinyint requires_repair_report
+        tinyint student_eligible
+        tinyint is_active
+    }
+
+    job_requests {
+        bigint id PK
+        varchar form_number UK
+        varchar doc_code
+        bigint requester_id FK
+        bigint campus_id FK
+        bigint department_id FK
+        bigint received_by_id FK
+        bigint evaluated_by_id FK
+        bigint assigned_staff_id FK
+        bigint closed_by_id FK
+        bigint replacement_inventory_item_id FK
+        varchar priority_level
+        varchar status
+        timestamp requested_at
+        timestamp response_due_at
+        timestamp resolution_due_at
+        timestamp completed_at
+        timestamp closed_at
+    }
+
+    job_request_services {
+        bigint id PK
+        bigint job_request_id FK
+        bigint service_type_id FK
+        varchar action_requested
+        int quantity
+    }
+
+    job_request_items {
+        bigint id PK
+        bigint job_request_id FK
+        bigint inventory_item_id FK
+        varchar reported_issue
+    }
+
+    job_request_logs {
+        bigint id PK
+        bigint job_request_id FK
+        bigint actor_id FK
+        bigint inventory_item_id FK
+        varchar log_type
+        varchar from_status
+        varchar to_status
+        varchar service_outcome
+        timestamp service_performed_at
+    }
+
+    technical_reports {
+        bigint id PK
+        varchar report_number UK
+        bigint job_request_id FK
+        bigint submitted_by_id FK
+        bigint inventory_item_id FK
+        bigint approver_id FK
+        bigint previous_report_id FK
+        int revision_no
+        varchar repair_outcome
+        varchar approval_status
+        timestamp submitted_at
+    }
+
+    job_request_attachments {
+        bigint id PK
+        bigint job_request_id FK
+        bigint uploaded_by_id FK
+        bigint job_request_log_id FK
+        bigint technical_report_id FK
+        varchar original_name
+        varchar file_path
+    }
+
+    inventory_documents {
+        bigint id PK
+        varchar identity_key UK
+        varchar document_type
+        varchar document_no
+    }
+
+    inventory_document_lines {
+        bigint id PK
+        bigint inventory_document_id FK
+        varchar source_key UK
+        varchar purchase_order_no
+        varchar supplier
+        decimal unit_cost
+        decimal total_cost
+        int document_quantity
+    }
+
+    inventory_items {
+        bigint id PK
+        bigint campus_id FK
+        bigint inventory_document_line_id FK
+        varchar property_no UK
+        varchar item_name
+        varchar category
+        varchar condition
+        varchar status
+        date expiration_date
+    }
+
+    asset_custodians {
+        bigint id PK
+        varchar identity_key UK
+        bigint department_id FK
+        varchar name
+    }
+
+    asset_locations {
+        bigint id PK
+        varchar identity_key UK
+        varchar location
+        varchar campus
+        varchar building
+        varchar room
+    }
+
+    asset_assignments {
+        bigint id PK
+        bigint inventory_item_id FK
+        bigint asset_custodian_id FK
+        bigint asset_location_id FK
+        varchar transfer_to
+        timestamp started_at
+        timestamp ended_at
+    }
+
+    defective_equipment {
+        bigint id PK
+        bigint item_id FK
+        bigint job_request_id FK
+        text damage_description
+        varchar repair_status
+        timestamp date_reported
+    }
+
+    facilities {
+        bigint id PK
+        bigint campus_id FK
+        varchar facility_name
+        varchar facility_type
+        int capacity
+        varchar availability_status
+    }
+
+    bookings {
+        bigint id PK
+        bigint user_id FK
+        bigint facility_id FK
+        bigint approved_by FK
+        date booking_date
+        time start_time
+        time end_time
+        varchar booking_status
+    }
+
+    incident_records {
+        bigint id PK
+        bigint reported_by FK
+        bigint item_id FK
+        varchar incident_type
+        date incident_date
+        varchar status
+        text resolution_notes
+    }
+
+    incident_attachments {
+        bigint id PK
+        bigint incident_id FK
+        varchar file_name
+        varchar file_path
+        timestamp uploaded_at
+    }
+
+    notifications {
+        bigint id PK
+        bigint user_id FK
+        varchar notification_type
+        varchar notification_status
+        varchar link
+        timestamp read_at
+    }
+
+    audit_logs {
+        bigint id PK
+        bigint admin_user_id FK
+        varchar action_taken
+        varchar module_name
+        bigint record_id
+        timestamp action_date
+    }
+
+    roles ||--o{ users : "role_id"
+    campuses ||--o{ users : "campus_id"
+    users |o--o{ users : "registration_reviewed_by"
+    users ||--o| faculty_profiles : "user_id"
+    departments ||--o{ faculty_profiles : "department_id"
+    users ||--o| student_profiles : "user_id"
+    programs ||--o{ student_profiles : "program_id"
+    users ||--o| student_verifications : "user_id"
+    users ||--o{ student_verifications : "reviewed_by"
+    users ||--o{ student_approval_logs : "user_id"
+    users ||--o{ student_verification_logs : "user_id"
+    users ||--o| student_login_codes : "user_id"
+    users |o--o| student_rosters : "user_id"
+    student_rosters ||--o{ student_roster_enrollments : "student_roster_id"
+
+    ict_service_categories ||--o{ ict_service_types : "category_id"
+    users ||--o{ job_requests : "requester_staff_approver"
+    campuses ||--o{ job_requests : "campus_id"
+    departments ||--o{ job_requests : "department_id"
+    inventory_items |o--o{ job_requests : "replacement_inventory_item_id"
+    job_requests ||--o{ job_request_services : "job_request_id"
+    ict_service_types ||--o{ job_request_services : "service_type_id"
+    job_requests ||--o{ job_request_items : "job_request_id"
+    inventory_items ||--o{ job_request_items : "inventory_item_id"
+    job_requests ||--o{ job_request_logs : "job_request_id"
+    users ||--o{ job_request_logs : "actor_id"
+    inventory_items |o--o{ job_request_logs : "inventory_item_id"
+    job_requests ||--o{ technical_reports : "job_request_id"
+    users ||--o{ technical_reports : "submitted_by_approver"
+    inventory_items |o--o{ technical_reports : "inventory_item_id"
+    technical_reports |o--o{ technical_reports : "previous_report_id"
+    job_requests ||--o{ job_request_attachments : "job_request_id"
+    users ||--o{ job_request_attachments : "uploaded_by_id"
+    job_request_logs |o--o{ job_request_attachments : "job_request_log_id"
+    technical_reports |o--o{ job_request_attachments : "technical_report_id"
+
+    inventory_documents ||--o{ inventory_document_lines : "inventory_document_id"
+    inventory_document_lines |o--o{ inventory_items : "inventory_document_line_id"
+    campuses ||--o{ inventory_items : "campus_id"
+    inventory_items ||--o{ asset_assignments : "inventory_item_id"
+    asset_custodians |o--o{ asset_assignments : "asset_custodian_id"
+    departments |o--o{ asset_custodians : "department_id"
+    asset_locations |o--o{ asset_assignments : "asset_location_id"
+    inventory_items ||--o{ defective_equipment : "item_id"
+    job_requests |o--o{ defective_equipment : "job_request_id"
+
+    campuses ||--o{ facilities : "campus_id"
+    facilities ||--o{ bookings : "facility_id"
+    users ||--o{ bookings : "user_approved_by"
+
+    users ||--o{ incident_records : "reported_by"
+    inventory_items |o--o{ incident_records : "item_id"
+    incident_records ||--o{ incident_attachments : "incident_id"
+    users ||--o{ notifications : "user_id"
+    users ||--o{ audit_logs : "admin_user_id"

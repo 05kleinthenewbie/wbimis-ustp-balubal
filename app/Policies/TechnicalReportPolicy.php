@@ -15,6 +15,12 @@ class TechnicalReportPolicy
 
     public function view(User $user, TechnicalReport $report): bool
     {
+        $campusId = $report->jobRequest?->campus_id;
+
+        if (! $user->belongsToCampus($campusId)) {
+            return false;
+        }
+
         if ($user->isAdministrator()) {
             return true;
         }
@@ -27,7 +33,7 @@ class TechnicalReportPolicy
 
     public function create(User $user, JobRequest $jobRequest): bool
     {
-        if (! $jobRequest->requiresRepairReport()) {
+        if (! $jobRequest->requiresRepairReport() || ! $user->belongsToCampus($jobRequest->campus_id)) {
             return false;
         }
 
@@ -40,7 +46,8 @@ class TechnicalReportPolicy
 
     public function approve(User $user, TechnicalReport $report): bool
     {
-        return $user->isIctDirector();
+        return $user->isIctDirector()
+            && $user->belongsToCampus($report->jobRequest?->campus_id);
     }
 
     /**

@@ -14,13 +14,21 @@ import {
 } from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 
+const FACILITY_TYPE_SUGGESTIONS = [
+    'Computer Laboratory',
+    'Classroom',
+    'Office',
+    'Audio-Visual Room',
+    'Conference Room',
+];
+
 const inputClass =
     'h-11 border-slate-300 bg-white text-slate-800 placeholder:text-slate-400 focus-visible:border-ustp-gold/40 focus-visible:ring-1 focus-visible:ring-ustp-gold/20';
 
 export default function FacilitiesCreate() {
     const { data, setData, post, processing, errors } = useForm({
         facility_name: '',
-        facility_type: 'computer_lab',
+        facility_type: '',
         capacity: '',
         location: '',
         availability_status: 'available',
@@ -101,7 +109,7 @@ export default function FacilitiesCreate() {
                                     </div>
 
                                     {/* Type + Status */}
-                                    <div className="grid gap-4 sm:grid-cols-2">
+                                    <div className="grid items-start gap-4 sm:grid-cols-2">
                                         <div className="grid gap-2">
                                             <Label
                                                 htmlFor="facility_type"
@@ -110,34 +118,46 @@ export default function FacilitiesCreate() {
                                                 Facility type
                                             </Label>
 
-                                            <Select
+                                            <Input
+                                                id="facility_type"
+                                                maxLength={50}
                                                 value={data.facility_type}
-                                                onValueChange={(value) =>
+                                                onChange={(
+                                                    e: React.ChangeEvent<HTMLInputElement>,
+                                                ) =>
                                                     setData(
                                                         'facility_type',
-                                                        value,
+                                                        e.target.value,
                                                     )
                                                 }
-                                            >
-                                                <SelectTrigger
-                                                    id="facility_type"
-                                                    className="h-11 w-full border-slate-300 bg-white text-slate-800 shadow-none hover:border-ustp-gold/40 focus:ring-1 focus:ring-ustp-gold/20"
-                                                >
-                                                    <SelectValue />
-                                                </SelectTrigger>
+                                                placeholder="e.g., Computer Laboratory, Conference Room"
+                                                className={inputClass}
+                                            />
 
-                                                <SelectContent className="border-slate-200 bg-white text-slate-800">
-                                                    <SelectItem value="computer_lab">
-                                                        Computer Laboratory
-                                                    </SelectItem>
-                                                    <SelectItem value="office">
-                                                        Office
-                                                    </SelectItem>
-                                                    <SelectItem value="classroom">
-                                                        Classroom
-                                                    </SelectItem>
-                                                </SelectContent>
-                                            </Select>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {FACILITY_TYPE_SUGGESTIONS.map(
+                                                    (suggestion) => (
+                                                        <button
+                                                            key={suggestion}
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setData(
+                                                                    'facility_type',
+                                                                    suggestion,
+                                                                )
+                                                            }
+                                                            className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                                                                data.facility_type ===
+                                                                suggestion
+                                                                    ? 'border-ustp-navy bg-ustp-navy text-white'
+                                                                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-ustp-gold hover:text-ustp-navy'
+                                                            }`}
+                                                        >
+                                                            {suggestion}
+                                                        </button>
+                                                    ),
+                                                )}
+                                            </div>
 
                                             {errors.facility_type && (
                                                 <p className="text-xs text-red-600">

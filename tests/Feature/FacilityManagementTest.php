@@ -136,6 +136,31 @@ test('admins can delete facilities without bookings', function () {
     $this->assertDatabaseMissing('facilities', ['id' => $facility->id]);
 });
 
+test('admins can create and update facilities with custom facility types', function () {
+    $admin = facilityUser('ict_admin');
+
+    $this->actingAs($admin)
+        ->post('/facilities', facilityPayload([
+            'facility_name' => 'Balubal Function Hall',
+            'facility_type' => 'Audio-Visual Room',
+        ]))
+        ->assertRedirect('/facilities')
+        ->assertSessionHasNoErrors();
+
+    $facility = Facility::query()->where('facility_name', 'Balubal Function Hall')->firstOrFail();
+    expect($facility->facility_type)->toBe('Audio-Visual Room');
+
+    $this->actingAs($admin)
+        ->put("/facilities/{$facility->id}", facilityPayload([
+            'facility_name' => 'Balubal Function Hall',
+            'facility_type' => 'Conference Room',
+        ]))
+        ->assertRedirect('/facilities')
+        ->assertSessionHasNoErrors();
+
+    expect($facility->fresh()->facility_type)->toBe('Conference Room');
+});
+
 test('facilities with bookings cannot be deleted', function () {
     $admin = facilityUser('ict_admin');
     $faculty = facilityUser('faculty');

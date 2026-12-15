@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * @property int|null $campus_id
+ */
 class InventoryItem extends Model
 {
     /** @use HasFactory<InventoryItemFactory> */

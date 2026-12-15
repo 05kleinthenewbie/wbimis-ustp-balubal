@@ -15,6 +15,7 @@ use App\Models\User;
 use Database\Seeders\DpmSettingsSeeder;
 use Database\Seeders\IctServiceCatalogSeeder;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 test('ict support schema tables and columns exist without conflicts', function () {
@@ -161,8 +162,18 @@ test('job request, technical report, user, and inventory relationships integrate
 });
 
 test('phase 1 migrations can roll back cleanly in reverse dependency order', function () {
-    $ictMigrationsCount = count(glob(database_path('migrations/2026_12_09_*.php')) ?: []);
-    $this->artisan('migrate:rollback', ['--step' => $ictMigrationsCount])->assertSuccessful();
+    $ictMigrationPaths = array_map(
+        fn (string $path): string => 'database/migrations/'.basename($path),
+        glob(database_path('migrations/2026_12_09_*.php')) ?: [],
+    );
+    $rollbackSteps = DB::table('migrations')
+        ->where('migration', '>=', '2026_12_09_000001_add_ict_support_capabilities_to_users_table')
+        ->count();
+
+    $this->artisan('migrate:rollback', [
+        '--step' => $rollbackSteps,
+        '--path' => $ictMigrationPaths,
+    ])->assertSuccessful();
 
     expect(Schema::hasColumns('users', ['is_designated_technician', 'ict_authority_level']))->toBeFalse()
         ->and(Schema::hasColumn('defective_equipment', 'job_request_id'))->toBeFalse()

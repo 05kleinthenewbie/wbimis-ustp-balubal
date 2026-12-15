@@ -4,6 +4,7 @@ namespace App\Http\Controllers\IctSupport;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Campus;
 use App\Models\DefectiveEquipment;
 use App\Models\Department;
 use App\Models\IctServiceCategory;
@@ -190,8 +191,13 @@ class IctSupportReportController extends Controller
     private function buildReportPayload(User $user, array $filters, WorkingHoursSlaService $slaService): array
     {
         $isAdmin = $user->isAdministrator();
+        $userCampusId = $user->resolvedCampusId();
+        $campusScopeName = $userCampusId !== null
+            ? (Campus::query()->whereKey($userCampusId)->value('name') ?? 'Campus')
+            : 'All Campuses';
 
         $baseQuery = JobRequest::query()
+            ->when($userCampusId !== null, fn (Builder $q) => $q->where('job_requests.campus_id', $userCampusId))
             ->when(! $isAdmin, function (Builder $q) use ($user): void {
                 $q->where(function (Builder $inner) use ($user): void {
                     $inner->where('assigned_staff_id', $user->id)
@@ -226,7 +232,7 @@ class IctSupportReportController extends Controller
             ->get();
 
         $now = CarbonImmutable::now();
-        $slaConfig = SystemSetting::slaReference();
+        $slaConfig = SystemSetting::slaReference($userCampusId);
         $slaWithinCount = 0;
         $slaOverdueCount = 0;
         $slaApproachingCount = 0;
@@ -426,6 +432,7 @@ class IctSupportReportController extends Controller
 
         return [
             'generatedAt' => now()->toIso8601String(),
+            'campusScopeName' => $campusScopeName,
             'filters' => $filters,
             'summary' => [
                 'total_requests' => $totalRequests,
@@ -463,9 +470,13 @@ class IctSupportReportController extends Controller
     {
         $filters = $reportData['filters'];
         $summary = $reportData['summary'];
+        $campusScopeName = (string) ($reportData['campusScopeName'] ?? 'Campus');
+        $portalHeading = $campusScopeName === 'All Campuses'
+            ? 'USTP ICT Portal - ICT Technical Support Report'
+            : "USTP {$campusScopeName} ICT Portal - ICT Technical Support Report";
 
         $rows = [
-            ['USTP Balubal ICT Portal - ICT Technical Support Report'],
+            [$portalHeading],
             ['Generated At', (string) $reportData['generatedAt']],
             ['Reporting Period', "{$filters['date_from']} to {$filters['date_to']}"],
             ['Section', 'Metric / Category', 'Count / Value', 'Details'],

@@ -25,6 +25,9 @@ class Booking extends Model
 
     /**
      * Limit the query to bookings that are still upcoming or currently in use.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
      */
     public function scopeActive(Builder $query): Builder
     {
@@ -45,6 +48,8 @@ class Booking extends Model
 
     /**
      * Get the user who made this booking.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {
@@ -53,6 +58,8 @@ class Booking extends Model
 
     /**
      * Get the facility being booked.
+     *
+     * @return BelongsTo<Facility, $this>
      */
     public function facility(): BelongsTo
     {
@@ -61,6 +68,8 @@ class Booking extends Model
 
     /**
      * Get the admin who approved/rejected this booking.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function approver(): BelongsTo
     {

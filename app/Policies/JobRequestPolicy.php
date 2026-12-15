@@ -15,14 +15,16 @@ class JobRequestPolicy
     public function view(User $user, JobRequest $jobRequest): bool
     {
         if ($user->isAdministrator()) {
-            return true;
+            return $user->belongsToCampus($jobRequest->campus_id);
         }
 
         if ($jobRequest->requester_id === $user->id) {
             return true;
         }
 
-        return $user->isDesignatedTechnician() && $jobRequest->assigned_staff_id === $user->id;
+        return $user->isDesignatedTechnician()
+            && $jobRequest->assigned_staff_id === $user->id
+            && $user->belongsToCampus($jobRequest->campus_id);
     }
 
     public function create(User $user): bool
@@ -49,12 +51,14 @@ class JobRequestPolicy
 
     public function acknowledge(User $user, JobRequest $jobRequest): bool
     {
-        return $user->isAdministrator() || $user->isDesignatedTechnician();
+        return ($user->isAdministrator() || $user->isDesignatedTechnician())
+            && $user->belongsToCampus($jobRequest->campus_id);
     }
 
     public function requestInfo(User $user, JobRequest $jobRequest): bool
     {
         return ($user->isAdministrator() || $user->isDesignatedTechnician())
+            && $user->belongsToCampus($jobRequest->campus_id)
             && $jobRequest->status === JobRequest::STATUS_INCOMING;
     }
 
@@ -67,6 +71,7 @@ class JobRequestPolicy
     public function evaluatePriority(User $user, JobRequest $jobRequest): bool
     {
         return $user->isIctCoordinator()
+            && $user->belongsToCampus($jobRequest->campus_id)
             && in_array($jobRequest->status, [
                 JobRequest::STATUS_INCOMING,
                 JobRequest::STATUS_EVALUATED,
@@ -77,6 +82,7 @@ class JobRequestPolicy
     public function assignStaff(User $user, JobRequest $jobRequest): bool
     {
         return $user->isIctCoordinator()
+            && $user->belongsToCampus($jobRequest->campus_id)
             && in_array($jobRequest->status, [
                 JobRequest::STATUS_EVALUATED,
                 JobRequest::STATUS_ASSIGNED,
@@ -86,6 +92,10 @@ class JobRequestPolicy
 
     public function workOnService(User $user, JobRequest $jobRequest): bool
     {
+        if (! $user->belongsToCampus($jobRequest->campus_id)) {
+            return false;
+        }
+
         if ($user->isAdministrator()) {
             return true;
         }
@@ -109,12 +119,14 @@ class JobRequestPolicy
 
     public function close(User $user, JobRequest $jobRequest): bool
     {
-        return $user->isIctCoordinator() || $user->isIctDirector();
+        return ($user->isIctCoordinator() || $user->isIctDirector())
+            && $user->belongsToCampus($jobRequest->campus_id);
     }
 
     public function reject(User $user, JobRequest $jobRequest): bool
     {
         return $user->isIctCoordinator()
+            && $user->belongsToCampus($jobRequest->campus_id)
             && in_array($jobRequest->status, [
                 JobRequest::STATUS_INCOMING,
                 JobRequest::STATUS_NEEDS_INFO,

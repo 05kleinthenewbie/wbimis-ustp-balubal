@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Events\UserApproved;
 use App\Models\AuditLog;
+use App\Models\Campus;
 use App\Models\Notification;
+use App\Models\Role;
 use App\Models\User;
 use App\Services\BrevoMailService;
 use App\Services\StudentApprovalService;
@@ -12,6 +14,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -45,35 +49,140 @@ class UserController extends Controller
                 ->whereNotIn('status', ['inactive', 'rejected'])
                 ->where('id', '!=', Auth::id())
                 ->count(),
-            'activeUsers' => User::with('role')
+            'activeUsers' => User::with(['role', 'campus:id,code,name'])
                 ->where('is_technician', false)
                 ->where('status', 'active')
                 ->where('id', '!=', Auth::id())
                 ->latest()
                 ->get(),
-            'deactivatedUsers' => User::with('role')
+            'deactivatedUsers' => User::with(['role', 'campus:id,code,name'])
                 ->where('is_technician', false)
                 ->where('status', 'inactive')
                 ->where('id', '!=', Auth::id())
                 ->latest()
                 ->get(),
+            'campuses' => Campus::query()
+                ->where('is_active', true)
+                ->orderByDesc('is_default')
+                ->orderBy('name')
+                ->get(['id', 'code', 'name', 'is_default']),
         ]);
     }
 
     /**
-     * Activate or deactivate a user account.
+     * Provision a new ICT Admin or non-teaching ICT personnel account for a campus.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $this->ensureAdmin();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8', 'max:255'],
+            'account_type' => ['required', Rule::in(['ict_admin', 'non_teaching'])],
+            'campus_id' => ['required', 'integer', Rule::exists('campuses', 'id')->where('is_active', true)],
+            'department' => ['nullable', 'string', 'max:100'],
+            'position' => ['nullable', 'string', 'max:100'],
+            'expertise' => ['nullable', 'string', 'max:150'],
+            'is_designated_technician' => ['sometimes', 'boolean'],
+            'ict_authority_level' => ['nullable', Rule::in(['coordinator', 'director', 'staff'])],
+        ]);
+
+        $isAdmin = $validated['account_type'] === 'ict_admin';
+        $role = Role::firstOrCreate(['role_name' => $isAdmin ? 'ict_admin' : 'faculty']);
+
+        $created = User::create([
+            'name' => trim($validated['name']),
+            'email' => strtolower(trim($validated['email'])),
+            'password' => Hash::make($validated['password']),
+            'role_id' => $role->id,
+            'campus_id' => (int) $validated['campus_id'],
+            'department' => filled($validated['department'] ?? null) ? trim((string) $validated['department']) : ($isAdmin ? 'ICT Office' : null),
+            'employment_type' => $isAdmin ? null : 'non_teaching',
+            'position' => filled($validated['position'] ?? null) ? trim((string) $validated['position']) : null,
+            'expertise' => filled($validated['expertise'] ?? null) ? trim((string) $validated['expertise']) : null,
+            'status' => 'active',
+            'approval_status' => 'approved',
+            'email_verified_at' => now(),
+            'is_approved' => true,
+            'is_technician' => false,
+            'is_designated_technician' => ! $isAdmin && (bool) ($validated['is_designated_technician'] ?? false),
+            'ict_authority_level' => $isAdmin ? ($validated['ict_authority_level'] ?? 'coordinator') : null,
+        ]);
+
+        AuditLog::record(
+            "Provisioned {$validated['account_type']} account for {$created->name}",
+            'users',
+            $created->id,
+            null,
+            null,
+            $created->only(['email', 'campus_id', 'is_designated_technician', 'ict_authority_level']),
+        );
+
+        return redirect()->back()->with('status', "Account created for {$created->name}.");
+    }
+
+    /**
+     * Activate, deactivate, or update campus and ICT designation on a user account.
      */
     public function update(Request $request, string $id): RedirectResponse
     {
         $this->ensureAdmin();
 
         $validated = $request->validate([
-            'status' => ['required', 'in:active,inactive'],
+            'status' => ['sometimes', 'in:active,inactive'],
+            'campus_id' => ['sometimes', 'integer', Rule::exists('campuses', 'id')->where('is_active', true)],
+            'is_designated_technician' => ['sometimes', 'boolean'],
+            'expertise' => ['sometimes', 'nullable', 'string', 'max:150'],
+            'ict_authority_level' => ['sometimes', 'nullable', Rule::in(['coordinator', 'director', 'staff'])],
         ]);
 
         $user = User::with('role')->findOrFail($id);
 
-        $this->changeStatus($user, $validated['status']);
+        if (array_key_exists('status', $validated)) {
+            $this->changeStatus($user, $validated['status']);
+        }
+
+        $oldProfileValues = $user->only(['campus_id', 'is_designated_technician', 'expertise', 'ict_authority_level']);
+        $updates = [];
+
+        if (array_key_exists('campus_id', $validated)) {
+            $updates['campus_id'] = (int) $validated['campus_id'];
+        }
+
+        if (array_key_exists('is_designated_technician', $validated)) {
+            $wantsDesignated = (bool) $validated['is_designated_technician'];
+
+            if ($wantsDesignated && ($user->role?->role_name !== 'faculty' || $user->employment_type !== 'non_teaching' || $user->isTechnician())) {
+                throw ValidationException::withMessages([
+                    'is_designated_technician' => 'Only active non-teaching personnel can be designated as ICT technical staff.',
+                ]);
+            }
+
+            $updates['is_designated_technician'] = $wantsDesignated;
+        }
+
+        if (array_key_exists('expertise', $validated)) {
+            $updates['expertise'] = filled($validated['expertise']) ? trim((string) $validated['expertise']) : null;
+        }
+
+        if (array_key_exists('ict_authority_level', $validated) && $user->isAdministrator()) {
+            $updates['ict_authority_level'] = $validated['ict_authority_level'];
+        }
+
+        if ($updates !== []) {
+            $user->update($updates);
+
+            AuditLog::record(
+                "Updated campus or ICT designation for {$user->name}",
+                'users',
+                $user->id,
+                null,
+                $oldProfileValues,
+                $user->only(['campus_id', 'is_designated_technician', 'expertise', 'ict_authority_level']),
+            );
+        }
 
         return redirect()->back()->with('status', 'User account updated successfully.');
     }

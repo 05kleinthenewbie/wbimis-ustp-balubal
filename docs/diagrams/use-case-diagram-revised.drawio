@@ -1,0 +1,196 @@
+<mxGraphModel dx="1350" dy="1480" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1080" pageHeight="1400" math="0" shadow="0" background="#FFFFFF">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="sys_boundary" value="Web-Based ICT Management and Information System - USTP Balubal Campus" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=center;fontSize=14;fontStyle=1;spacingTop=8;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=2;fontColor=#1A1851;" vertex="1" parent="1">
+      <mxGeometry x="290" y="15" width="500" height="1355" as="geometry" />
+    </mxCell>
+    <mxCell id="actor_faculty" value="Faculty &amp; Non-Teaching" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=13;fontStyle=1;strokeColor=#1A1851;fillColor=#FFFBEB;fontColor=#1A1851;strokeWidth=1.8;" vertex="1" parent="1">
+      <mxGeometry x="925" y="195" width="40" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="actor_student" value="Student" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=13;fontStyle=1;strokeColor=#1A1851;fillColor=#FFFBEB;fontColor=#1A1851;strokeWidth=1.8;" vertex="1" parent="1">
+      <mxGeometry x="75" y="330" width="40" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="actor_tech" value="Designated Technician" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=13;fontStyle=1;strokeColor=#1A1851;fillColor=#FFFBEB;fontColor=#1A1851;strokeWidth=1.8;" vertex="1" parent="1">
+      <mxGeometry x="925" y="555" width="40" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="actor_admin" value="ICT Administrator" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=13;fontStyle=1;strokeColor=#1A1851;fillColor=#FFFBEB;fontColor=#1A1851;strokeWidth=1.8;" vertex="1" parent="1">
+      <mxGeometry x="75" y="965" width="40" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_book_fac" value="Book Facility" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="65" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_cancel_book" value="Cancel Own Booking" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="118" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_submit_jrf" value="Submit &amp; Print Job Request" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="171" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_register" value="Register &amp; Verify Email OTP" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="224" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_track_verify" value="Track Request, Consent &amp; Verify Support" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="277" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_upload_cor" value="Upload Student COR" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="330" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_submit_stu" value="Submit E-mail / M365 Job Request" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="383" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_login" value="Log in / Log out" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="436" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_rcv_notif" value="Receive Notifications" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="489" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_tech_svc" value="Accept &amp; Service Assigned Requests" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="542" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_tech_rep" value="Submit Technical Reports" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="595" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_tech_rpt" value="View Assigned ICT Support Reports" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="648" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_rev_cor" value="Review Student COR" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="701" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_mng_users" value="Manage Users &amp; Designate Technicians" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="754" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_eval_assign" value="Submit, Evaluate &amp; Assign Job Requests" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="807" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_app_close" value="Approve Repair Reports &amp; Close Requests" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="860" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_mng_inv" value="Manage Inventory &amp; Defective Assets" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="913" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_mng_fac" value="Manage Facilities" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="966" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_mng_book" value="Manage Reservations &amp; Approvals" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="1019" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_rec_inc" value="Record Laboratory Incidents" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="1072" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_cfg_set" value="Configure System &amp; SLA Settings" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="1125" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_gen_rpt" value="Generate Operational &amp; ICT Support Reports" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="1178" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_snd_notif" value="Send Notifications" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="1231" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="uc_audit" value="View Audit Log" style="ellipse;whiteSpace=wrap;html=1;fontSize=12;fontStyle=0;fillColor=#F3F4F6;strokeColor=#1A1851;strokeWidth=1.4;fontColor=#111827;" vertex="1" parent="1">
+      <mxGeometry x="395" y="1284" width="290" height="42" as="geometry" />
+    </mxCell>
+    <mxCell id="link_1" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_faculty" target="uc_book_fac">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_2" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_faculty" target="uc_cancel_book">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_3" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_faculty" target="uc_submit_jrf">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_4" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_faculty" target="uc_register">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_5" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_faculty" target="uc_track_verify">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_6" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_faculty" target="uc_login">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_7" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_faculty" target="uc_rcv_notif">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_8" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_student" target="uc_register">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_9" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_student" target="uc_track_verify">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_10" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_student" target="uc_upload_cor">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_11" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_student" target="uc_submit_stu">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_12" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_student" target="uc_login">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_13" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_student" target="uc_rcv_notif">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_14" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_tech" target="uc_login">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_15" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_tech" target="uc_rcv_notif">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_16" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_tech" target="uc_tech_svc">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_17" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_tech" target="uc_tech_rep">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_18" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_tech" target="uc_tech_rpt">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_19" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_admin" target="uc_login">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_20" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_admin" target="uc_rcv_notif">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_21" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_admin" target="uc_rev_cor">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_22" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_admin" target="uc_mng_users">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_23" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_admin" target="uc_eval_assign">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_24" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_admin" target="uc_app_close">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_25" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_admin" target="uc_mng_inv">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_26" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_admin" target="uc_mng_fac">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_27" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_admin" target="uc_mng_book">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_28" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_admin" target="uc_rec_inc">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_29" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_admin" target="uc_cfg_set">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_30" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_admin" target="uc_gen_rpt">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_31" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_admin" target="uc_snd_notif">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_32" value="" style="endArrow=classic;html=1;rounded=0;strokeWidth=1.4;strokeColor=#1A1851;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="actor_admin" target="uc_audit">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="link_gen_tech" value="" style="endArrow=block;endFill=0;endSize=10;html=1;rounded=0;strokeWidth=1.6;strokeColor=#1A1851;exitX=0.5;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="actor_tech" target="actor_faculty">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="945" y="315" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+  </root>
+</mxGraphModel>

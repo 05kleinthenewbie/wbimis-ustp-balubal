@@ -49,6 +49,14 @@ class SystemSetting extends Model
                 'label' => 'Effective Date',
                 'description' => 'Effective date printed in the document control header.',
             ],
+            'dpm.form_number_prefix' => [
+                'key' => 'dpm.form_number_prefix',
+                'value' => 'JRF',
+                'group' => 'dpm',
+                'type' => 'string',
+                'label' => 'Job Request Number Prefix',
+                'description' => 'Prefix used when generating sequential job request numbers (e.g. JRF-YYYY-00001).',
+            ],
             'sla.response_hours' => [
                 'key' => 'sla.response_hours',
                 'value' => '24',
@@ -120,6 +128,14 @@ class SystemSetting extends Model
                 'type' => 'integer',
                 'label' => 'Temporary Replacement Threshold (Days)',
                 'description' => 'Number of days out of service before flagging equipment for temporary replacement.',
+            ],
+            'sla.holidays' => [
+                'key' => 'sla.holidays',
+                'value' => '[]',
+                'group' => 'sla',
+                'type' => 'json',
+                'label' => 'Non-Working Holidays (YYYY-MM-DD)',
+                'description' => 'Calendar dates excluded from official working-hour SLA deadlines.',
             ],
             'priority.high_virus_keywords' => [
                 'key' => 'priority.high_virus_keywords',
@@ -246,6 +262,49 @@ class SystemSetting extends Model
         )));
     }
 
+    /**
+     * Parse a JSON array of YYYY-MM-DD date strings into a sorted, unique list.
+     *
+     * @return list<string>
+     */
+    public static function getDateList(string $key): array
+    {
+        $values = self::allValues();
+        $raw = $values[$key] ?? null;
+
+        if (! is_string($raw) || trim($raw) === '') {
+            return [];
+        }
+
+        $decoded = json_decode($raw, true);
+        if (! is_array($decoded)) {
+            return [];
+        }
+
+        $dates = array_values(array_unique(array_filter(
+            array_map(fn ($item): string => trim((string) $item), $decoded),
+            fn (string $date): bool => preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1,
+        )));
+
+        sort($dates);
+
+        return $dates;
+    }
+
+    /**
+     * Remove a setting key cleanly (used when resetting per-campus SLA overrides).
+     */
+    public static function deleteKey(string $key): void
+    {
+        try {
+            if (Schema::hasTable('system_settings')) {
+                static::query()->where('key', $key)->delete();
+            }
+        } catch (Throwable) {
+            // Ignore pre-migration reads.
+        }
+    }
+
     public static function setValue(string $key, mixed $value): void
     {
         $definition = self::defaults()[$key] ?? null;
@@ -263,41 +322,108 @@ class SystemSetting extends Model
     }
 
     /**
-     * @return array{doc_code: string, revision_no: string, effective_date: string}
+     * @return array{doc_code: string, revision_no: string, effective_date: string, form_number_prefix: string}
      */
     public static function dpmFormMetadata(): array
     {
+        $rawPrefix = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', self::getString('dpm.form_number_prefix', 'JRF')) ?? '');
+
         return [
             'doc_code' => self::getString('dpm.doc_code', 'FM-USTP-ICT-001'),
             'revision_no' => self::getString('dpm.revision_no', '00'),
             'effective_date' => self::getString('dpm.effective_date', '03.17.25'),
+            'form_number_prefix' => $rawPrefix !== '' ? substr($rawPrefix, 0, 10) : 'JRF',
         ];
     }
 
     /**
+     * Resolve effective SLA schedule & thresholds, merging optional campus-specific overrides cleanly.
+     *
      * @return array{
      *   response_hours: int,
      *   work_start_hour: int,
      *   work_end_hour: int,
      *   working_days: list<int>,
+     *   holidays: list<string>,
      *   resolution_hours: array{urgent: int, high: int, medium: int, low: int},
      *   replacement_threshold_days: int
      * }
      */
-    public static function slaReference(): array
+    public static function slaReference(?int $campusId = null): array
     {
+        $values = self::allValues();
+
+        $resolveInt = static function (string $field, int $fallback) use ($values, $campusId): int {
+            if ($campusId !== null) {
+                $campusRaw = $values["campus.{$campusId}.sla.{$field}"] ?? null;
+                if ($campusRaw !== null && is_numeric($campusRaw)) {
+                    return (int) $campusRaw;
+                }
+            }
+
+            $globalRaw = $values["sla.{$field}"] ?? null;
+
+            return is_numeric($globalRaw) ? (int) $globalRaw : $fallback;
+        };
+
+        $workingDays = ($campusId !== null && filled($values["campus.{$campusId}.sla.working_days"] ?? null))
+            ? self::getIntList("campus.{$campusId}.sla.working_days", [1, 2, 3, 4, 5])
+            : self::getIntList('sla.working_days', [1, 2, 3, 4, 5]);
+
+        $holidays = self::getDateList('sla.holidays');
+        if ($campusId !== null) {
+            $campusHolidays = self::getDateList("campus.{$campusId}.sla.holidays");
+            if ($campusHolidays !== []) {
+                $holidays = array_values(array_unique(array_merge($holidays, $campusHolidays)));
+                sort($holidays);
+            }
+        }
+
         return [
-            'response_hours' => max(1, self::getInt('sla.response_hours', 24)),
-            'work_start_hour' => self::getInt('sla.work_start_hour', 8),
-            'work_end_hour' => self::getInt('sla.work_end_hour', 17),
-            'working_days' => self::getIntList('sla.working_days', [1, 2, 3, 4, 5]),
+            'response_hours' => max(1, $resolveInt('response_hours', 24)),
+            'work_start_hour' => $resolveInt('work_start_hour', 8),
+            'work_end_hour' => $resolveInt('work_end_hour', 17),
+            'working_days' => $workingDays,
+            'holidays' => $holidays,
             'resolution_hours' => [
-                'urgent' => max(1, self::getInt('sla.resolution_hours_urgent', 24)),
-                'high' => max(1, self::getInt('sla.resolution_hours_high', 48)),
-                'medium' => max(1, self::getInt('sla.resolution_hours_medium', 72)),
-                'low' => max(1, self::getInt('sla.resolution_hours_low', 120)),
+                'urgent' => max(1, $resolveInt('resolution_hours_urgent', 24)),
+                'high' => max(1, $resolveInt('resolution_hours_high', 48)),
+                'medium' => max(1, $resolveInt('resolution_hours_medium', 72)),
+                'low' => max(1, $resolveInt('resolution_hours_low', 120)),
             ],
-            'replacement_threshold_days' => max(1, self::getInt('sla.replacement_threshold_days', 5)),
+            'replacement_threshold_days' => max(1, $resolveInt('replacement_threshold_days', 5)),
+        ];
+    }
+
+    /**
+     * Read any campus-specific SLA schedule overrides currently persisted for a campus.
+     *
+     * @return array{
+     *   has_override: bool,
+     *   work_start_hour: string,
+     *   work_end_hour: string,
+     *   working_days: list<int>,
+     *   holidays: list<string>,
+     *   response_hours: string
+     * }
+     */
+    public static function campusSlaOverrides(int $campusId): array
+    {
+        $values = self::allValues();
+        $prefix = "campus.{$campusId}.sla.";
+        $hasOverride = filled($values[$prefix.'work_start_hour'] ?? null)
+            || filled($values[$prefix.'work_end_hour'] ?? null)
+            || filled($values[$prefix.'working_days'] ?? null)
+            || filled($values[$prefix.'response_hours'] ?? null)
+            || self::getDateList($prefix.'holidays') !== [];
+
+        return [
+            'has_override' => $hasOverride,
+            'work_start_hour' => (string) ($values[$prefix.'work_start_hour'] ?? ''),
+            'work_end_hour' => (string) ($values[$prefix.'work_end_hour'] ?? ''),
+            'working_days' => self::getIntList($prefix.'working_days', []),
+            'holidays' => self::getDateList($prefix.'holidays'),
+            'response_hours' => (string) ($values[$prefix.'response_hours'] ?? ''),
         ];
     }
 }

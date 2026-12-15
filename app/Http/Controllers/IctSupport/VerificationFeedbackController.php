@@ -28,6 +28,7 @@ class VerificationFeedbackController extends Controller
         /** @var User $user */
         $user = $request->user();
         $isAdmin = $user->isAdministrator();
+        $userCampusId = $user->resolvedCampusId();
 
         $search = trim((string) $request->query('search', ''));
         $stageFilter = (string) $request->query('stage', 'pending');
@@ -43,7 +44,11 @@ class VerificationFeedbackController extends Controller
         ];
 
         $baseQuery = JobRequest::query()
-            ->when(! $isAdmin, fn (Builder $q) => $q->where('requester_id', $user->id))
+            ->when(
+                ! $isAdmin,
+                fn (Builder $q) => $q->where('requester_id', $user->id),
+                fn (Builder $q) => $q->when($userCampusId !== null, fn (Builder $cq) => $cq->where('campus_id', $userCampusId))
+            )
             ->whereIn('status', $relevantStatuses);
 
         $query = (clone $baseQuery)

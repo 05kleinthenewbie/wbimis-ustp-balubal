@@ -8,7 +8,6 @@ import {
     Calendar,
     CalendarCheck,
     CalendarClock,
-    CheckCircle2,
     ClipboardCheck,
     ClipboardList,
     FileBarChart2,
@@ -312,20 +311,15 @@ export function AppSidebar() {
             badge: pendingBookingCount,
             children: [
                 {
-                    title: 'Reservations',
+                    title: 'Reservations & Approvals',
                     href: '/bookings',
                     icon: CalendarCheck,
+                    badge: pendingBookingCount,
                 },
                 {
                     title: 'Facilities',
                     href: '/facilities',
                     icon: Building2,
-                },
-                {
-                    title: 'Booking Approvals',
-                    href: '/bookings/approvals',
-                    icon: CheckCircle2,
-                    badge: pendingBookingCount,
                 },
             ],
         },
@@ -440,7 +434,7 @@ export function AppSidebar() {
                 ...(roleName === 'ict_admin'
                     ? [
                           {
-                              title: 'Campuses & Academics',
+                              title: 'System & ICT Settings',
                               href: '/admin/settings',
                               icon: Building2,
                           },

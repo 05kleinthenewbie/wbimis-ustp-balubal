@@ -40,7 +40,7 @@ function bookingPagesBooking(User $owner, Facility $facility, string $status, st
     ]);
 }
 
-test('admins can view the booking approvals queue', function () {
+test('admins can view the merged reservations and booking approvals queue', function () {
     $admin = bookingPagesUser('ict_admin');
     $faculty = bookingPagesUser('faculty');
     $facility = bookingPagesFacility();
@@ -48,20 +48,47 @@ test('admins can view the booking approvals queue', function () {
     bookingPagesBooking($faculty, $facility, 'approved', '2099-03-15');
 
     $this->actingAs($admin)
-        ->get('/bookings/approvals')
+        ->get('/bookings')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('bookings/approvals')
-            ->has('bookings', 1)
+            ->component('bookings/index')
+            ->where('isAdmin', true)
+            ->where('initialStatus', 'all')
+            ->has('bookings', 2)
             ->where('bookings.0.id', $pending->id)
             ->where('stats.pending', 1)
             ->where('stats.approved', 1)
             ->where('pendingBookingsCount', 1));
+
+    $this->actingAs($admin)
+        ->get('/bookings/approvals')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('bookings/index')
+            ->where('isAdmin', true)
+            ->where('initialStatus', 'pending')
+            ->has('bookings', 2)
+            ->where('bookings.0.id', $pending->id)
+            ->where('stats.pending', 1)
+            ->where('stats.approved', 1));
 });
 
-test('faculty and students cannot view the booking approvals queue', function () {
+test('faculty only see own reservations and non-admins cannot open approvals alias', function () {
     $faculty = bookingPagesUser('faculty');
+    $otherFaculty = bookingPagesUser('faculty');
     $student = bookingPagesUser('student');
+    $facility = bookingPagesFacility();
+    $ownBooking = bookingPagesBooking($faculty, $facility, 'pending');
+    bookingPagesBooking($otherFaculty, $facility, 'pending', '2099-03-16');
+
+    $this->actingAs($faculty)
+        ->get('/bookings')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('bookings/index')
+            ->where('isAdmin', false)
+            ->has('bookings', 1)
+            ->where('bookings.0.id', $ownBooking->id));
 
     $this->actingAs($faculty)->get('/bookings/approvals')->assertForbidden();
     $this->actingAs($student)->get('/bookings/approvals')->assertForbidden();

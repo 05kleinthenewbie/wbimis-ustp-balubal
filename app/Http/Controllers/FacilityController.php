@@ -53,11 +53,14 @@ class FacilityController extends Controller
 
         $validated = $request->validate([
             'facility_name' => ['required', 'string', 'max:150'],
-            'facility_type' => ['required', 'in:computer_lab,office,classroom'],
+            'facility_type' => ['required', 'string', 'max:50'],
             'capacity' => ['nullable', 'integer', 'min:1'],
             'location' => ['nullable', 'string', 'max:150'],
             'availability_status' => ['required', 'in:available,unavailable,under_maintenance'],
         ]);
+
+        $validated['facility_name'] = trim($validated['facility_name']);
+        $validated['facility_type'] = trim($validated['facility_type']);
 
         $facility = Facility::create($validated);
 
@@ -88,11 +91,14 @@ class FacilityController extends Controller
 
         $validated = $request->validate([
             'facility_name' => ['required', 'string', 'max:150'],
-            'facility_type' => ['required', 'in:computer_lab,office,classroom'],
+            'facility_type' => ['required', 'string', 'max:50'],
             'capacity' => ['nullable', 'integer', 'min:1'],
             'location' => ['nullable', 'string', 'max:150'],
             'availability_status' => ['required', 'in:available,unavailable,under_maintenance'],
         ]);
+
+        $validated['facility_name'] = trim($validated['facility_name']);
+        $validated['facility_type'] = trim($validated['facility_type']);
 
         $original = $facility->only([
             'facility_name',

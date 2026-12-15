@@ -714,18 +714,34 @@ export default function PrintJobRequestForm({
                             {unmatchedServices.length > 0 && (
                                 <div className="flex items-center gap-2 p-1 text-[9.5px]">
                                     <span className="shrink-0 font-bold whitespace-nowrap">
-                                        OTHERS{' '}
+                                        ADDITIONAL / OTHER SERVICES{' '}
                                         <span className="font-normal">
                                             (Please specify):
                                         </span>
                                     </span>
                                     <span className="min-w-0 flex-1 border-b border-dotted border-gray-400 px-0.5 text-[10px] wrap-break-word">
                                         {joinValues(
-                                            unmatchedServices.map(
-                                                (service) =>
+                                            unmatchedServices.map((service) => {
+                                                const label =
                                                     service.other_specification ||
-                                                    service.service_name,
-                                            ),
+                                                    service.service_name ||
+                                                    'Custom Service';
+                                                const prefix =
+                                                    service.category_name
+                                                        ? `${service.category_name}: `
+                                                        : '';
+                                                const action =
+                                                    service.action_requested
+                                                        ? ` (${service.action_requested})`
+                                                        : '';
+                                                const qty =
+                                                    service.quantity &&
+                                                    service.quantity > 1
+                                                        ? ` x${service.quantity}`
+                                                        : '';
+
+                                                return `${prefix}${label}${action}${qty}`;
+                                            }),
                                         ) || '\u00A0'}
                                     </span>
                                 </div>

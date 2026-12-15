@@ -29,6 +29,7 @@ class PriorityEvaluationController extends Controller
         /** @var User $user */
         $user = $request->user();
         abort_unless($user->isIctCoordinator(), 403, 'Only authorized ICT Coordinators may evaluate request priority.');
+        $userCampusId = $user->resolvedCampusId();
 
         $search = trim((string) $request->query('search', ''));
         $statusFilter = (string) $request->query('status', 'pending');
@@ -41,6 +42,7 @@ class PriorityEvaluationController extends Controller
         ];
 
         $query = JobRequest::query()
+            ->when($userCampusId !== null, fn (Builder $q) => $q->where('campus_id', $userCampusId))
             ->with([
                 'requester:id,name,email',
                 'department:id,name',
@@ -141,6 +143,7 @@ class PriorityEvaluationController extends Controller
         );
 
         $statsRow = JobRequest::query()
+            ->when($userCampusId !== null, fn (Builder $q) => $q->where('campus_id', $userCampusId))
             ->whereIn('status', $evaluatableStatuses)
             ->toBase()
             ->selectRaw("COALESCE(SUM(CASE WHEN status = 'incoming' THEN 1 ELSE 0 END), 0) as pending")
@@ -159,7 +162,7 @@ class PriorityEvaluationController extends Controller
                 'temp_replacement' => (int) ($statsRow->temp_replacement ?? 0),
             ],
             'priorities' => JobRequest::PRIORITIES,
-            'slaReference' => SystemSetting::slaReference(),
+            'slaReference' => SystemSetting::slaReference($userCampusId),
             'filters' => [
                 'search' => $search,
                 'status' => $statusFilter,

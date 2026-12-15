@@ -158,12 +158,47 @@ class JobRequestWorkflowService
         }
 
         $typeIds = array_values(array_unique(array_column($serviceLines, 'service_type_id')));
-        $serviceTypes = IctServiceType::query()->whereIn('id', $typeIds)->get()->keyBy('id');
+        $serviceTypes = IctServiceType::query()
+            ->where('is_active', true)
+            ->whereIn('id', $typeIds)
+            ->get()
+            ->keyBy('id');
 
         if ($serviceTypes->count() !== count($typeIds)) {
             throw ValidationException::withMessages([
-                'services' => 'One or more selected service types are invalid.',
+                'services' => 'One or more selected service types are invalid or inactive.',
             ]);
+        }
+
+        $requestedCampusId = $data['campus_id'] ?? null;
+        if (
+            $requester->campus_id !== null
+            && $requestedCampusId !== null
+            && (int) $requestedCampusId !== (int) $requester->campus_id
+        ) {
+            throw ValidationException::withMessages([
+                'campus_id' => 'Job requests must be submitted under your assigned campus.',
+            ]);
+        }
+
+        $resolvedCampusId = $requestedCampusId !== null
+            ? (int) $requestedCampusId
+            : $requester->resolvedCampusId();
+
+        $items = $data['items'] ?? [];
+        if ($items !== [] && $resolvedCampusId !== null) {
+            $itemIds = array_values(array_unique(array_column($items, 'inventory_item_id')));
+            $mismatchedItem = InventoryItem::query()
+                ->whereIn('id', $itemIds)
+                ->whereNotNull('campus_id')
+                ->where('campus_id', '!=', $resolvedCampusId)
+                ->exists();
+
+            if ($mismatchedItem) {
+                throw ValidationException::withMessages([
+                    'items' => 'Linked inventory equipment must belong to the same campus as the job request.',
+                ]);
+            }
         }
 
         if ($requester->isStudent()) {
@@ -202,6 +237,7 @@ class JobRequestWorkflowService
             $isUrgent,
             $analysis,
             $isRepairRequest,
+            $resolvedCampusId,
         ): JobRequest {
             $requestedAt = now();
             $departmentId = $data['department_id'] ?? $requester->facultyProfile?->department_id;
@@ -209,7 +245,7 @@ class JobRequestWorkflowService
 
             $jobRequest = JobRequest::create([
                 'requester_id' => $requester->id,
-                'campus_id' => $data['campus_id'] ?? $requester->campus_id,
+                'campus_id' => $resolvedCampusId,
                 'department_id' => $departmentId,
                 'requester_contact' => $data['requester_contact'] ?? $requester->contact_no,
                 'request_channel' => $data['request_channel'] ?? JobRequest::CHANNEL_PORTAL,
@@ -222,7 +258,7 @@ class JobRequestWorkflowService
                 'is_urgent' => $isUrgent,
                 'status' => JobRequest::STATUS_INCOMING,
                 'requested_at' => $requestedAt,
-                'response_due_at' => $this->slaService->calculateResponseDueAt($requestedAt),
+                'response_due_at' => $this->slaService->calculateResponseDueAt($requestedAt, $resolvedCampusId),
                 'remote_support_requested' => (bool) ($data['remote_support_requested'] ?? false),
                 'remote_support_permitted' => $remotePermitted,
                 'remote_support_permitted_at' => $remotePermitted ? $requestedAt : null,
@@ -297,6 +333,10 @@ class JobRequestWorkflowService
             throw new AuthorizationException('Only ICT personnel can acknowledge incoming job requests.');
         }
 
+        if (! $ictPersonnel->belongsToCampus($jobRequest->campus_id)) {
+            throw new AuthorizationException('You are not authorized to acknowledge job requests outside your assigned campus.');
+        }
+
         /** @var JobRequest $updated */
         $updated = DB::transaction(function () use ($jobRequest, $ictPersonnel, $remarks): JobRequest {
             $locked = JobRequest::query()->lockForUpdate()->findOrFail($jobRequest->id);
@@ -352,6 +392,10 @@ class JobRequestWorkflowService
     {
         if (! $ictPersonnel->isAdministrator() && ! $ictPersonnel->isDesignatedTechnician()) {
             throw new AuthorizationException('Only ICT personnel can request additional details.');
+        }
+
+        if (! $ictPersonnel->belongsToCampus($jobRequest->campus_id)) {
+            throw new AuthorizationException('You are not authorized to update job requests outside your assigned campus.');
         }
 
         $trimmedNote = trim($note);
@@ -486,9 +530,19 @@ class JobRequestWorkflowService
             throw new AuthorizationException('Only an authorized ICT Coordinator / Head, TSU can assign technical staff.');
         }
 
+        if (! $coordinator->belongsToCampus($jobRequest->campus_id)) {
+            throw new AuthorizationException('You are not authorized to assign staff to requests outside your assigned campus.');
+        }
+
         if (! User::assignableTechnicalStaff()->whereKey($staff->id)->exists()) {
             throw ValidationException::withMessages([
                 'assigned_staff_id' => 'Selected user must be active ICT personnel or designated non-teaching technical staff.',
+            ]);
+        }
+
+        if (! $staff->belongsToCampus($jobRequest->campus_id)) {
+            throw ValidationException::withMessages([
+                'assigned_staff_id' => 'Selected technical staff member does not belong to the same campus as this job request.',
             ]);
         }
 
@@ -807,6 +861,12 @@ class JobRequestWorkflowService
             ]);
         }
 
+        if ($jobRequest->campus_id !== null && $replacementItem->campus_id !== null && (int) $replacementItem->campus_id !== (int) $jobRequest->campus_id) {
+            throw ValidationException::withMessages([
+                'replacement_inventory_item_id' => 'Temporary replacement equipment must belong to the same campus as this job request.',
+            ]);
+        }
+
         /** @var JobRequest $updated */
         $updated = DB::transaction(function () use ($jobRequest, $actor, $replacementItem, $remarks): JobRequest {
             $locked = JobRequest::query()->lockForUpdate()->findOrFail($jobRequest->id);
@@ -956,6 +1016,12 @@ class JobRequestWorkflowService
                 ]);
             }
 
+            if ($lockedRequest->campus_id !== null && $lockedItem->campus_id !== null && (int) $lockedItem->campus_id !== (int) $lockedRequest->campus_id) {
+                throw ValidationException::withMessages([
+                    'inventory_item_id' => "Inventory item {$lockedItem->property_no} belongs to another campus and cannot be linked.",
+                ]);
+            }
+
             if ($lockedRequest->items()->where('inventory_item_id', $lockedItem->id)->exists()) {
                 throw ValidationException::withMessages([
                     'inventory_item_id' => "Inventory item {$lockedItem->property_no} is already linked to this job request.",
@@ -1022,6 +1088,12 @@ class JobRequestWorkflowService
             if ($lockedItem->status !== 'active') {
                 throw ValidationException::withMessages([
                     'condition' => "Equipment {$lockedItem->property_no} cannot change condition while inventory status is '{$lockedItem->status}'.",
+                ]);
+            }
+
+            if ($lockedRequest->campus_id !== null && $lockedItem->campus_id !== null && (int) $lockedItem->campus_id !== (int) $lockedRequest->campus_id) {
+                throw ValidationException::withMessages([
+                    'inventory_item_id' => "Equipment {$lockedItem->property_no} belongs to another campus and cannot be updated from this request.",
                 ]);
             }
 
@@ -1368,6 +1440,18 @@ class JobRequestWorkflowService
                 ]);
             }
 
+            $inventoryItemId = isset($data['inventory_item_id']) ? (int) $data['inventory_item_id'] : null;
+            if ($inventoryItemId !== null && $locked->campus_id !== null) {
+                $itemCampusId = InventoryItem::query()
+                    ->whereKey($inventoryItemId)
+                    ->value('campus_id');
+                if ($itemCampusId !== null && (int) $itemCampusId !== (int) $locked->campus_id) {
+                    throw ValidationException::withMessages([
+                        'inventory_item_id' => 'Selected equipment belongs to another campus and cannot be attached to this Technical Report.',
+                    ]);
+                }
+            }
+
             $previousId = $data['previous_report_id'] ?? null;
             $previousReport = $previousId !== null
                 ? $locked->technicalReports()->whereKey($previousId)->first()
@@ -1482,6 +1566,10 @@ class JobRequestWorkflowService
 
             $lockedRequest = JobRequest::query()->lockForUpdate()->findOrFail($lockedReport->job_request_id);
 
+            if (! $approver->belongsToCampus($lockedRequest->campus_id)) {
+                throw new AuthorizationException('You are not authorized to review repair reports outside your assigned campus.');
+            }
+
             $oldReportValues = $lockedReport->only(['approval_status', 'approver_id', 'approver_remarks']);
             $oldRequestStatus = $lockedRequest->status;
 
@@ -1553,6 +1641,10 @@ class JobRequestWorkflowService
     {
         if (! $actor->isIctCoordinator() && ! $actor->isIctDirector()) {
             throw new AuthorizationException('Only an authorized ICT Coordinator or ICT Director may close a job request.');
+        }
+
+        if (! $actor->belongsToCampus($jobRequest->campus_id)) {
+            throw new AuthorizationException('You are not authorized to close job requests outside your assigned campus.');
         }
 
         /** @var JobRequest $updated */
@@ -1632,6 +1724,10 @@ class JobRequestWorkflowService
             throw new AuthorizationException('Only an authorized ICT Coordinator may reject a job request.');
         }
 
+        if (! $actor->belongsToCampus($jobRequest->campus_id)) {
+            throw new AuthorizationException('You are not authorized to reject job requests outside your assigned campus.');
+        }
+
         $trimmedReason = trim($reason);
         if ($trimmedReason === '') {
             throw ValidationException::withMessages([
@@ -1704,6 +1800,10 @@ class JobRequestWorkflowService
      */
     private function assertTechnicalStaffAccess(JobRequest $jobRequest, User $actor): void
     {
+        if (! $actor->belongsToCampus($jobRequest->campus_id)) {
+            throw new AuthorizationException('You are not authorized to service a job request outside your assigned campus.');
+        }
+
         if ($actor->isAdministrator()) {
             return;
         }

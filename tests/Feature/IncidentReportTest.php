@@ -5,6 +5,7 @@ use App\Models\InventoryItem;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -72,7 +73,7 @@ test('non admins are forbidden from viewing or creating laboratory incidents', f
         $this->actingAs($user)->get(route('incidents.show', $incident))->assertForbidden();
     }
 
-    $this->assertDatabaseCount('incident_reports', 1);
+    $this->assertDatabaseCount('incident_records', 1);
 });
 
 test('admin can store an incident report with an incident date', function () {
@@ -89,7 +90,7 @@ test('admin can store an incident report with an incident date', function () {
     $response->assertRedirect(route('incidents.index'));
     $response->assertSessionHas('status');
 
-    $this->assertDatabaseHas('incident_reports', [
+    $this->assertDatabaseHas('incident_records', [
         'reported_by' => $admin->id,
         'item_id' => $item->id,
         'incident_type' => 'Unauthorized use',
@@ -114,7 +115,7 @@ test('incident store validates required fields', function () {
         'incident_description',
         'incident_date',
     ]);
-    $this->assertDatabaseCount('incident_reports', 0);
+    $this->assertDatabaseCount('incident_records', 0);
 });
 
 test('incidents without related equipment can still be reported by admin', function () {
@@ -141,7 +142,7 @@ test('non admins cannot update an incident', function () {
         ])
         ->assertForbidden();
 
-    $this->assertDatabaseHas('incident_reports', [
+    $this->assertDatabaseHas('incident_records', [
         'id' => $incident->id,
         'status' => 'open',
     ]);
@@ -159,7 +160,7 @@ test('admin can update an incident status', function () {
     $response->assertRedirect();
     $response->assertSessionHas('status');
 
-    $this->assertDatabaseHas('incident_reports', [
+    $this->assertDatabaseHas('incident_records', [
         'id' => $incident->id,
         'status' => 'under_review',
     ]);
@@ -188,7 +189,7 @@ test('admin can close an incident', function () {
         ->assertRedirect()
         ->assertSessionHasNoErrors();
 
-    $this->assertDatabaseHas('incident_reports', [
+    $this->assertDatabaseHas('incident_records', [
         'id' => $incident->id,
         'status' => 'closed',
     ]);
@@ -319,7 +320,10 @@ test('updating an incident ignores liability payload and only records incident s
     ])->assertSessionHasNoErrors();
 
     expect($incident->fresh()->status)->toBe('resolved')
-        ->and($incident->userLiabilities()->count())->toBe(0);
+        ->and($incident->fresh()->resolution_notes)->toBe('Issue resolved and equipment inspected.')
+        ->and(Schema::hasTable('incident_records'))->toBeTrue()
+        ->and(Schema::hasTable('incident_reports'))->toBeFalse()
+        ->and(Schema::hasTable('user_liabilities'))->toBeFalse();
 });
 
 test('incident evidence files can be uploaded and downloaded by admin', function () {

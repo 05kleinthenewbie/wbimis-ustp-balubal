@@ -6,6 +6,7 @@ import type { IctSupportReportData } from '@/types';
 
 export default function IctSupportReportPrint({
     generatedAt,
+    campusScopeName,
     filters,
     summary,
     breakdowns,
@@ -16,6 +17,11 @@ export default function IctSupportReportPrint({
     annualStats,
     isAdmin,
 }: IctSupportReportData) {
+    const campusTitle =
+        campusScopeName && campusScopeName !== 'All Campuses'
+            ? `${campusScopeName} Campus`
+            : 'All Campuses';
+
     return (
         <>
             <Head title="Printable ICT Support Report" />
@@ -25,7 +31,7 @@ export default function IctSupportReportPrint({
                     <div>
                         <p className="text-xs font-bold tracking-wider text-[#1a1851] uppercase">
                             University of Science and Technology of Southern
-                            Philippines - Balubal Campus
+                            Philippines - {campusTitle}
                         </p>
                         <h1 className="mt-1 text-2xl font-bold text-[#1a1851]">
                             ICT Technical Support & Services Report
@@ -33,7 +39,7 @@ export default function IctSupportReportPrint({
                         <p className="mt-1 text-xs text-slate-600">
                             Reference: DPM-USTP-ICT-001 Rev 00 | Scope:{' '}
                             {isAdmin
-                                ? 'All Campus Requests'
+                                ? `${campusTitle} Requests`
                                 : 'Assigned Technician Scope'}
                         </p>
                     </div>

@@ -19,7 +19,7 @@ class StoreJobRequestRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'campus_id' => ['nullable', 'integer', 'exists:campuses,id'],
+            'campus_id' => ['nullable', 'integer', Rule::exists('campuses', 'id')->where('is_active', true)],
             'department_id' => ['nullable', 'integer', 'exists:departments,id'],
             'requester_contact' => ['nullable', 'string', 'max:50'],
             'request_channel' => ['nullable', 'string', Rule::in(JobRequest::CHANNELS)],
@@ -30,7 +30,7 @@ class StoreJobRequestRequest extends FormRequest
             'remote_support_requested' => ['sometimes', 'boolean'],
             'remote_support_permitted' => ['sometimes', 'boolean'],
             'services' => ['required', 'array', 'min:1'],
-            'services.*.service_type_id' => ['required', 'integer', 'exists:ict_service_types,id'],
+            'services.*.service_type_id' => ['required', 'integer', Rule::exists('ict_service_types', 'id')->where('is_active', true)],
             'services.*.action_requested' => ['nullable', 'string', 'max:60'],
             'services.*.quantity' => ['nullable', 'integer', 'min:1', 'max:500'],
             'services.*.other_specification' => ['nullable', 'string', 'max:255'],

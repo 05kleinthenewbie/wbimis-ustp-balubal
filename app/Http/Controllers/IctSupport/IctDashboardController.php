@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\IctSupport;
 
 use App\Http\Controllers\Controller;
+use App\Models\Campus;
 use App\Models\DefectiveEquipment;
 use App\Models\InventoryItem;
 use App\Models\JobRequest;
@@ -30,13 +31,22 @@ class IctDashboardController extends Controller
         $user = $request->user();
         $isAdmin = $user->isAdministrator();
         $isDesignatedTech = $user->isDesignatedTechnician();
+        $userCampusId = $user->resolvedCampusId();
 
-        $scopeFilter = static function (Builder $query) use ($user, $isAdmin, $isDesignatedTech): void {
+        $scopeFilter = static function (Builder $query) use ($user, $isAdmin, $isDesignatedTech, $userCampusId): void {
             if ($isAdmin) {
+                if ($userCampusId !== null) {
+                    $query->where('job_requests.campus_id', $userCampusId);
+                }
+
                 return;
             }
 
             if ($isDesignatedTech) {
+                if ($userCampusId !== null) {
+                    $query->where('job_requests.campus_id', $userCampusId);
+                }
+
                 $query->where(function (Builder $inner) use ($user): void {
                     $inner->where('requester_id', $user->id)
                         ->orWhere('assigned_staff_id', $user->id);
@@ -76,7 +86,7 @@ class IctDashboardController extends Controller
         $approachingCount = 0;
         $slaWatchlist = [];
         $now = CarbonImmutable::now();
-        $slaConfig = SystemSetting::slaReference();
+        $slaConfig = SystemSetting::slaReference($userCampusId);
 
         foreach ($openRequests as $jr) {
             $snapshot = $slaService->responseSlaSnapshot($jr, $now, $slaConfig);
@@ -110,7 +120,13 @@ class IctDashboardController extends Controller
         }
 
         $repairApprovalCount = $isAdmin
-            ? TechnicalReport::query()->where('approval_status', TechnicalReport::APPROVAL_PENDING)->count()
+            ? TechnicalReport::query()
+                ->where('approval_status', TechnicalReport::APPROVAL_PENDING)
+                ->when(
+                    $userCampusId !== null,
+                    fn (Builder $q) => $q->whereHas('jobRequest', fn (Builder $jr) => $jr->where('campus_id', $userCampusId))
+                )
+                ->count()
             : ($isDesignatedTech
                 ? TechnicalReport::query()
                     ->where('approval_status', TechnicalReport::APPROVAL_PENDING)
@@ -122,7 +138,10 @@ class IctDashboardController extends Controller
                 : 0);
 
         $equipmentUnderRepair = $isAdmin
-            ? InventoryItem::query()->where('condition', 'under_repair')->count()
+            ? InventoryItem::query()
+                ->where('condition', 'under_repair')
+                ->when($userCampusId !== null, fn (Builder $q) => $q->where('campus_id', $userCampusId))
+                ->count()
             : ($isDesignatedTech
                 ? InventoryItem::query()
                     ->where('condition', 'under_repair')
@@ -131,7 +150,13 @@ class IctDashboardController extends Controller
                 : 0);
 
         $defectiveLinkedCount = $isAdmin
-            ? DefectiveEquipment::query()->whereNotNull('job_request_id')->count()
+            ? DefectiveEquipment::query()
+                ->whereNotNull('job_request_id')
+                ->when(
+                    $userCampusId !== null,
+                    fn (Builder $q) => $q->whereHas('jobRequest', fn (Builder $jr) => $jr->where('campus_id', $userCampusId))
+                )
+                ->count()
             : ($isDesignatedTech
                 ? DefectiveEquipment::query()
                     ->whereNotNull('job_request_id')
@@ -190,7 +215,7 @@ class IctDashboardController extends Controller
 
         $technicianWorkload = [];
         if ($isAdmin) {
-            $staffModels = User::assignableTechnicalStaff()
+            $staffModels = User::assignableTechnicalStaff($userCampusId)
                 ->without(['role', 'studentProfile', 'facultyProfile'])
                 ->withCount([
                     'assignedJobRequests as active_count' => fn (Builder $q) => $q->whereIn('status', [
@@ -248,6 +273,9 @@ class IctDashboardController extends Controller
 
         return Inertia::render('ict-support/dashboard', [
             'roleScope' => $isAdmin ? 'admin' : ($isDesignatedTech ? 'technician' : 'requester'),
+            'campusName' => $userCampusId !== null
+                ? Campus::query()->whereKey($userCampusId)->value('name')
+                : null,
             'kpis' => [
                 'total_requests' => (int) ($statusCountsRow->total ?? 0),
                 'pending_requests' => (int) ($statusCountsRow->pending_requests ?? 0),

@@ -72,12 +72,14 @@ class Campus extends Model
                 return self::defaultNames();
             }
 
-            $names = static::query()
-                ->where('is_active', true)
-                ->orderBy('name')
-                ->pluck('name')
-                ->values()
-                ->all();
+            $names = array_values(array_map(
+                static fn (mixed $name): string => (string) $name,
+                static::query()
+                    ->where('is_active', true)
+                    ->orderBy('name')
+                    ->pluck('name')
+                    ->all(),
+            ));
 
             return $names !== [] ? $names : self::defaultNames();
         } catch (Throwable) {

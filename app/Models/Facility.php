@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int|null $campus_id
+ */
 class Facility extends Model
 {
     protected $fillable = [
@@ -34,6 +37,8 @@ class Facility extends Model
 
     /**
      * Get all bookings for this facility.
+     *
+     * @return HasMany<Booking, $this>
      */
     public function bookings(): HasMany
     {

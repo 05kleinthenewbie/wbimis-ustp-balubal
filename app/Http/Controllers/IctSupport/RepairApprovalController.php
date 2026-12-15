@@ -28,11 +28,16 @@ class RepairApprovalController extends Controller
             403,
             'Only authorized ICT Directors or ICT Coordinators may access Repair Approvals.',
         );
+        $userCampusId = $user->resolvedCampusId();
 
         $search = trim((string) $request->query('search', ''));
         $statusFilter = (string) $request->query('approval_status', TechnicalReport::APPROVAL_PENDING);
 
         $query = TechnicalReport::query()
+            ->when(
+                $userCampusId !== null,
+                fn (Builder $q) => $q->whereHas('jobRequest', fn (Builder $jr) => $jr->where('campus_id', $userCampusId))
+            )
             ->with([
                 'jobRequest.requester:id,name',
                 'jobRequest.department:id,name',
@@ -122,6 +127,10 @@ class RepairApprovalController extends Controller
         );
 
         $statsRow = TechnicalReport::query()
+            ->when(
+                $userCampusId !== null,
+                fn (Builder $q) => $q->whereHas('jobRequest', fn (Builder $jr) => $jr->where('campus_id', $userCampusId))
+            )
             ->toBase()
             ->selectRaw("COALESCE(SUM(CASE WHEN approval_status = 'pending' THEN 1 ELSE 0 END), 0) as pending")
             ->selectRaw("COALESCE(SUM(CASE WHEN approval_status = 'revision_requested' THEN 1 ELSE 0 END), 0) as revision_requested")

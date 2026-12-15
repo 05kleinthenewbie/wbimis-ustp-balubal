@@ -161,6 +161,10 @@ class PriorityEvaluationService
         ): JobRequest {
             $locked = JobRequest::query()->lockForUpdate()->findOrFail($jobRequest->id);
 
+            if (! $coordinator->belongsToCampus($locked->campus_id)) {
+                throw new AuthorizationException('You cannot evaluate requests from another campus.');
+            }
+
             if (! in_array($locked->status, [
                 JobRequest::STATUS_INCOMING,
                 JobRequest::STATUS_EVALUATED,
@@ -195,7 +199,7 @@ class PriorityEvaluationService
                 'evaluated_at' => $now,
                 'responded_at' => $locked->responded_at ?? $now,
                 'received_by_id' => $locked->received_by_id ?? $coordinator->id,
-                'resolution_due_at' => $this->slaService->calculateResolutionDueAt($effectivePriority, $now),
+                'resolution_due_at' => $this->slaService->calculateResolutionDueAt($effectivePriority, $now, $locked->campus_id),
                 'status' => $nextStatus,
             ]);
 

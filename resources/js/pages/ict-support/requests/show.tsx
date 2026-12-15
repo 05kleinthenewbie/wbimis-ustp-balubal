@@ -763,7 +763,7 @@ export default function JobRequestShow({ jobRequest, can, visibility }: Props) {
                                             </dt>
                                             <dd className="text-slate-700">
                                                 {jobRequest.campus?.name ??
-                                                    'Balubal'}
+                                                    'Unspecified Campus'}
                                                 {jobRequest.location
                                                     ? ` - ${jobRequest.location}`
                                                     : ''}

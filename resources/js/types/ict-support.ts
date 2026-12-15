@@ -361,6 +361,7 @@ export type TechnicalStaffOption = {
     email: string;
     expertise: string | null;
     department: string | null;
+    campus_name?: string | null;
     role_label: string;
     active_tasks_count: number;
 };
@@ -597,6 +598,7 @@ export type IctDashboardWatchlistItem = {
 
 export type IctDashboardProps = {
     roleScope: 'admin' | 'technician' | 'requester';
+    campusName?: string | null;
     kpis: IctDashboardKpis;
     charts: {
         byStatus: { status: string; count: number }[];
@@ -743,6 +745,7 @@ export type ClosedRequestItem = {
 
 export type IctSupportReportData = {
     generatedAt: string;
+    campusScopeName?: string | null;
     filters: {
         date_from: string;
         date_to: string;

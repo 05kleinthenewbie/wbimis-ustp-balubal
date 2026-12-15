@@ -245,8 +245,9 @@ class JobRequest extends Model
 
         static::created(function (self $jobRequest): void {
             if (str_starts_with($jobRequest->form_number, 'TMP-')) {
+                $prefix = SystemSetting::dpmFormMetadata()['form_number_prefix'] ?: 'JRF';
                 $year = ($jobRequest->requested_at ?? now())->format('Y');
-                $formatted = 'JRF-'.$year.'-'.str_pad((string) $jobRequest->id, 5, '0', STR_PAD_LEFT);
+                $formatted = $prefix.'-'.$year.'-'.str_pad((string) $jobRequest->id, 5, '0', STR_PAD_LEFT);
                 $jobRequest->newQuery()->whereKey($jobRequest->id)->update(['form_number' => $formatted]);
                 $jobRequest->form_number = $formatted;
             }

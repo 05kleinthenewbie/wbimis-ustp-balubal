@@ -19,7 +19,7 @@
     </table>
 
     <p style="margin: 0 0 22px;">
-        You can now sign in to submit service requests, monitor assigned liabilities, and use the portal services available to your role.
+        You can now sign in to submit ICT job requests and use the portal services available to your role.
     </p>
 
     <table role="presentation" cellpadding="0" cellspacing="0" border="0">

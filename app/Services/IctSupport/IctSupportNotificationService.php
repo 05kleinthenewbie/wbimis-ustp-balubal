@@ -104,16 +104,22 @@ class IctSupportNotificationService
             ->get();
 
         foreach ($admins as $admin) {
-            if ($admin->isIctCoordinator()) {
-                $this->notifyUser(
-                    $admin,
-                    $message,
-                    'job_request',
-                    $link ?? ($jobRequest ? "/ict-support/requests/{$jobRequest->id}" : '/notifications'),
-                    $jobRequest,
-                    $emailSubject,
-                );
+            if (! $admin->isIctCoordinator()) {
+                continue;
             }
+
+            if ($jobRequest !== null && ! $admin->belongsToCampus($jobRequest->campus_id)) {
+                continue;
+            }
+
+            $this->notifyUser(
+                $admin,
+                $message,
+                'job_request',
+                $link ?? ($jobRequest ? "/ict-support/requests/{$jobRequest->id}" : '/notifications'),
+                $jobRequest,
+                $emailSubject,
+            );
         }
     }
 
@@ -131,16 +137,22 @@ class IctSupportNotificationService
             ->get();
 
         foreach ($admins as $admin) {
-            if ($admin->isIctDirector()) {
-                $this->notifyUser(
-                    $admin,
-                    $message,
-                    'technical_report',
-                    $link ?? '/ict-support/repair-approvals',
-                    $jobRequest,
-                    $emailSubject,
-                );
+            if (! $admin->isIctDirector()) {
+                continue;
             }
+
+            if ($jobRequest !== null && ! $admin->belongsToCampus($jobRequest->campus_id)) {
+                continue;
+            }
+
+            $this->notifyUser(
+                $admin,
+                $message,
+                'technical_report',
+                $link ?? '/ict-support/repair-approvals',
+                $jobRequest,
+                $emailSubject,
+            );
         }
     }
 }

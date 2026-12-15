@@ -113,8 +113,11 @@ class HandleInertiaRequests extends Middleware
                     ];
                 }
 
+                $userCampusId = $user->resolvedCampusId();
+
                 if ($isAdmin) {
                     $counts = JobRequest::query()
+                        ->when($userCampusId !== null, fn ($q) => $q->where('campus_id', $userCampusId))
                         ->whereIn('status', [
                             JobRequest::STATUS_INCOMING,
                             JobRequest::STATUS_NEEDS_INFO,
@@ -134,7 +137,13 @@ class HandleInertiaRequests extends Middleware
                         ->first();
 
                     $repairApprovals = $user->isIctDirector()
-                        ? TechnicalReport::query()->where('approval_status', TechnicalReport::APPROVAL_PENDING)->count()
+                        ? TechnicalReport::query()
+                            ->where('approval_status', TechnicalReport::APPROVAL_PENDING)
+                            ->when(
+                                $userCampusId !== null,
+                                fn ($q) => $q->whereHas('jobRequest', fn ($jr) => $jr->where('campus_id', $userCampusId))
+                            )
+                            ->count()
                         : 0;
 
                     return [
@@ -149,6 +158,7 @@ class HandleInertiaRequests extends Middleware
 
                 $assignedCount = JobRequest::query()
                     ->where('assigned_staff_id', $user->id)
+                    ->when($userCampusId !== null, fn ($q) => $q->where('campus_id', $userCampusId))
                     ->whereIn('status', [
                         JobRequest::STATUS_ASSIGNED,
                         JobRequest::STATUS_IN_PROGRESS,

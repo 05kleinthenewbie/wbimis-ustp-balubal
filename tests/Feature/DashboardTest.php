@@ -1,11 +1,18 @@
 <?php
 
 use App\Models\Booking;
+use App\Models\Campus;
 use App\Models\Facility;
+use App\Models\IctServiceType;
 use App\Models\IncidentReport;
 use App\Models\InventoryItem;
+use App\Models\JobRequest;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\IctSupport\JobRequestWorkflowService;
+use App\Services\IctSupport\PriorityEvaluationService;
+use Database\Seeders\DpmSettingsSeeder;
+use Database\Seeders\IctServiceCatalogSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('guests are redirected to the login page', function () {
@@ -269,5 +276,145 @@ test('student dashboard hides booking and incident modules', function () {
             ->missing('pendingActions.bookingApprovals')
             ->missing('pendingActions.incidentsUnresolved')
             ->where('inventoryAlerts', null)
+            ->where('activitySeries', null));
+});
+
+test('admin dashboard includes campus-scoped ict support cards, pending actions, and recent requests', function () {
+    $this->seed([DpmSettingsSeeder::class, IctServiceCatalogSeeder::class]);
+
+    $campusA = Campus::query()->where('is_default', true)->firstOrFail();
+    $campusB = Campus::query()->whereKeyNot($campusA->id)->where('is_active', true)->firstOrFail();
+
+    $adminA = User::factory()->create([
+        'role_id' => Role::firstOrCreate(['role_name' => 'ict_admin'])->id,
+        'campus_id' => $campusA->id,
+        'ict_authority_level' => 'coordinator',
+        'status' => 'active',
+        'approval_status' => 'approved',
+        'email_verified_at' => now(),
+    ]);
+    $facultyA = User::factory()->create([
+        'role_id' => Role::firstOrCreate(['role_name' => 'faculty'])->id,
+        'campus_id' => $campusA->id,
+        'status' => 'active',
+        'approval_status' => 'approved',
+        'email_verified_at' => now(),
+    ]);
+    $facultyB = User::factory()->create([
+        'role_id' => Role::firstOrCreate(['role_name' => 'faculty'])->id,
+        'campus_id' => $campusB->id,
+        'status' => 'active',
+        'approval_status' => 'approved',
+        'email_verified_at' => now(),
+    ]);
+
+    $hardware = IctServiceType::query()->where('name', 'Computer/Laptop')->firstOrFail();
+    $workflow = app(JobRequestWorkflowService::class);
+
+    $reqA = $workflow->submit($facultyA, [
+        'problem_description' => 'Campus A workstation unresponsive.',
+        'services' => [['service_type_id' => $hardware->id, 'quantity' => 1]],
+    ]);
+    $workflow->submit($facultyB, [
+        'problem_description' => 'Campus B printer offline.',
+        'services' => [['service_type_id' => $hardware->id, 'quantity' => 1]],
+    ]);
+
+    $this->actingAs($adminA)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard')
+            ->where('isAdmin', true)
+            ->where('campusName', $campusA->name)
+            ->where('overview.ictSupport.total', 1)
+            ->where('overview.ictSupport.incoming', 1)
+            ->where('pendingActions.ictIncoming', 1)
+            ->where('overview.pendingActions.total', 1)
+            ->has('recentJobRequests', 1)
+            ->where('recentJobRequests.0.id', $reqA->id)
+            ->has('activitySeries.jobRequests', 6));
+});
+
+test('designated technician and student roles receive tailored ict support cards and queues on main dashboard', function () {
+    $this->seed([DpmSettingsSeeder::class, IctServiceCatalogSeeder::class]);
+
+    $campus = Campus::query()->where('is_default', true)->firstOrFail();
+    $coordinator = User::factory()->create([
+        'role_id' => Role::firstOrCreate(['role_name' => 'ict_admin'])->id,
+        'campus_id' => $campus->id,
+        'ict_authority_level' => 'coordinator',
+        'status' => 'active',
+        'approval_status' => 'approved',
+        'email_verified_at' => now(),
+    ]);
+    $tech = User::factory()->create([
+        'role_id' => Role::firstOrCreate(['role_name' => 'faculty'])->id,
+        'campus_id' => $campus->id,
+        'employment_type' => 'non_teaching',
+        'is_designated_technician' => true,
+        'status' => 'active',
+        'approval_status' => 'approved',
+        'email_verified_at' => now(),
+    ]);
+    $faculty = User::factory()->create([
+        'role_id' => Role::firstOrCreate(['role_name' => 'faculty'])->id,
+        'campus_id' => $campus->id,
+        'status' => 'active',
+        'approval_status' => 'approved',
+        'email_verified_at' => now(),
+    ]);
+    $student = User::factory()->create([
+        'role_id' => Role::firstOrCreate(['role_name' => 'student'])->id,
+        'campus_id' => $campus->id,
+        'status' => 'active',
+        'approval_status' => 'approved',
+        'email_verified_at' => now(),
+    ]);
+
+    $hardware = IctServiceType::query()->where('name', 'Computer/Laptop')->firstOrFail();
+    $studentType = IctServiceType::query()->where('student_eligible', true)->firstOrFail();
+    $workflow = app(JobRequestWorkflowService::class);
+    $priorityService = app(PriorityEvaluationService::class);
+
+    $assignedReq = $workflow->submit($faculty, [
+        'problem_description' => 'Lab monitor no signal.',
+        'services' => [['service_type_id' => $hardware->id, 'quantity' => 1]],
+    ]);
+    $assignedReq = $priorityService->evaluate($assignedReq, $coordinator, JobRequest::PRIORITY_HIGH, 'Equipment failure');
+    $assignedReq = $workflow->assignStaff($assignedReq, $coordinator, $tech);
+
+    $studentReq = $workflow->submit($student, [
+        'problem_description' => 'Need M365 student password reset.',
+        'services' => [['service_type_id' => $studentType->id, 'quantity' => 1]],
+    ]);
+
+    // Designated Technician dashboard
+    $this->actingAs($tech)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard')
+            ->where('isAdmin', false)
+            ->where('isTechnician', true)
+            ->where('campusName', $campus->name)
+            ->where('overview.assignedTasks.active', 1)
+            ->has('assignedJobRequests', 1)
+            ->where('assignedJobRequests.0.id', $assignedReq->id)
+            ->where('pendingActions.assignedTechTasks', 1));
+
+    // Student dashboard
+    $this->actingAs($student)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard')
+            ->where('isTechnician', false)
+            ->where('campusName', $campus->name)
+            ->where('overview.ictSupport.total', 1)
+            ->where('overview.ictSupport.active', 1)
+            ->has('recentJobRequests', 1)
+            ->where('recentJobRequests.0.id', $studentReq->id)
+            ->missing('overview.bookings')
             ->where('activitySeries', null));
 });

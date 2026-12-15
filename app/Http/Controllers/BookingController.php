@@ -9,46 +9,76 @@ use App\Models\Facility;
 use App\Models\Notification;
 use App\Models\User;
 use App\Rules\NotSunday;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class BookingController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display facility reservations and admin approval queue.
      */
-    public function index()
+    public function index(Request $request): Response
     {
         $this->ensureNotStudent();
 
+        return $this->renderBookingsPage($request);
+    }
+
+    /**
+     * Deep-link alias for the unified Reservations & Approvals view pre-filtered to pending requests.
+     */
+    public function approvals(Request $request): Response
+    {
+        $this->ensureAdmin();
+
+        return $this->renderBookingsPage($request, defaultPending: true);
+    }
+
+    /**
+     * Build the unified Reservations & Approvals Inertia response.
+     */
+    private function renderBookingsPage(Request $request, bool $defaultPending = false): Response
+    {
         $user = Auth::user();
+        abort_unless($user instanceof User, 403);
+        $isAdmin = $user->role->role_name === 'ict_admin';
 
-        $query = Booking::with(['user', 'facility', 'approver'])->latest();
-
-        // Faculty only see their own bookings. Admins see everyone's.
-        if ($user->role->role_name !== 'ict_admin') {
-            $query->where('user_id', $user->id);
-        }
-
-        $bookings = $query->get();
-
-        $statsQuery = Booking::query();
-        if ($user->role->role_name !== 'ict_admin') {
-            $statsQuery->where('user_id', $user->id);
-        }
+        $bookings = Booking::with([
+            'user:id,name,email',
+            'facility:id,facility_name,facility_type,location',
+            'approver:id,name',
+        ])
+            ->when(! $isAdmin, fn ($query) => $query->where('user_id', $user->id))
+            ->when($isAdmin, fn ($query) => $query->orderByRaw("CASE WHEN booking_status = 'pending' THEN 0 ELSE 1 END"))
+            ->latest()
+            ->get();
 
         $stats = [
-            'total' => $statsQuery->count(),
-            'pending' => (clone $statsQuery)->where('booking_status', 'pending')->count(),
-            'approved' => (clone $statsQuery)->where('booking_status', 'approved')->count(),
-            'rejected' => (clone $statsQuery)->where('booking_status', 'rejected')->count(),
-            'completed' => (clone $statsQuery)->where('booking_status', 'completed')->count(),
+            'total' => $bookings->count(),
+            'pending' => $bookings->where('booking_status', 'pending')->count(),
+            'today' => $bookings->filter(
+                fn (Booking $booking): bool => $booking->booking_status === 'pending' && $booking->booking_date->isToday(),
+            )->count(),
+            'approved' => $bookings->where('booking_status', 'approved')->count(),
+            'rejected' => $bookings->where('booking_status', 'rejected')->count(),
+            'completed' => $bookings->where('booking_status', 'completed')->count(),
         ];
+
+        $requestedStatus = $request->query('status');
+        $allowedStatuses = ['all', 'pending', 'approved', 'rejected', 'cancelled', 'completed'];
+        $initialStatus = $defaultPending
+            ? 'pending'
+            : (in_array($requestedStatus, $allowedStatuses, true) ? (string) $requestedStatus : 'all');
 
         return Inertia::render('bookings/index', [
             'bookings' => $bookings,
+            'isAdmin' => $isAdmin,
+            'initialStatus' => $initialStatus,
+            'initialToday' => ! $defaultPending && $request->query('today') === '1',
             'stats' => $stats,
             'calendarBookings' => $this->calendarBookingData(),
             'facilities' => Facility::orderBy('facility_name')->get([
@@ -61,33 +91,9 @@ class BookingController extends Controller
     }
 
     /**
-     * Display the booking approval queue.
-     */
-    public function approvals()
-    {
-        $this->ensureAdmin();
-
-        $bookings = Booking::with(['user:id,name,email', 'facility:id,facility_name,facility_type'])
-            ->where('booking_status', 'pending')
-            ->orderBy('booking_date')
-            ->orderBy('start_time')
-            ->get();
-
-        return Inertia::render('bookings/approvals', [
-            'bookings' => $bookings,
-            'stats' => [
-                'pending' => $bookings->count(),
-                'today' => $bookings->filter(fn (Booking $booking) => $booking->booking_date->isToday())->count(),
-                'approved' => Booking::where('booking_status', 'approved')->count(),
-                'rejected' => Booking::where('booking_status', 'rejected')->count(),
-            ],
-        ]);
-    }
-
-    /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(): Response
     {
         $this->ensureNotStudent();
 
@@ -109,12 +115,12 @@ class BookingController extends Controller
                 ->map(fn (Booking $booking) => [
                     'id' => $booking->id,
                     'facility_id' => $booking->facility_id,
-                    'facility_name' => $booking->facility?->facility_name ?? 'Facility',
+                    'facility_name' => $booking->facility->facility_name ?? 'Facility',
                     'booking_date' => $booking->booking_date->toDateString(),
                     'start_time' => $booking->start_time,
                     'end_time' => $booking->end_time,
                     'booking_status' => $booking->booking_status,
-                    'user_name' => $booking->user?->name ?? 'Unknown',
+                    'user_name' => $booking->user->name ?? 'Unknown',
                 ]),
         ]);
     }
@@ -122,7 +128,7 @@ class BookingController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $this->ensureNotStudent();
 
@@ -166,7 +172,7 @@ class BookingController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(string $id): Response
     {
         $this->ensureNotStudent();
 
@@ -188,7 +194,7 @@ class BookingController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(string $id): void
     {
         //
     }
@@ -196,7 +202,7 @@ class BookingController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $id): RedirectResponse
     {
         $this->ensureNotStudent();
 
@@ -231,7 +237,7 @@ class BookingController extends Controller
         $newStatus = $booking->booking_status;
 
         if ($oldStatus !== $newStatus) {
-            $facilityName = $booking->facility?->facility_name ?? 'a facility';
+            $facilityName = $booking->facility->facility_name ?? 'a facility';
             $bookingSummary = $booking->booking_date->format('M d, Y')
                 .' | '.substr($booking->start_time, 0, 5).'-'.substr($booking->end_time, 0, 5);
 
@@ -289,7 +295,7 @@ class BookingController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(string $id): void
     {
         //
     }
@@ -297,25 +303,28 @@ class BookingController extends Controller
     /**
      * Pending and approved bookings that are still upcoming or in progress,
      * formatted for the availability calendar.
+     *
+     * @return list<array<string, int|string>>
      */
-    private function calendarBookingData()
+    private function calendarBookingData(): array
     {
-        return Booking::query()
+        return array_values(Booking::query()
             ->active()
             ->with(['user:id,name', 'facility:id,facility_name,facility_type'])
             ->orderBy('booking_date')
             ->orderBy('start_time')
             ->get()
-            ->map(fn (Booking $booking) => [
+            ->map(fn (Booking $booking): array => [
                 'id' => $booking->id,
                 'facility_id' => $booking->facility_id,
-                'facility_name' => $booking->facility?->facility_name ?? 'Facility',
+                'facility_name' => $booking->facility->facility_name ?? 'Facility',
                 'booking_date' => $booking->booking_date->toDateString(),
                 'start_time' => $booking->start_time,
                 'end_time' => $booking->end_time,
                 'booking_status' => $booking->booking_status,
-                'user_name' => $booking->user?->name ?? 'Unknown',
-            ]);
+                'user_name' => $booking->user->name ?? 'Unknown',
+            ])
+            ->all());
     }
 
     /**

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class IncidentReport extends Model
 {
+    protected $table = 'incident_records';
+
     protected $fillable = [
         'reported_by',
         'item_id',
@@ -24,6 +26,8 @@ class IncidentReport extends Model
 
     /**
      * Get the user who reported this incident.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function reporter(): BelongsTo
     {
@@ -32,6 +36,8 @@ class IncidentReport extends Model
 
     /**
      * Get the equipment involved, if any.
+     *
+     * @return BelongsTo<InventoryItem, $this>
      */
     public function inventoryItem(): BelongsTo
     {
@@ -39,15 +45,9 @@ class IncidentReport extends Model
     }
 
     /**
-     * Get liability records resulting from this incident.
-     */
-    public function userLiabilities(): HasMany
-    {
-        return $this->hasMany(UserLiability::class, 'incident_id');
-    }
-
-    /**
      * Get evidence files uploaded with this incident.
+     *
+     * @return HasMany<IncidentAttachment, $this>
      */
     public function attachments(): HasMany
     {

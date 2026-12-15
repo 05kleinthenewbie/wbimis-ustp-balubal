@@ -6,11 +6,17 @@ import {
     Pencil,
     Plus,
     Settings,
+    SlidersHorizontal,
     Star,
     Trash2,
+    Wrench,
     X,
 } from 'lucide-react';
 import { useState } from 'react';
+import IctServiceCatalogTab from '@/components/admin/IctServiceCatalogTab';
+import type { AdminServiceCategoryItem } from '@/components/admin/IctServiceCatalogTab';
+import IctSupportConfigTab from '@/components/admin/IctSupportConfigTab';
+import type { IctSupportSettingsPayload } from '@/components/admin/IctSupportConfigTab';
 import FormErrorSummary from '@/components/form-error-summary';
 import { PageHeader } from '@/components/page-header';
 import { Badge } from '@/components/ui/badge';
@@ -26,6 +32,7 @@ type CampusItem = {
     users_count: number;
     facilities_count: number;
     inventory_items_count: number;
+    job_requests_count?: number;
 };
 
 type ProgramItem = {
@@ -46,14 +53,20 @@ type Props = {
     campuses: CampusItem[];
     programs: ProgramItem[];
     departments: DepartmentItem[];
+    activeCampus: { id: number; code: string; name: string } | null;
+    ictSettings: IctSupportSettingsPayload;
+    serviceCategories: AdminServiceCategoryItem[];
 };
 
-type TabKey = 'campuses' | 'academics';
+type TabKey = 'campuses' | 'academics' | 'ict_support' | 'service_catalog';
 
 export default function AdminSystemSettings({
     campuses,
     programs,
     departments,
+    activeCampus,
+    ictSettings,
+    serviceCategories,
 }: Props) {
     const [tab, setTab] = useState<TabKey>('campuses');
     const [actionError, setActionError] = useState<string | null>(null);
@@ -110,16 +123,26 @@ export default function AdminSystemSettings({
             label: `Programs & Departments (${programs.length + departments.length})`,
             icon: GraduationCap,
         },
+        {
+            key: 'ict_support',
+            label: 'ICT Support & SLA',
+            icon: SlidersHorizontal,
+        },
+        {
+            key: 'service_catalog',
+            label: `Service Catalog (${serviceCategories.length})`,
+            icon: Wrench,
+        },
     ];
 
     return (
         <>
-            <Head title="Campuses & Academics" />
+            <Head title="System & ICT Settings" />
 
             <div className="flex flex-1 flex-col gap-6 bg-slate-50 p-4 text-slate-800 md:p-6 lg:p-8">
                 <PageHeader
-                    title="Campuses & Academics"
-                    description="Configure USTP campuses, academic programs, and campus departments."
+                    title="System & ICT Settings"
+                    description="Configure USTP campuses, academic programs, departments, SLA policies, holidays, and ICT service categories."
                     icon={Settings}
                 />
 
@@ -712,6 +735,17 @@ export default function AdminSystemSettings({
                             </div>
                         </section>
                     </div>
+                )}
+
+                {tab === 'ict_support' && (
+                    <IctSupportConfigTab
+                        settings={ictSettings}
+                        activeCampus={activeCampus}
+                    />
+                )}
+
+                {tab === 'service_catalog' && (
+                    <IctServiceCatalogTab categories={serviceCategories} />
                 )}
             </div>
         </>

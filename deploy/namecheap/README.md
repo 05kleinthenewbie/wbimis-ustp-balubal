@@ -96,8 +96,6 @@ MAIL_SCHEME=tls
 MAIL_USERNAME=...
 MAIL_PASSWORD=...
 MAIL_FROM_ADDRESS=...
-VAPID_PUBLIC_KEY=...            # optional web push
-VAPID_PRIVATE_KEY=...
 JWT_SECRET=...                  # mobile API
 ```
 
@@ -115,7 +113,6 @@ cd "$HOME/wbimis"
 php artisan key:generate
 php artisan migrate --force
 php artisan storage:link
-php artisan push:vapid            # copy the VAPID keys into .env
 php artisan config:cache route:cache view:cache
 ```
 

@@ -82,10 +82,9 @@ class CreateNewUser implements CreatesNewUsers
     /**
      * Create the user account once the emailed OTP has been verified.
      *
-     * Accounts are registered with their verified email address but remain
-     * unapproved: students stay pending until an ICT admin reviews their
-     * uploaded Certificate of Registration, and faculty/staff stay pending
-     * until an ICT admin approves the account.
+     * Students stay pending until an ICT admin reviews their uploaded
+     * Certificate of Registration, whereas faculty/staff accounts are
+     * auto-approved immediately upon OTP verification.
      *
      * @param  array<string, mixed>  $input
      */

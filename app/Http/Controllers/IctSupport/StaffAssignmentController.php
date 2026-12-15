@@ -28,6 +28,7 @@ class StaffAssignmentController extends Controller
         /** @var User $user */
         $user = $request->user();
         abort_unless($user->isIctCoordinator(), 403, 'Only authorized ICT Coordinators may dispatch technical staff.');
+        $userCampusId = $user->resolvedCampusId();
 
         $search = trim((string) $request->query('search', ''));
         $statusFilter = (string) $request->query('status', 'evaluated');
@@ -38,6 +39,7 @@ class StaffAssignmentController extends Controller
         ];
 
         $query = JobRequest::query()
+            ->when($userCampusId !== null, fn (Builder $q) => $q->where('campus_id', $userCampusId))
             ->with([
                 'requester:id,name',
                 'department:id,name',
@@ -97,8 +99,8 @@ class StaffAssignmentController extends Controller
             ]
         );
 
-        $staffList = User::assignableTechnicalStaff()
-            ->with('facultyProfile.department')
+        $staffList = User::assignableTechnicalStaff($userCampusId)
+            ->with(['facultyProfile.department', 'campus:id,name'])
             ->withCount([
                 'assignedJobRequests as active_tasks_count' => fn (Builder $q) => $q->whereIn('status', [
                     JobRequest::STATUS_ASSIGNED,
@@ -114,11 +116,13 @@ class StaffAssignmentController extends Controller
                 'email' => $member->email,
                 'expertise' => $member->expertise,
                 'department' => $member->facultyProfile?->department?->name,
+                'campus_name' => $member->campus?->name,
                 'role_label' => $member->isAdministrator() ? 'ICT Personnel' : 'Designated Technical Staff',
                 'active_tasks_count' => (int) ($member->active_tasks_count ?? 0),
             ])->values()->all();
 
         $statsRow = JobRequest::query()
+            ->when($userCampusId !== null, fn (Builder $q) => $q->where('campus_id', $userCampusId))
             ->whereIn('status', $assignableStatuses)
             ->toBase()
             ->selectRaw("COALESCE(SUM(CASE WHEN status = 'evaluated' THEN 1 ELSE 0 END), 0) as unassigned")

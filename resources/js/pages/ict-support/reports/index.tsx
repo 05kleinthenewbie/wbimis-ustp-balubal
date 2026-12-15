@@ -33,6 +33,7 @@ const cardClass =
 
 export default function IctSupportReportsIndex({
     generatedAt,
+    campusScopeName,
     filters,
     summary,
     breakdowns,
@@ -188,7 +189,7 @@ export default function IctSupportReportsIndex({
                     {/* Header & Export Actions */}
                     <PageHeader
                         title="ICT Technical & Management Reports"
-                        description={`Role-scoped service metrics, SLA compliance, defective equipment, and repair approval history (${isAdmin ? 'All Campus Requests' : 'Assigned Technician Scope'}).`}
+                        description={`Role-scoped service metrics, SLA compliance, defective equipment, and repair approval history (${isAdmin ? (campusScopeName && campusScopeName !== 'All Campuses' ? `${campusScopeName} Campus Requests` : 'All Campuses') : 'Assigned Technician Scope'}).`}
                         icon={FileBarChart2}
                         actions={
                             <div className="flex flex-wrap items-center gap-2">

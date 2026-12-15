@@ -1,0 +1,406 @@
+<mxfile host="app.diagrams.net" modified="2026-12-15T21:25:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="physical-db-compact" name="Figure 15 - Physical Database Design">
+    <mxGraphModel dx="1660" dy="1080" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1040" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="tbl-student_roster_enrollments" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;student_roster_enrollments&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; student_roster_id (bigint)&lt;br&gt;year_level, status (varchar)&lt;br&gt;registration_number (varchar)&lt;br&gt;academic_year, semester&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="185" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-programs" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;programs&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; code (varchar)&lt;br&gt;name (varchar)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="225" y="20" width="165" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-roles" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;roles&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; role_name (varchar)&lt;br&gt;role_description (text)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="410" y="20" width="165" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-departments" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;departments&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; name (varchar)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="595" y="20" width="165" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-ict_service_categories" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;ict_service_categories&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; name, slug (varchar)&lt;br&gt;sort_order (int)&lt;br&gt;is_active (tinyint)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="815" y="20" width="190" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-ict_service_types" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;ict_service_types&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; category_id (bigint)&lt;br&gt;name, default_action (varchar)&lt;br&gt;requires_repair_report (tinyint)&lt;br&gt;student_eligible, is_active&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="1025" y="20" width="210" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-student_rosters" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;student_rosters&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; user_id (UK) (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; id_number (varchar)&lt;br&gt;name, program (varchar)&lt;br&gt;email (varchar)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="20" y="164" width="185" height="116" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-student_profiles" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;student_profiles&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; user_id (UK) (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; program_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; id_number (varchar)&lt;br&gt;educational_level, year_level&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="225" y="164" width="190" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-student_verifications" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;student_verifications&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; user_id (UK) (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; reviewed_by (bigint)&lt;br&gt;cor_file_path (varchar)&lt;br&gt;reviewed_at, verified_at&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="435" y="164" width="195" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-student_login_codes" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;student_login_codes&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; user_id (UK) (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; token_hash (varchar)&lt;br&gt;expires_at, used_at&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="650" y="164" width="185" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-faculty_profiles" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;faculty_profiles&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; user_id (UK) (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; department_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; id_number (varchar)&lt;br&gt;employment_type, position&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="855" y="164" width="190" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-job_request_services" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;job_request_services&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; job_request_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; service_type_id (bigint)&lt;br&gt;action_requested (varchar)&lt;br&gt;quantity (int)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="1065" y="164" width="210" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-student_approval_logs" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;student_approval_logs&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; user_id, admin_user_id&lt;br&gt;student_id_number (varchar)&lt;br&gt;action, reason (varchar/text)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="20" y="316" width="185" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-student_verification_logs" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;student_verification_logs&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; user_id, admin_user_id&lt;br&gt;verification_method, result&lt;br&gt;verified_at (timestamp)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="20" y="444" width="185" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-notifications" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;notifications&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; user_id (bigint)&lt;br&gt;notification_type, status&lt;br&gt;link, read_at&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="225" y="316" width="185" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-audit_logs" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;audit_logs&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; admin_user_id (bigint)&lt;br&gt;action_taken, module_name&lt;br&gt;record_id, action_date&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="225" y="444" width="185" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-users" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;users&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; role_id, campus_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; registration_reviewed_by&lt;br&gt;name (varchar)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; email (varchar)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; employee_id_number (varchar)&lt;br&gt;status, approval_status&lt;br&gt;is_designated_technician (tinyint)&lt;br&gt;ict_authority_level (varchar)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="440" y="326" width="220" height="214" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-campuses" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;campuses&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; code, name (varchar)&lt;br&gt;is_active (tinyint)&lt;br&gt;is_default (tinyint)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="685" y="345" width="170" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-job_requests" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;job_requests&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; form_number (varchar)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; requester_id, campus_id&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; department_id, received_by_id&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; evaluated_by_id, assigned_staff_id&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; closed_by_id&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; replacement_inventory_item_id&lt;br&gt;doc_code, priority_level, status&lt;br&gt;requested_at, response_due_at&lt;br&gt;resolution_due_at, closed_at&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="880" y="316" width="225" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-facilities" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;facilities&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; campus_id (bigint)&lt;br&gt;facility_name, facility_type&lt;br&gt;capacity (int)&lt;br&gt;availability_status (varchar)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="1135" y="340" width="185" height="112" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-bookings" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;bookings&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; user_id, approved_by&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; facility_id (bigint)&lt;br&gt;booking_date (date)&lt;br&gt;start_time, end_time (time)&lt;br&gt;booking_status (varchar)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="1345" y="340" width="195" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-incident_records" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;incident_records&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; reported_by (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; item_id (bigint)&lt;br&gt;incident_type (varchar)&lt;br&gt;incident_description (text)&lt;br&gt;incident_date, status, notes&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="20" y="588" width="195" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-incident_attachments" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;incident_attachments&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; incident_id (bigint)&lt;br&gt;file_name, file_path (varchar)&lt;br&gt;uploaded_at (timestamp)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="20" y="742" width="195" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-system_settings" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;system_settings&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; key (varchar)&lt;br&gt;value (text)&lt;br&gt;group, type (varchar)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="20" y="868" width="195" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-job_request_attachments" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;job_request_attachments&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; job_request_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; uploaded_by_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; job_request_log_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; technical_report_id (bigint)&lt;br&gt;original_name, file_path&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="245" y="596" width="200" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-technical_reports" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;technical_reports&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; report_number (varchar)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; job_request_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; submitted_by_id, approver_id&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; inventory_item_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; previous_report_id (bigint)&lt;br&gt;revision_no (int)&lt;br&gt;repair_outcome, approval_status&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="465" y="596" width="210" height="168" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-job_request_logs" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;job_request_logs&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; job_request_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; actor_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; inventory_item_id (bigint)&lt;br&gt;log_type, from/to_status&lt;br&gt;service_outcome, performed_at&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="695" y="596" width="205" height="144" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-job_request_items" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;job_request_items&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; job_request_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; inventory_item_id (bigint)&lt;br&gt;reported_issue (varchar)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="920" y="596" width="185" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-defective_equipment" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;defective_equipment&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; item_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; job_request_id (bigint)&lt;br&gt;damage_description (text)&lt;br&gt;repair_status, date_reported&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="1125" y="596" width="195" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-inventory_documents" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;inventory_documents&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; identity_key (varchar)&lt;br&gt;document_type, document_no&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="245" y="825" width="190" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-inventory_document_lines" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;inventory_document_lines&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; inventory_document_id&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; source_key (varchar)&lt;br&gt;purchase_order_no, supplier&lt;br&gt;unit_cost, total_cost&lt;br&gt;document_quantity (int)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="455" y="825" width="205" height="134" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-inventory_items" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;inventory_items&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; campus_id, inventory_document_line_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; property_no (varchar)&lt;br&gt;item_name, category (varchar)&lt;br&gt;condition, status (varchar)&lt;br&gt;expiration_date (date)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="685" y="815" width="390" height="152" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-asset_assignments" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;asset_assignments&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; inventory_item_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; asset_custodian_id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; asset_location_id (bigint)&lt;br&gt;transfer_to, started_at, ended_at&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="825" width="200" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-asset_custodians" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;asset_custodians&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; identity_key (varchar)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;FK&lt;/font&gt;&lt;/b&gt; department_id (bigint)&lt;br&gt;name (varchar)&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="1325" y="775" width="200" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl-asset_locations" value="&lt;div style=&quot;background:#1A1851;color:#FFFFFF;font-weight:bold;padding:3px 6px;border-bottom:2px solid #FCB315;margin:-5px -7px 4px -7px;font-size:10.5px;&quot;&gt;asset_locations&lt;/div&gt;&lt;div style=&quot;font-size:9px;line-height:1.32;color:#111827;&quot;&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;PK&lt;/font&gt;&lt;/b&gt; id (bigint)&lt;br&gt;&lt;b&gt;&lt;font color=&quot;#1A1851&quot;&gt;UK&lt;/font&gt;&lt;/b&gt; identity_key (varchar)&lt;br&gt;location (varchar)&lt;br&gt;campus, building, room&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1A1851;strokeWidth=1.5;align=left;verticalAlign=top;spacingTop=5;spacingLeft=7;spacingRight=7;fontFamily=Segoe UI;overflow=hidden;" vertex="1" parent="1">
+          <mxGeometry x="1325" y="895" width="200" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-student_rosters" target="tbl-student_roster_enrollments">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="edge-2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-programs" target="tbl-student_profiles">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="edge-3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.34;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-roles" target="tbl-users">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="495" y="145" />
+              <mxPoint x="515" y="145" />
+              <mxPoint x="515" y="326" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-departments" target="tbl-faculty_profiles">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="675" y="130" />
+              <mxPoint x="950" y="130" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.78;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-departments" target="tbl-job_requests">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760" y="58" />
+              <mxPoint x="1055" y="58" />
+              <mxPoint x="1055" y="316" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-departments" target="tbl-asset_custodians">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760" y="42" />
+              <mxPoint x="1565" y="42" />
+              <mxPoint x="1565" y="825" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-ict_service_categories" target="tbl-ict_service_types">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="edge-8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-ict_service_types" target="tbl-job_request_services">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="edge-9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.62;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-job_request_services" target="tbl-job_requests">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1170" y="296" />
+              <mxPoint x="1020" y="296" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERone;startFill=0;endFill=0;exitX=0.07;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-users" target="tbl-student_rosters">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="455" y="302" />
+              <mxPoint x="112" y="302" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERone;startFill=0;endFill=0;exitX=0.2;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-users" target="tbl-student_profiles">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="485" y="298" />
+              <mxPoint x="320" y="298" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERone;startFill=0;endFill=0;exitX=0.42;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-users" target="tbl-student_verifications">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="edge-13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERone;startFill=0;endFill=0;exitX=0.72;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-users" target="tbl-student_login_codes">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="294" />
+              <mxPoint x="742" y="294" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERone;startFill=0;endFill=0;exitX=0.86;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-users" target="tbl-faculty_profiles">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="630" y="302" />
+              <mxPoint x="950" y="302" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0;exitY=0.2;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-users" target="tbl-student_approval_logs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="425" y="365" />
+              <mxPoint x="425" y="298" />
+              <mxPoint x="215" y="298" />
+              <mxPoint x="215" y="370" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0;exitY=0.8;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-users" target="tbl-student_verification_logs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="425" y="498" />
+              <mxPoint x="215" y="498" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0;exitY=0.22;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-users" target="tbl-notifications">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="440" y="370" />
+              <mxPoint x="410" y="370" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0;exitY=0.8;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-users" target="tbl-audit_logs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="440" y="498" />
+              <mxPoint x="410" y="498" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.05;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.4;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-users" target="tbl-incident_records">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="450" y="570" />
+              <mxPoint x="230" y="570" />
+              <mxPoint x="230" y="640" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-incident_records" target="tbl-incident_attachments">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="edge-21" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.1;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-inventory_items" target="tbl-incident_records">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="725" y="995" />
+              <mxPoint x="230" y="995" />
+              <mxPoint x="230" y="685" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-22" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.34;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-campuses" target="tbl-users">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="edge-23" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.34;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-campuses" target="tbl-job_requests">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="edge-24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-campuses" target="tbl-facilities">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="770" y="326" />
+              <mxPoint x="770" y="298" />
+              <mxPoint x="1228" y="298" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-25" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=0.12;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-campuses" target="tbl-inventory_items">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="672" y="425" />
+              <mxPoint x="672" y="795" />
+              <mxPoint x="735" y="795" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-26" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.7;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-users" target="tbl-job_requests">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="660" y="485" />
+              <mxPoint x="880" y="485" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.43;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-facilities" target="tbl-bookings">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="edge-28" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.95;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-users" target="tbl-bookings">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="650" y="326" />
+              <mxPoint x="650" y="288" />
+              <mxPoint x="1442" y="288" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-29" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.11;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-job_requests" target="tbl-job_request_attachments">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="905" y="570" />
+              <mxPoint x="345" y="570" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-30" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.29;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-job_requests" target="tbl-technical_reports">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="945" y="576" />
+              <mxPoint x="570" y="576" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-31" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.46;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-job_requests" target="tbl-job_request_logs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="985" y="582" />
+              <mxPoint x="798" y="582" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-32" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.6;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-job_requests" target="tbl-job_request_items">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="edge-33" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.82;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-job_requests" target="tbl-defective_equipment">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1065" y="576" />
+              <mxPoint x="1222" y="576" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-34" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0;exitY=0.42;exitDx=0;exitDy=0;entryX=1;entryY=0.52;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-technical_reports" target="tbl-job_request_attachments">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="edge-35" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-job_request_logs" target="tbl-job_request_attachments">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="798" y="774" />
+              <mxPoint x="345" y="774" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-36" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.24;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-technical_reports" target="tbl-inventory_items">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="570" y="788" />
+              <mxPoint x="780" y="788" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-37" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0.7;exitY=1;exitDx=0;exitDy=0;entryX=0.48;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-job_request_logs" target="tbl-inventory_items">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="840" y="788" />
+              <mxPoint x="875" y="788" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-38" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.84;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-job_request_items" target="tbl-inventory_items">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="edge-39" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERmany;endArrow=ERone;startFill=0;endFill=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.94;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-defective_equipment" target="tbl-inventory_items">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1222" y="785" />
+              <mxPoint x="1050" y="785" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-40" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.36;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-inventory_documents" target="tbl-inventory_document_lines">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="edge-41" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-inventory_document_lines" target="tbl-inventory_items">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="edge-42" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-inventory_items" target="tbl-asset_assignments">
+          <mxGeometry relative="1" as="geometry"></mxGeometry>
+        </mxCell>
+        <mxCell id="edge-43" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.3;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-asset_custodians" target="tbl-asset_assignments">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1325" y="825" />
+              <mxPoint x="1312" y="825" />
+              <mxPoint x="1312" y="862" />
+              <mxPoint x="1300" y="862" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-44" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1A1851;strokeWidth=1.3;jumpStyle=arc;jumpSize=6;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.7;entryDx=0;entryDy=0;" edge="1" parent="1" source="tbl-asset_locations" target="tbl-asset_assignments">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1325" y="954" />
+              <mxPoint x="1312" y="954" />
+              <mxPoint x="1312" y="912" />
+              <mxPoint x="1300" y="912" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

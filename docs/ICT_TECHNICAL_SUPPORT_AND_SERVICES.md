@@ -126,7 +126,7 @@ Canonical statuses in `job_requests.status`:
 
 ### Pre-Deployment Checklist
 1. Take a full MySQL database backup and snapshot `storage/app/private`.
-2. Verify `.env` settings (`APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, `MAIL_*`, `BREVO_API_KEY`, `VAPID_*` keys, and PHP OpenSSL config on Windows if applicable).
+2. Verify `.env` settings (`APP_ENV=production`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, `MAIL_*`, `BREVO_API_KEY`, and PHP OpenSSL config on Windows if applicable).
 3. Ensure `storage/` and `bootstrap/cache/` are writable by the web/PHP-FPM user.
 4. Confirm `npm run build` has generated updated `public/build/manifest.json` assets.
 

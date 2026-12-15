@@ -45,6 +45,7 @@ class TechnicalServiceController extends Controller
         );
 
         $isAdmin = $user->isAdministrator();
+        $userCampusId = $user->resolvedCampusId();
         $scope = (string) $request->query('scope', $isAdmin ? 'all' : 'mine');
         if (! $isAdmin || ! in_array($scope, ['mine', 'all'], true)) {
             $scope = 'mine';
@@ -69,6 +70,7 @@ class TechnicalServiceController extends Controller
         $dateTo = (string) $request->query('date_to', '');
 
         $baseQuery = JobRequest::query()
+            ->when($userCampusId !== null, fn (Builder $q) => $q->where('campus_id', $userCampusId))
             ->when(
                 $scope === 'mine',
                 fn (Builder $q) => $q->where('assigned_staff_id', $user->id),
@@ -267,6 +269,7 @@ class TechnicalServiceController extends Controller
             ->toBase()
             ->select(['id', 'property_no', 'item_name', 'brand', 'model', 'serial_no', 'condition', 'status', 'campus_id'])
             ->where('status', 'active')
+            ->when($jobRequest->campus_id !== null, fn ($query) => $query->where('campus_id', $jobRequest->campus_id))
             ->orderBy('item_name')
             ->orderBy('property_no')
             ->get()

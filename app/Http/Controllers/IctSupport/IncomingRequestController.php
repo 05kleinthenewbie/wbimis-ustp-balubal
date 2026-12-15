@@ -30,6 +30,7 @@ class IncomingRequestController extends Controller
         /** @var User $user */
         $user = $request->user();
         abort_unless($user->isAdministrator(), 403, 'Only authorized ICT personnel may access incoming job requests.');
+        $userCampusId = $user->resolvedCampusId();
 
         $search = trim((string) $request->query('search', ''));
         $statusFilter = (string) $request->query('status', 'incoming_all');
@@ -40,6 +41,7 @@ class IncomingRequestController extends Controller
         $queueStatuses = [JobRequest::STATUS_INCOMING, JobRequest::STATUS_NEEDS_INFO];
 
         $query = JobRequest::query()
+            ->when($userCampusId !== null, fn (Builder $q) => $q->where('campus_id', $userCampusId))
             ->with([
                 'requester:id,name,email',
                 'department:id,name',
@@ -131,6 +133,7 @@ class IncomingRequestController extends Controller
         );
 
         $statsRow = JobRequest::query()
+            ->when($userCampusId !== null, fn (Builder $q) => $q->where('campus_id', $userCampusId))
             ->whereIn('status', $queueStatuses)
             ->toBase()
             ->selectRaw('COUNT(*) as total')
@@ -140,6 +143,7 @@ class IncomingRequestController extends Controller
             ->first();
 
         $overdueCount = JobRequest::query()
+            ->when($userCampusId !== null, fn (Builder $q) => $q->where('campus_id', $userCampusId))
             ->whereIn('status', $queueStatuses)
             ->whereNull('responded_at')
             ->whereNotNull('response_due_at')
@@ -158,7 +162,7 @@ class IncomingRequestController extends Controller
             ],
             'categories' => IctServiceCategory::active()->get(['id', 'name']),
             'priorities' => JobRequest::PRIORITIES,
-            'slaReference' => SystemSetting::slaReference(),
+            'slaReference' => SystemSetting::slaReference($userCampusId),
             'filters' => [
                 'search' => $search,
                 'status' => $statusFilter,

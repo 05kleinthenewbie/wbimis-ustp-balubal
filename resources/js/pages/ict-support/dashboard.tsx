@@ -9,6 +9,7 @@ import {
     Hammer,
     Inbox,
     LayoutDashboard,
+    Settings,
     ShieldCheck,
     SlidersHorizontal,
     Timer,
@@ -41,6 +42,7 @@ const STATUS_BAR_COLORS: Record<string, string> = {
 
 export default function IctSupportDashboard({
     roleScope,
+    campusName,
     kpis,
     charts,
     slaWatchlist,
@@ -48,9 +50,9 @@ export default function IctSupportDashboard({
 }: IctDashboardProps) {
     const scopeLabel =
         roleScope === 'admin'
-            ? 'Campus-wide ICT Technical Support & Services overview'
+            ? `${campusName ? `${campusName} Campus` : 'All Campuses'} - ICT Technical Support & Services overview`
             : roleScope === 'technician'
-              ? 'Your assigned technical tasks, personal requests, and SLA status'
+              ? `${campusName ? `${campusName} Campus - ` : ''}Your assigned technical tasks, personal requests, and SLA status`
               : 'Your submitted ICT technical support requests and verification queue';
 
     const maxStatusCount = Math.max(
@@ -78,6 +80,8 @@ export default function IctSupportDashboard({
         ...charts.technicianWorkload.map((t) => t.active + t.completed),
     );
 
+    const isRequesterScope = roleScope === 'requester';
+
     const kpiCards = [
         {
             label: 'Total Requests',
@@ -85,6 +89,7 @@ export default function IctSupportDashboard({
             icon: Inbox,
             tone: 'text-[#1a1851] bg-[#1a1851]/8',
             href: '/ict-support/requests',
+            highlight: null as 'warning' | 'danger' | null,
         },
         {
             label: 'Pending / Needs Info',
@@ -94,25 +99,48 @@ export default function IctSupportDashboard({
             href: can.viewIncoming
                 ? '/ict-support/incoming'
                 : '/ict-support/requests',
+            highlight: kpis.pending_requests > 0 ? ('warning' as const) : null,
         },
-        {
-            label: 'Awaiting Evaluation',
-            value: kpis.awaiting_evaluation,
-            icon: SlidersHorizontal,
-            tone: 'text-indigo-700 bg-indigo-50',
-            href: can.evaluatePriority
-                ? '/ict-support/priority-evaluation'
-                : '/ict-support/requests',
-        },
-        {
-            label: 'Awaiting Assignment',
-            value: kpis.awaiting_assignment,
-            icon: UserCheck,
-            tone: 'text-sky-700 bg-sky-50',
-            href: can.assignStaff
-                ? '/ict-support/staff-assignment'
-                : '/ict-support/requests',
-        },
+        ...(isRequesterScope
+            ? [
+                  {
+                      label: 'Queued for Dispatch',
+                      value:
+                          kpis.awaiting_evaluation + kpis.awaiting_assignment,
+                      icon: SlidersHorizontal,
+                      tone: 'text-indigo-700 bg-indigo-50',
+                      href: '/ict-support/requests',
+                      highlight: null as 'warning' | 'danger' | null,
+                  },
+              ]
+            : [
+                  {
+                      label: 'Awaiting Evaluation',
+                      value: kpis.awaiting_evaluation,
+                      icon: SlidersHorizontal,
+                      tone: 'text-indigo-700 bg-indigo-50',
+                      href: can.evaluatePriority
+                          ? '/ict-support/priority-evaluation'
+                          : '/ict-support/requests',
+                      highlight:
+                          kpis.awaiting_evaluation > 0
+                              ? ('warning' as const)
+                              : null,
+                  },
+                  {
+                      label: 'Awaiting Assignment',
+                      value: kpis.awaiting_assignment,
+                      icon: UserCheck,
+                      tone: 'text-sky-700 bg-sky-50',
+                      href: can.assignStaff
+                          ? '/ict-support/staff-assignment'
+                          : '/ict-support/requests',
+                      highlight:
+                          kpis.awaiting_assignment > 0
+                              ? ('warning' as const)
+                              : null,
+                  },
+              ]),
         {
             label: 'In Progress',
             value: kpis.in_progress,
@@ -121,6 +149,7 @@ export default function IctSupportDashboard({
             href: can.viewTechnicalServices
                 ? '/ict-support/technical-services'
                 : '/ict-support/requests',
+            highlight: null as 'warning' | 'danger' | null,
         },
         {
             label: 'Awaiting Verification',
@@ -128,6 +157,10 @@ export default function IctSupportDashboard({
             icon: CheckCircle2,
             tone: 'text-purple-700 bg-purple-50',
             href: '/ict-support/verification-feedback',
+            highlight:
+                isRequesterScope && kpis.awaiting_verification > 0
+                    ? ('warning' as const)
+                    : null,
         },
         {
             label: 'Completed Services',
@@ -135,6 +168,7 @@ export default function IctSupportDashboard({
             icon: FileCheck2,
             tone: 'text-teal-700 bg-teal-50',
             href: '/ict-support/verification-feedback',
+            highlight: null as 'warning' | 'danger' | null,
         },
         {
             label: 'Closed Requests',
@@ -142,8 +176,9 @@ export default function IctSupportDashboard({
             icon: Archive,
             tone: 'text-slate-700 bg-slate-100',
             href: '/ict-support/closed',
+            highlight: null as 'warning' | 'danger' | null,
         },
-        ...(can.approveRepairs || roleScope !== 'requester'
+        ...(!isRequesterScope
             ? [
                   {
                       label: 'Repair Approvals',
@@ -153,6 +188,10 @@ export default function IctSupportDashboard({
                       href: can.approveRepairs
                           ? '/ict-support/repair-approvals'
                           : '/ict-support/technical-reports',
+                      highlight:
+                          kpis.repair_approval_pending > 0
+                              ? ('warning' as const)
+                              : null,
                   },
               ]
             : []),
@@ -165,8 +204,9 @@ export default function IctSupportDashboard({
                     ? 'text-rose-700 bg-rose-50'
                     : 'text-emerald-700 bg-emerald-50',
             href: '/ict-support/requests',
+            highlight: kpis.overdue_requests > 0 ? ('danger' as const) : null,
         },
-        ...(roleScope !== 'requester'
+        ...(!isRequesterScope
             ? [
                   {
                       label: 'Under Repair Equip.',
@@ -174,6 +214,7 @@ export default function IctSupportDashboard({
                       icon: Hammer,
                       tone: 'text-orange-700 bg-orange-50',
                       href: '/inventory/under-repair',
+                      highlight: null as 'warning' | 'danger' | null,
                   },
                   {
                       label: 'Linked Defective',
@@ -181,6 +222,7 @@ export default function IctSupportDashboard({
                       icon: AlertTriangle,
                       tone: 'text-rose-700 bg-rose-50',
                       href: '/inventory/defective',
+                      highlight: null as 'warning' | 'danger' | null,
                   },
               ]
             : []),
@@ -197,6 +239,18 @@ export default function IctSupportDashboard({
                     icon={LayoutDashboard}
                     actions={
                         <div className="flex flex-wrap items-center gap-2">
+                            {roleScope === 'admin' && (
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    asChild
+                                >
+                                    <Link href="/admin/settings">
+                                        <Settings className="mr-1.5 size-4" />
+                                        SLA & Catalog
+                                    </Link>
+                                </Button>
+                            )}
                             {can.viewReports && (
                                 <Button
                                     variant="outline"
@@ -223,18 +277,25 @@ export default function IctSupportDashboard({
                 />
 
                 {/* Role-Scoped KPI Cards */}
-                <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     {kpiCards.map((card) => {
                         const Icon = card.icon;
+                        const cardBorder =
+                            card.highlight === 'danger'
+                                ? 'border-rose-300 ring-1 ring-rose-200'
+                                : card.highlight === 'warning'
+                                  ? 'border-amber-300 ring-1 ring-amber-200'
+                                  : 'border-slate-200 dark:border-slate-800';
 
                         return (
                             <Link
                                 key={card.label}
                                 href={card.href}
-                                className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-[#fcb315] dark:border-slate-800 dark:bg-slate-900"
+                                className={`group relative flex items-center justify-between overflow-hidden rounded-xl border bg-white p-4 shadow-xs transition hover:-translate-y-0.5 hover:border-[#fcb315] hover:shadow-sm dark:bg-slate-900 ${cardBorder}`}
                             >
-                                <div>
-                                    <p className="text-xs font-medium text-slate-500">
+                                <div className="absolute inset-x-0 top-0 h-0.5 bg-[#fcb315]/85" />
+                                <div className="min-w-0 pr-2">
+                                    <p className="truncate text-xs font-medium text-slate-500">
                                         {card.label}
                                     </p>
                                     <p className="mt-1 text-2xl font-bold text-[#1a1851] dark:text-white">

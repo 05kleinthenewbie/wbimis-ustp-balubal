@@ -24,6 +24,7 @@ class ClosedRequestController extends Controller
         $user = $request->user();
         $isAdmin = $user->isAdministrator();
         $isDesignatedTech = $user->isDesignatedTechnician();
+        $userCampusId = $user->resolvedCampusId();
 
         $search = trim((string) $request->query('search', ''));
         $outcomeFilter = (string) $request->query('outcome', 'all');
@@ -38,8 +39,12 @@ class ClosedRequestController extends Controller
             ])
             ->when(
                 ! $isAdmin,
-                function (Builder $q) use ($user, $isDesignatedTech): void {
+                function (Builder $q) use ($user, $isDesignatedTech, $userCampusId): void {
                     if ($isDesignatedTech) {
+                        if ($userCampusId !== null) {
+                            $q->where('campus_id', $userCampusId);
+                        }
+
                         $q->where(function (Builder $inner) use ($user): void {
                             $inner->where('requester_id', $user->id)
                                 ->orWhere('assigned_staff_id', $user->id);
@@ -47,7 +52,8 @@ class ClosedRequestController extends Controller
                     } else {
                         $q->where('requester_id', $user->id);
                     }
-                }
+                },
+                fn (Builder $q) => $q->when($userCampusId !== null, fn (Builder $cq) => $cq->where('campus_id', $userCampusId))
             )
             ->when(
                 $outcomeFilter === 'closed',

@@ -19,7 +19,6 @@ use App\Http\Controllers\IctSupport\VerificationFeedbackController;
 use App\Http\Controllers\IncidentReportController;
 use App\Http\Controllers\InventoryItemController;
 use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RegisterOtpController;
 use App\Http\Controllers\RegistrationValidationController;
 use App\Http\Controllers\ReportController;
@@ -77,9 +76,6 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::patch('students/approvals/bulk-decision', [StudentApprovalController::class, 'bulk'])->name('students.bulk-decision');
     Route::patch('students/{user}/decision', [StudentApprovalController::class, 'decide'])->name('students.decision');
     Route::get('students/{user}/documents/{type}', [StudentApprovalController::class, 'document'])->name('students.document');
-    Route::get('push-subscriptions/config', [PushSubscriptionController::class, 'show'])->name('push-subscriptions.show');
-    Route::post('push-subscriptions', [PushSubscriptionController::class, 'store'])->middleware('throttle:20,1')->name('push-subscriptions.store');
-    Route::delete('push-subscriptions', [PushSubscriptionController::class, 'destroy'])->middleware('throttle:20,1')->name('push-subscriptions.destroy');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::prefix('ict-support')->name('ict-support.')->group(function () {
         Route::get('dashboard', IctDashboardController::class)->name('dashboard');
@@ -155,10 +151,17 @@ Route::middleware(['auth', 'verified', 'approved'])->group(function () {
     Route::patch('users/{user}/approve', [UserController::class, 'approve'])->name('users.approve');
     Route::patch('users/{user}/reject', [UserController::class, 'reject'])->name('users.reject');
     Route::patch('users/{user}/revoke-approval', [UserController::class, 'revokeApproval'])->name('users.revoke-approval');
-    Route::resource('users', UserController::class)->only(['index', 'update']);
+    Route::resource('users', UserController::class)->only(['index', 'store', 'update']);
 
     Route::prefix('admin/settings')->name('admin.settings.')->group(function () {
         Route::get('/', [SystemSettingsController::class, 'index'])->name('index');
+        Route::put('ict-support', [SystemSettingsController::class, 'updateIctSupport'])->name('ict-support.update');
+        Route::post('service-categories', [SystemSettingsController::class, 'storeServiceCategory'])->name('service-categories.store');
+        Route::put('service-categories/{category}', [SystemSettingsController::class, 'updateServiceCategory'])->name('service-categories.update');
+        Route::delete('service-categories/{category}', [SystemSettingsController::class, 'destroyServiceCategory'])->name('service-categories.destroy');
+        Route::post('service-types', [SystemSettingsController::class, 'storeServiceType'])->name('service-types.store');
+        Route::put('service-types/{serviceType}', [SystemSettingsController::class, 'updateServiceType'])->name('service-types.update');
+        Route::delete('service-types/{serviceType}', [SystemSettingsController::class, 'destroyServiceType'])->name('service-types.destroy');
         Route::post('campuses', [SystemSettingsController::class, 'storeCampus'])->name('campuses.store');
         Route::put('campuses/{campus}', [SystemSettingsController::class, 'updateCampus'])->name('campuses.update');
         Route::delete('campuses/{campus}', [SystemSettingsController::class, 'destroyCampus'])->name('campuses.destroy');

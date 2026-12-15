@@ -48,11 +48,17 @@ class JobRequestController extends Controller
             $scope = 'mine';
         }
 
+        $userCampusId = $user->resolvedCampusId();
+
         $baseQuery = JobRequest::query()
             ->when(
                 $scope === 'mine',
                 fn (Builder $q) => $q->where('requester_id', $user->id),
-                function (Builder $q) use ($user, $isAdmin): void {
+                function (Builder $q) use ($user, $isAdmin, $userCampusId): void {
+                    if ($userCampusId !== null) {
+                        $q->where('campus_id', $userCampusId);
+                    }
+
                     if (! $isAdmin) {
                         $q->where(function (Builder $inner) use ($user): void {
                             $inner->where('requester_id', $user->id)
@@ -250,12 +256,15 @@ class JobRequestController extends Controller
             ];
         }
 
+        $activeCampusId = $user->resolvedCampusId();
+
         $inventoryItems = $isStudent
             ? []
             : InventoryItem::query()
                 ->toBase()
                 ->select(['id', 'property_no', 'item_name', 'brand', 'model', 'serial_no', 'condition', 'status', 'campus_id'])
                 ->where('status', 'active')
+                ->when($activeCampusId !== null, fn ($query) => $query->where('campus_id', $activeCampusId))
                 ->orderBy('item_name')
                 ->orderBy('property_no')
                 ->get()
@@ -271,15 +280,16 @@ class JobRequestController extends Controller
             'departments' => Department::query()->orderBy('name')->get(['id', 'name']),
             'inventoryItems' => $inventoryItems,
             'dpmMetadata' => SystemSetting::dpmFormMetadata(),
-            'slaReference' => SystemSetting::slaReference(),
+            'slaReference' => SystemSetting::slaReference($activeCampusId),
             'isStudent' => $isStudent,
+            'canSelectCampus' => $user->campus_id === null,
             'canSelectChannel' => $user->isAdministrator() || $user->isDesignatedTechnician(),
             'channels' => JobRequest::CHANNELS,
             'defaults' => [
                 'requester_name' => $user->name,
                 'requester_email' => $user->email,
                 'requester_contact' => $user->contact_no ?? '',
-                'campus_id' => $user->campus_id ?? Campus::defaultId(),
+                'campus_id' => $activeCampusId,
                 'department_id' => $user->facultyProfile?->department_id,
                 'department_label' => $defaultDepartmentName ?? '',
                 'id_number' => $isStudent
@@ -564,6 +574,7 @@ class JobRequestController extends Controller
             ?? ($viewer?->isAdministrator() ? $viewer : null)
             ?? User::query()
                 ->where('status', 'active')
+                ->when($jobRequest->campus_id !== null, fn (Builder $q) => $q->where('campus_id', $jobRequest->campus_id))
                 ->whereHas('role', fn (Builder $q) => $q->where('role_name', 'ict_admin'))
                 ->orderBy('id')
                 ->first();

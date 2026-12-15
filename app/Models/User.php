@@ -276,15 +276,38 @@ class User extends Authenticatable implements JWTSubject
     }
 
     /**
+     * Resolve the user's effective campus ID (explicit assignment or default campus).
+     */
+    public function resolvedCampusId(): ?int
+    {
+        return $this->campus_id !== null ? (int) $this->campus_id : Campus::defaultId();
+    }
+
+    /**
+     * Determine whether this user is authorized within the given campus scope.
+     */
+    public function belongsToCampus(?int $campusId): bool
+    {
+        $userCampusId = $this->resolvedCampusId();
+
+        if ($userCampusId === null || $campusId === null) {
+            return true;
+        }
+
+        return $userCampusId === $campusId;
+    }
+
+    /**
      * Scope users eligible to be assigned as ICT technical staff (active ICT admins and designated non-teaching staff).
      *
      * @param  Builder<self>  $query
      * @return Builder<self>
      */
-    public function scopeAssignableTechnicalStaff(Builder $query): Builder
+    public function scopeAssignableTechnicalStaff(Builder $query, ?int $campusId = null): Builder
     {
         return $query->where('status', 'active')
             ->where('is_technician', false)
+            ->when($campusId !== null, fn (Builder $builder) => $builder->where('campus_id', $campusId))
             ->where(function (Builder $builder): void {
                 $builder->whereHas('role', fn (Builder $role) => $role->where('role_name', 'ict_admin'))
                     ->orWhere(function (Builder $nonTeaching): void {
@@ -302,12 +325,13 @@ class User extends Authenticatable implements JWTSubject
      * @param  Builder<self>  $query
      * @return Builder<self>
      */
-    public function scopeAvailableNonTeachingStaff(Builder $query): Builder
+    public function scopeAvailableNonTeachingStaff(Builder $query, ?int $campusId = null): Builder
     {
         return $query->where('status', 'active')
             ->where('approval_status', 'approved')
             ->where('is_technician', false)
             ->where('is_designated_technician', false)
+            ->when($campusId !== null, fn (Builder $builder) => $builder->where('campus_id', $campusId))
             ->whereHas('role', fn (Builder $role) => $role->where('role_name', 'faculty'))
             ->whereHas('facultyProfile', fn (Builder $profile) => $profile->where('employment_type', 'non_teaching'));
     }
@@ -428,16 +452,6 @@ class User extends Authenticatable implements JWTSubject
     public function incidentReports(): HasMany
     {
         return $this->hasMany(IncidentReport::class, 'reported_by');
-    }
-
-    /**
-     * Get all liability records assigned to this user.
-     *
-     * @return HasMany<UserLiability, $this>
-     */
-    public function userLiabilities(): HasMany
-    {
-        return $this->hasMany(UserLiability::class);
     }
 
     /**

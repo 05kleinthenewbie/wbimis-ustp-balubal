@@ -509,7 +509,19 @@ test('all ict support pages render cleanly per authorized role and module migrat
     }
 
     // Verify clean rollback and re-migration of all 4 ICT Support migrations on isolated test connection
-    Artisan::call('migrate:rollback', ['--step' => 4, '--force' => true]);
+    $ictMigrationPaths = array_map(
+        fn (string $path): string => 'database/migrations/'.basename($path),
+        glob(database_path('migrations/2026_12_09_*.php')) ?: [],
+    );
+    $rollbackSteps = DB::table('migrations')
+        ->where('migration', '>=', '2026_12_09_000001_add_ict_support_capabilities_to_users_table')
+        ->count();
+
+    Artisan::call('migrate:rollback', [
+        '--step' => $rollbackSteps,
+        '--path' => $ictMigrationPaths,
+        '--force' => true,
+    ]);
     expect(Schema::hasTable('job_requests'))->toBeFalse()
         ->and(Schema::hasTable('technical_reports'))->toBeFalse()
         ->and(Schema::hasTable('ict_service_categories'))->toBeFalse();

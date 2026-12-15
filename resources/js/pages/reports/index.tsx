@@ -9,6 +9,7 @@ import {
     UserRound,
 } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
+import { formatFacilityType } from '@/lib/utils';
 
 type StatusCounts = Record<string, number>;
 
@@ -69,12 +70,6 @@ type Props = {
         by_module: StatusCounts;
         last_seven_days: number;
     };
-};
-
-const facilityTypeLabel: Record<string, string> = {
-    computer_lab: 'Computer Laboratory',
-    office: 'Office',
-    classroom: 'Classroom',
 };
 
 const monthlySeries = [
@@ -351,9 +346,9 @@ export default function ReportsIndex({
                                                     {facility.facility_name}
                                                 </td>
                                                 <td className="px-3 py-3 text-xs text-slate-500">
-                                                    {facilityTypeLabel[
-                                                        facility.facility_type
-                                                    ] ?? facility.facility_type}
+                                                    {formatFacilityType(
+                                                        facility.facility_type,
+                                                    )}
                                                 </td>
                                                 <td className="px-3 py-3 text-center text-xs text-slate-500">
                                                     {facility.capacity ?? '—'}

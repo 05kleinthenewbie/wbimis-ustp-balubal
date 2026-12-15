@@ -201,6 +201,9 @@ export default function StaffAssignmentPage({
                                         <p className="truncate text-[11px] text-slate-500">
                                             {member.expertise ||
                                                 member.role_label}
+                                            {member.campus_name
+                                                ? ` | ${member.campus_name}`
+                                                : ''}
                                         </p>
                                     </div>
                                     <Badge
@@ -369,7 +372,10 @@ export default function StaffAssignmentPage({
                                                                     {staff.name}{' '}
                                                                     (
                                                                     {staff.expertise ||
-                                                                        staff.role_label}{' '}
+                                                                        staff.role_label}
+                                                                    {staff.campus_name
+                                                                        ? ` | ${staff.campus_name}`
+                                                                        : ''}{' '}
                                                                     -{' '}
                                                                     {
                                                                         staff.active_tasks_count
